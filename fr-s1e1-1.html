@@ -92,6 +92,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{flex:1 1 0;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:15px}
 .seg button[aria-pressed=true]{background:var(--yel);border-color:var(--yel);color:#231815}
+.seg button:disabled{background:light-dark(#b9b2ac,#2b2622);border-color:light-dark(#b9b2ac,#2b2622);color:light-dark(#6e6660,#6b625c);cursor:not-allowed;text-decoration:line-through}
 .note{font-size:13px;color:var(--sub);margin-top:16px}
 .ovl{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:rgba(20,16,14,.7);padding:20px}
 .ovl.show{display:grid}
@@ -244,7 +245,7 @@ const sSmall=()=>tones([[784,.12],[1047,.3]],.18);
 const sClear=()=>tones([[523,.2],[659,.2],[784,.2],[1047,.25],[784,.15],[1047,.6]],.28);
 
 /* ---------- 화면 ---------- */
-function speedSeg(){const m=minSpd();$('spd').innerHTML=SPEEDS.map(v=>'<button type="button" data-v="'+v+'"'+(v<m?' disabled':'')+' aria-pressed="'+(v===spd())+'">'+v+'배</button>').join('');}
+function speedSeg(){const m=minSpd();$('spd').innerHTML=SPEEDS.map(v=>'<button type="button" data-v="'+v+'"'+(v<m?' disabled':'')+' aria-pressed="'+(v===spd())+'"'+(v<m?' aria-label="'+v+'배, 내 레벨보다 느려서 못 골라요"':'')+'>'+(v<m?'🔒 ':'')+v+'배</button>').join('');}
 $('spd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;st.spd=Number(b.dataset.v);save();speedSeg();if(ready)P.setPlaybackRate(spd());});
 $('dots').innerHTML=S.map((s,i)=>'<button type="button" data-i="'+i+'" aria-label="'+(i+1)+'번 문장"></button>').join('');
 
