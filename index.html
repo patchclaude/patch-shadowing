@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>프렌즈 S1E1_1 쉐도잉 미션</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* VOICE: 학원 숙제 도구, 친근하고 또렷하게, 게임처럼 한 문장씩 통과
+   IDEA: PATCH 조각 = 문장 한 개. 조각을 하나씩 채워 회차 미션을 완성
+   PICTURE: 장면 영상 + 그 안의 자막 띠, 위에 조각 진행 막대
+   COLOUR/TYPE: 먹 #231815, 노랑 #FFE200, 파랑 #00A1E9, 분홍 #F4AFC3 / Montserrat + Noto Sans KR
+   LAYOUT: 휴대폰 한 손 조작, 큰 버튼은 엄지 닿는 아래쪽 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16120f);--ink:light-dark(#231815,#f3efe9);--sub:light-dark(#6b625c,#b3aaa2);--line:light-dark(#e6e1dc,#3a332e);--card:light-dark(#fffbe0,#2a2410);--ok:light-dark(#0b8a4a,#3fd08a);--bad:light-dark(#c4314b,#ff8aa0);--yel:#FFE200;--blu:#00A1E9;--pnk:#F4AFC3}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:560px;margin:0 auto;padding:12px 14px 40px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:4px 2px 8px}
+h1{font:800 20px/1.1 Montserrat,"Noto Sans KR",sans-serif;margin:0}
+h1 b{background:var(--yel);color:#231815;padding:0 6px;border-radius:4px}
+.ep{font-size:13px;color:var(--sub)}
+.mis{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.mis .t{font-size:13px;font-weight:700;white-space:nowrap}
+.dots{display:flex;gap:3px;flex:1}
+.dots button{flex:1;height:14px;border-radius:4px;border:0;background:var(--line);padding:0}
+.dots button.ok{background:var(--ok)}
+.dots button.cur{outline:2px solid var(--blu);outline-offset:1px}
+.dots button:disabled{cursor:default}
+.stage{position:relative;width:100%;aspect-ratio:360/372;overflow:hidden;border-radius:14px;background:#000}
+.stage #yt{position:absolute;left:0;width:100%;top:-34.95%;height:172.04%;pointer-events:none}
+.stage #yt iframe{width:100%;height:100%;border:0}
+.veil{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.55);color:#fff;font-weight:700;font-size:17px;border:0;width:100%;cursor:pointer;z-index:3}
+.veil[hidden]{display:none}
+.veil span{background:var(--yel);color:#231815;padding:12px 22px;border-radius:999px}
+.sub{position:absolute;left:0;right:0;top:70%;bottom:2%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#000;color:#fff;text-align:center;padding:4px 14px;font:700 clamp(12px,3.4vw,18px)/1.3 Montserrat,"Noto Sans KR",sans-serif;overflow:hidden}
+.sub .k{font:500 .88em/1.3 "Noto Sans KR",sans-serif;color:#FFE200}
+.prog{height:4px;background:var(--line);border-radius:2px;margin-top:8px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--blu)}
+.stat{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:14px;color:var(--sub);margin-top:8px;min-height:22px}
+.who{font-weight:700;color:var(--ink)}
+.rep{font-size:14px;color:var(--blu);font-weight:700;margin-left:auto}
+.ctl{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px;margin-top:10px}
+button{font:inherit;color:inherit;cursor:pointer}
+.big{height:56px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:16px}
+.big.main{background:var(--blu);border-color:var(--blu);color:#fff;font-size:18px}
+.big:disabled{opacity:.4;cursor:not-allowed}
+.mic{width:100%;height:64px;margin-top:8px;border-radius:16px;border:0;background:#231815;color:#fff;font-weight:800;font-size:19px;display:flex;align-items:center;justify-content:center;gap:10px}
+:root[data-theme=dark] .mic{background:#f3efe9;color:#231815}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mic{background:#f3efe9;color:#231815}}
+.mic .dot{width:14px;height:14px;border-radius:50%;background:#ff4d6d}
+.mic.on{background:#ff4d6d;color:#fff}
+.mic.on .dot{background:#fff;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.6);opacity:.5}}
+@media (prefers-reduced-motion:reduce){.mic.on .dot{animation:none}}
+.res{margin-top:10px;border-radius:14px;padding:12px 14px;background:var(--card);display:none}
+.res.show{display:block}
+.res .sc{display:flex;align-items:baseline;gap:10px}
+.res .num{font:800 34px/1 Montserrat,sans-serif}
+.res.pass .num{color:var(--ok)}.res.fail .num{color:var(--bad)}
+.res .msg{font-weight:700}
+.res .words{margin:8px 0 0;font:600 16px/1.6 Montserrat,"Noto Sans KR",sans-serif}
+.res .words .m{color:var(--ok)}.res .words .x{color:var(--bad);text-decoration:underline dotted}
+.res .heard{margin:6px 0 0;font-size:13px;color:var(--sub)}
+.keys{font-size:13px;color:var(--sub);margin-top:8px;text-align:center}.keys b{display:inline-block;min-width:22px;padding:0 5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;color:var(--ink);font-family:Montserrat,sans-serif}
+@media (hover:none){.keys{display:none}}
+.big:focus-visible,.mic:focus-visible,.seg button:focus-visible,.dots button:focus-visible{outline:3px solid var(--pnk);outline-offset:2px}
+.row{margin-top:14px}
+.lab{font-size:13px;color:var(--sub);margin-bottom:4px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 1 0;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--yel);border-color:var(--yel);color:#231815}
+.note{font-size:13px;color:var(--sub);margin-top:16px}
+.clear{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:rgba(20,16,14,.7);padding:20px}
+.clear.show{display:grid}
+.clear .box{background:var(--bg);border-radius:20px;padding:28px 24px;text-align:center;max-width:380px;width:100%;border:3px dashed #e0c800}
+.clear .stamp{display:inline-block;background:var(--yel);color:#231815;font:800 30px/1.1 Montserrat,sans-serif;padding:10px 18px;border-radius:10px;transform:rotate(-4deg);animation:pop .5s ease-out}
+@keyframes pop{from{transform:scale(.3) rotate(-20deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.clear .stamp{animation:none}}
+.clear h2{font-size:22px;margin:16px 0 4px}
+.clear p{margin:0 0 16px;color:var(--sub)}
+.clear button{width:100%;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1><b>PATCH</b> 쉐도잉 미션</h1><span class="ep">미드 프렌즈 S1E1_1</span></header>
+
+<div class="mis"><span class="t" id="mt"></span><div class="dots" id="dots"></div></div>
+
+<div class="stage"><div id="yt"></div><div class="sub" id="sub" aria-live="polite"></div><button class="veil" id="veil" type="button"><span>▶ 미션 시작</span></button></div>
+<div class="prog"><i id="bar"></i></div>
+
+<div class="stat"><span class="who" id="who"></span><span id="pos"></span><span class="rep" id="rep" aria-live="polite"></span></div>
+
+<div class="ctl">
+  <button class="big" id="prev" type="button" aria-label="이전 문장">◀ 이전</button>
+  <button class="big main" id="play" type="button">▶ 듣기</button>
+  <button class="big" id="next" type="button" aria-label="다음 문장">다음 ▶</button>
+</div>
+<button class="mic" id="mic" type="button"><span class="dot"></span><span id="micT">도전! (녹음)</span></button>
+
+<div class="res" id="res" aria-live="polite">
+  <div class="sc"><span class="num" id="num"></span><span class="msg" id="msg"></span></div>
+  <p class="words" id="words"></p>
+  <p class="heard" id="heard"></p>
+</div>
+<p class="keys">키보드: <b>A</b> 이전 · <b>S</b> 듣기 · <b>D</b> 다음 · <b>F</b> 도전(녹음) · <b>Space</b> 멈춤 (한글 상태에서도 돼요)</p>
+
+<div class="row"><div class="lab">속도</div><div class="seg" id="spd">
+  <button type="button" data-v="0.5">0.5배</button><button type="button" data-v="0.75">0.75배</button><button type="button" data-v="1">1배</button></div></div>
+<div class="row"><div class="lab">영상 자막</div><div class="seg" id="vsub">
+  <button type="button" data-v="both">다 보기</button><button type="button" data-v="noko">한글 가림</button><button type="button" data-v="noen">영어 가림</button><button type="button" data-v="none">다 가림</button></div></div>
+
+<p class="note">문장을 충분히 듣고 ‘도전’을 눌러 따라 말해 보세요. 배우 대사와 80 이상 같으면 통과하고 다음 문장이 열려요. 모든 문장을 통과하면 미션 클리어! 녹음 도전은 크롬(안드로이드·PC)이나 사파리(아이폰)에서 열어야 해요. 카카오톡 안에서 열렸다면 ‘다른 브라우저로 열기’를 눌러 주세요.</p>
+</div>
+
+<div class="clear" id="clear" role="dialog" aria-modal="true" aria-labelledby="ct">
+  <div class="box">
+    <div class="stamp">MISSION CLEAR</div>
+    <h2 id="ct">프렌즈 S1E1_1 미션 클리어!</h2>
+    <p id="cd"></p>
+    <button class="big main" id="cclose" type="button">확인</button>
+    <button class="big" id="creset" type="button">처음부터 다시 도전</button>
+  </div>
+</div>
+
+<script>
+{
+const S=[
+ ["Z-2oNLnN2cc",2.00,6.22,"Monica","So you wanna tell us now, or are we waiting for four wet bridesmaids?","이제 말해 줄래, 아니면 젖은 들러리 네 명 더 올 때까지 기다릴까?"],
+ ["Z-2oNLnN2cc",28.63,30.45,"Rachel","Oh God... well,","아, 세상에… 음,"],
+ ["Z-2oNLnN2cc",40.33,42.28,"Rachel","it started about a half hour before the wedding.","결혼식 30분쯤 전에 시작됐어."],
+ ["Z-2oNLnN2cc",52.90,54.95,"Rachel","I was in the room where we were keeping all the presents,","선물을 다 모아 둔 방에 있었는데,"],
+ ["Z-2oNLnN2cc",66.13,67.58,"Rachel","and I was looking at this gravy boat.","이 소스 그릇을 보고 있었거든."],
+ ["Z-2oNLnN2cc",76.53,79.65,"Rachel","This really gorgeous Lamauge gravy boat.","정말 끝내주게 예쁜 리모주 소스 그릇."],
+ ["Z-2oNLnN2cc",96.40,98.25,"Rachel","When all of a sudden— Sweet 'n' Lo?","그런데 갑자기… (종업원에게) 설탕 대용품 있어요?"],
+ ["Z-2oNLnN2cc",108.20,113.95,"Rachel","I realized that I was more turned on by this gravy boat than by Barry!","배리보다 이 소스 그릇에 더 끌린다는 걸 깨달았어!"],
+ ["v1fdH8oUxOE",2.00,4.65,"Rachel","And then I got really freaked out, and that's when it hit me:","그러고 나서 완전 겁이 났고, 그때 딱 알게 됐지."],
+ ["v1fdH8oUxOE",18.83,20.38,"Rachel","how much Barry looks like Mr. Potato Head.","배리가 미스터 포테이토 헤드랑 얼마나 닮았는지."],
+ ["v1fdH8oUxOE",28.77,31.89,"Rachel","Y'know, I mean, I always knew he looked familiar, but...","그러니까, 늘 어디서 본 얼굴 같긴 했는데…"],
+ ["v1fdH8oUxOE",48.63,49.91,"Rachel","Anyway,","아무튼,"],
+ ["v1fdH8oUxOE",57.07,58.95,"Rachel","I just had to get out of there, and I started wondering","거기서 그냥 나와야 했어. 그리고 궁금해지기 시작했지."],
+ ["v1fdH8oUxOE",69.07,72.35,"Rachel","'Why am I doing this, and who am I doing this for?'","‘내가 이걸 왜 하지? 누굴 위해 하는 거지?’"],
+ ["v1fdH8oUxOE",89.90,94.12,"Rachel","So anyway I just didn't know where to go, and I know that you and I have kinda drifted apart,","아무튼 어디로 가야 할지 몰랐어. 너랑 나랑 좀 멀어진 건 알지만,"],
+ ["v1fdH8oUxOE",116.57,119.42,"Rachel","but you're the only person I knew who lived here in the city.","내가 아는 사람 중에 이 도시에 사는 사람은 너뿐이었어."],
+ ["v1fdH8oUxOE",134.77,135.99,"Monica","Who wasn't invited to the wedding.","결혼식에 초대 못 받은 사람이기도 하지."],
+ ["v1fdH8oUxOE",142.63,144.45,"Rachel","Ooh, I was kinda hoping that wouldn't be an issue...","아, 그건 문제 안 됐으면 했는데…"]
+];
+const PASS=80;
+const $=id=>document.getElementById(id);
+const K='patch-mimic-fr-s1e1-1';
+let st={i:0,spd:1,vsub:'both',passed:[],best:{},clearedAt:''};
+try{Object.assign(st,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+if(!['both','noko','noen','none'].includes(st.vsub))st.vsub=st.vsub==='en'?'noko':st.vsub==='none'?'none':'both';
+if(!Array.isArray(st.passed))st.passed=[];if(!st.best||typeof st.best!=='object')st.best={};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+let P=null,ready=false,curVid=null,playing=false,tick=null,rec=null,recOn=false,lastRes=null;
+const esc=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML;};
+const isP=i=>st.passed.includes(i);
+const firstOpen=()=>{for(let i=0;i<S.length;i++)if(!isP(i))return i;return S.length-1;};
+const canGo=i=>i>=0&&i<S.length&&(isP(i)||i<=firstOpen());
+
+$('dots').innerHTML=S.map((s,i)=>'<button type="button" data-i="'+i+'" aria-label="'+(i+1)+'번 문장"></button>').join('');
+
+function seg(id,key,num){const el=$(id);const set=()=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v==String(st[key]))));
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st[key]=num?Number(b.dataset.v):b.dataset.v;save();set();if(key==='spd'&&ready)P.setPlaybackRate(st.spd);if(key==='vsub')show();});set();}
+seg('spd','spd',1);seg('vsub','vsub',0);
+
+function show(){const s=S[st.i];$('who').textContent=s[3];$('pos').textContent=(st.i+1)+' / '+S.length+(isP(st.i)?' · 통과 ✓':'');
+ $('sub').innerHTML=(st.vsub==='both'||st.vsub==='noko'?'<span>'+esc(s[4])+'</span>':'')+(st.vsub==='both'||st.vsub==='noen'?'<span class="k">'+esc(s[5])+'</span>':'');
+ const fo=firstOpen();
+ document.querySelectorAll('#dots button').forEach((b,i)=>{b.classList.toggle('ok',isP(i));b.classList.toggle('cur',i===st.i);b.disabled=!canGo(i);});
+ $('mt').textContent=st.passed.length+' / '+S.length+' 통과';
+ $('play').textContent=playing?'■ 멈춤':'▶ 듣기';
+ $('prev').disabled=st.i===0;$('next').disabled=!(st.i<S.length-1&&isP(st.i));
+ $('next').setAttribute('aria-label',isP(st.i)?'다음 문장':'통과해야 다음 문장이 열려요');}
+function repText(t){$('rep').textContent=t;}
+function stop(){playing=false;clearInterval(tick);if(ready)P.pauseVideo();$('bar').style.width='0';show();}
+function playOnce(){const s=S[st.i];
+ if(curVid!==s[0]){curVid=s[0];P.loadVideoById({videoId:s[0],startSeconds:s[1]});}else{P.seekTo(s[1],true);P.playVideo();}
+ P.setPlaybackRate(st.spd);
+ clearInterval(tick);tick=setInterval(()=>{const t=P.getCurrentTime?P.getCurrentTime():0;const p=Math.max(0,Math.min(1,(t-s[1])/(s[2]-s[1])));$('bar').style.width=(p*100)+'%';
+  if(t>=s[2]){clearInterval(tick);P.pauseVideo();playing=false;repText(isP(st.i)?'':'준비되면 도전!');show();}},40);}
+function start(){if(!ready)return;stopRec();$('veil').hidden=true;playing=true;repText('');show();playOnce();}
+function go(i){if(!canGo(i))return;st.i=i;save();hideRes();stop();start();}
+
+/* 채점: 단어 순서 일치(LCS)와 글자 유사도 중 높은 쪽 */
+const EXP=[[/\bwanna\b/g,'want to'],[/\bgonna\b/g,'going to'],[/\bkinda\b/g,'kind of'],[/\by'?know\b/g,'you know'],[/\bya know\b/g,'you know'],[/'n'/g,' and '],[/\bn'\b/g,'and'],[/\bmr\b\.?/g,'mister'],[/\blo\b/g,'low'],[/\bok\b/g,'okay'],[/&/g,' and ']];
+const FILL=new Set(['oh','ooh','uh','um','ah','hmm']);
+function words(t){t=t.toLowerCase().replace(/[‘’`]/g,"'");for(const [a,b] of EXP)t=t.replace(a,b);
+ return t.replace(/[^a-z0-9' ]+/g,' ').split(/\s+/).map(w=>w.replace(/'/g,'')).filter(w=>w&&!FILL.has(w));}
+function lcs(a,b){const n=a.length,m=b.length;const d=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)d[i][j]=a[i]===b[j]?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);
+ const hit=new Array(n).fill(false);let i=0,j=0;while(i<n&&j<m){if(a[i]===b[j]){hit[i]=true;i++;j++;}else if(d[i+1][j]>=d[i][j+1])i++;else j++;}
+ return {k:d[0][0],hit};}
+function lev(a,b){const m=b.length;let p=Array.from({length:m+1},(_,j)=>j);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=m;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}return p[m];}
+function score(target,said){const T=words(target),H=words(said);if(!T.length)return {pct:0,hit:[]};
+ const r=lcs(T,H);const w=r.k/T.length;const a=T.join(''),b=H.join('');const c=b.length?1-lev(a,b)/Math.max(a.length,b.length):0;
+ const pen=H.length>T.length*1.6?0.85:1;
+ return {pct:Math.round(100*Math.max(w,c*0.95)*pen),hit:r.hit};}
+function showRes(target,said,res){const T=words(target);lastRes=res;
+ const pass=res.pct>=PASS;const box=$('res');box.className='res show '+(pass?'pass':'fail');
+ $('num').textContent=res.pct+'%';$('msg').textContent=pass?'통과! 다음 문장이 열렸어요':PASS+'% 이상이면 통과예요. 다시 도전!';
+ $('words').innerHTML=T.map((w,i)=>'<span class="'+(res.hit[i]?'m':'x')+'">'+esc(w)+'</span>').join(' ');
+ $('heard').textContent='들린 말: '+(said||'(없음)');}
+function hideRes(){$('res').className='res';}
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function micLabel(t){$('micT').textContent=t;}
+function stopRec(){if(rec&&recOn){try{rec.stop();}catch(e){}}}
+function challenge(){
+ if(recOn){stopRec();return;}
+ if(!SR){micLabel('이 브라우저는 녹음 도전이 안 돼요');repText('크롬이나 사파리로 열어 주세요');return;}
+ if(playing)stop();$('veil').hidden=true;
+ const s=S[st.i];let best={pct:-1,hit:[]},bestSaid='',gotAny=false;
+ rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.maxAlternatives=5;rec.continuous=false;
+ rec.onstart=()=>{recOn=true;$('mic').classList.add('on');micLabel('듣는 중… 말해 보세요 (누르면 끝)');hideRes();};
+ rec.onresult=e=>{let fin=[''],inter='';
+  for(let k=0;k<e.results.length;k++){const R=e.results[k];
+   if(R.isFinal){const alts=[];for(let a=0;a<R.length;a++)alts.push(R[a].transcript);fin=fin.flatMap(f=>alts.map(x=>(f+' '+x).trim()));}
+   else inter+=R[0].transcript;}
+  for(const f of fin){const said=(f+' '+inter).trim();if(!said)continue;gotAny=true;const r=score(s[4],said);if(r.pct>best.pct){best=r;bestSaid=said;}}
+  $('heard').textContent='들린 말: '+bestSaid;};
+ rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')repText('마이크를 허용해 주세요');else if(e.error==='no-speech')repText('소리가 안 들렸어요');else if(e.error==='network')repText('인터넷 연결을 확인해 주세요');else repText('녹음 오류: '+e.error);};
+ rec.onend=()=>{recOn=false;$('mic').classList.remove('on');micLabel('다시 도전! (녹음)');
+  if(!gotAny)return;showRes(s[4],bestSaid,best);
+  st.best[st.i]=Math.max(st.best[st.i]||0,best.pct);
+  if(best.pct>=PASS&&!isP(st.i)){st.passed.push(st.i);repText('통과!');if(st.passed.length===S.length&&!st.clearedAt){st.clearedAt=new Date().toLocaleString('ko-KR');}save();show();if(st.passed.length===S.length)openClear();}
+  else{save();show();}};
+ try{rec.start();}catch(e){repText('녹음을 시작하지 못했어요');}
+}
+function openClear(){$('cd').textContent=S.length+'문장을 모두 통과했어요'+(st.clearedAt?' · '+st.clearedAt:'');$('clear').classList.add('show');$('cclose').focus();}
+
+$('play').addEventListener('click',()=>{playing?stop():start();});
+$('prev').addEventListener('click',()=>go(st.i-1));
+$('next').addEventListener('click',()=>go(st.i+1));
+$('mic').addEventListener('click',challenge);
+$('veil').addEventListener('click',start);
+$('dots').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)go(Number(b.dataset.i));});
+$('cclose').addEventListener('click',()=>$('clear').classList.remove('show'));
+$('creset').addEventListener('click',()=>{st.passed=[];st.best={};st.clearedAt='';st.i=0;save();$('clear').classList.remove('show');hideRes();stop();});
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;const c=e.code,k=e.key;
+ if(c==='KeyA'||k==='ㅁ'||k==='ArrowLeft'){e.preventDefault();go(st.i-1);}
+ else if(c==='KeyD'||k==='ㅇ'||k==='ArrowRight'){e.preventDefault();if(isP(st.i))go(st.i+1);else repText('통과해야 다음 문장이 열려요');}
+ else if(c==='KeyS'||k==='ㄴ'){e.preventDefault();stop();start();}
+ else if(c==='KeyF'||k==='ㄹ'){e.preventDefault();challenge();}
+ else if(c==='Space'){e.preventDefault();playing?stop():start();}
+ else if(c==='Escape'){$('clear').classList.remove('show');}});
+try{window.focus();}catch(e){}
+if(!canGo(st.i))st.i=firstOpen();
+show();if(!SR)micLabel('이 브라우저는 녹음 도전이 안 돼요');
+
+window.onYouTubeIframeAPIReady=function(){const s=S[st.i];curVid=s[0];
+ P=new YT.Player('yt',{videoId:s[0],playerVars:{controls:0,playsinline:1,rel:0,modestbranding:1,disablekb:1,fs:0,iv_load_policy:3,start:Math.floor(s[1])},
+  events:{onReady:()=>{ready=true;P.setPlaybackRate(st.spd);repText('');},onError:e=>{repText('영상 오류 '+e.data);},onStateChange:e=>{if(e.data===1&&P.getPlaybackRate()!==st.spd)P.setPlaybackRate(st.spd);}}});};
+repText('영상 불러오는 중…');const tag=document.createElement('script');tag.onerror=()=>repText('유튜브 연결 실패');tag.src='https:'+'/'+'/www.youtube.com/iframe_api';document.head.appendChild(tag);
+}
+</script>
+</body>
+</html>
