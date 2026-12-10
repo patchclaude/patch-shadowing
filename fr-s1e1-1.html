@@ -203,15 +203,31 @@ const PASS=80;
 const LV=[{n:'초급',show:.5,dspd:.5,dsub:'ko',mspd:.5,msub:'both'},{n:'초중급',show:.3,dspd:.75,dsub:'ko',mspd:.75,msub:'en'},{n:'중급',show:0,dspd:1,dsub:'none',mspd:1,msub:'none'}];
 const SPEEDS=[.5,.75,1];
 const $=id=>document.getElementById(id);
-const K='patch-mission-fr-s1e1-1';
+const API='https://script.google.com/macros/s/AKfycbw6TwetDmQaXA-znQ2kQ5L51T61LYM0ix2CAWOfN_XrVPBtu8HwMXkIUW_bBYbrfzhk/exec',EP='fr-s1e1-1';
+let U=null;try{U=JSON.parse(localStorage.getItem('patch-user')||'null')}catch(e){}
+if(!U||!U.t){location.replace('./');throw new Error('login');}
+const K='patch-mission-'+EP+':'+U.c+'|'+U.n;
+document.querySelector('header .ep').textContent+=' · '+U.n;
 let st={lv:-1,step:0,i:0,spd:0,en:false,p:{}};
 try{Object.assign(st,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
 if(!st.p||typeof st.p!=='object')st.p={};
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+const save=()=>{st.u=Date.now();try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}sched();};
+let EVQ=[],syncT=null;
+function ev(k,v){EVQ.push({time:new Date().toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,16),lv:L().n,step:st.step===0?'딕테이션':'미믹킹',i:st.i,k:k,v:v});sched();}
+function summ(){const g=prog(),sum=o=>Object.values(o||{}).reduce((a,b)=>a+Number(b||0),0),bs=Object.values(g.best||{});
+ return {lv:L().n,n:S.length,d:g.d.length,m:g.m.length,avg:bs.length?Math.round(bs.reduce((a,b)=>a+b,0)/bs.length):'',rv:sum(g.rv),wr:sum(g.wr),tries:sum(g.tr)};}
+function body(){return JSON.stringify({a:'save',c:U.c,n:U.n,t:U.t,ep:EP,sum:summ(),st:st,ev:EVQ.splice(0)});}
+function sched(){clearTimeout(syncT);syncT=setTimeout(flush,1500);}
+function flush(){clearTimeout(syncT);if(st.lv<0)return;const b=body();fetch(API,{method:'POST',body:b}).then(r=>r.json()).then(j=>{if(!j.ok&&j.err==='login'){localStorage.removeItem('patch-user');location.replace('./');}}).catch(()=>{});}
+addEventListener('pagehide',()=>{if(st.lv>=0&&(EVQ.length||syncT)){try{navigator.sendBeacon(API,new Blob([body()],{type:'text/plain'}));}catch(e){}}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&EVQ.length)flush();});
+fetch(API,{method:'POST',body:JSON.stringify({a:'load',c:U.c,n:U.n,t:U.t,ep:EP})}).then(r=>r.json()).then(j=>{
+ if(!j.ok){if(j.err==='login'){localStorage.removeItem('patch-user');location.replace('./');}return;}
+ const s=j.states&&j.states[EP];if(s&&(s.u||0)>(st.u||0)&&!sessionStorage.getItem('pulled-'+EP)){sessionStorage.setItem('pulled-'+EP,'1');localStorage.setItem(K,JSON.stringify(s));location.reload();}}).catch(()=>{});
 let P=null,ready=false,curVid=null,playing=false,tick=null,rec=null,recOn=false,AC=null,meter=null,noMeter=false;
 const esc=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML;};
 const L=()=>LV[Math.max(0,st.lv)];
-function prog(){const k=String(st.lv);if(!st.p[k])st.p[k]={d:[],dv:{},m:[],best:{},clearedAt:''};return st.p[k];}
+function prog(){const k=String(st.lv);if(!st.p[k])st.p[k]={d:[],dv:{},m:[],best:{},clearedAt:''};const g=st.p[k];g.rv=g.rv||{};g.wr=g.wr||{};g.tr=g.tr||{};return g;}
 const done=(step,i)=>(step===0?prog().d:prog().m).includes(i);
 const cnt=step=>(step===0?prog().d:prog().m).length;
 const firstOpen=step=>{for(let i=0;i<S.length;i++)if(!done(step,i))return i;return S.length-1;};
@@ -278,19 +294,19 @@ function buildDict(){if(st.step!==0)return;const T=toks(S[st.i][4]),H=hidden(st.
 function checkInput(inp,silent){const T=toks(S[st.i][4]);const k=Number(inp.dataset.k);if(inp.readOnly)return true;
  if(nz(inp.value)===nz(T[k].core)){inp.value=T[k].core;inp.classList.add('ok');inp.readOnly=true;const dv=prog().dv;(dv[st.i]=dv[st.i]||{})[k]='ok';save();return true;}
  if(!silent&&inp.value)inp.classList.remove('ok');return false;}
-function afterDict(){const ins=[...document.querySelectorAll('#dict input')];if(ins.every(x=>x.readOnly)&&!done(0,st.i)){prog().d.push(st.i);save();sSmall();
+function afterDict(){const ins=[...document.querySelectorAll('#dict input')];if(ins.every(x=>x.readOnly)&&!done(0,st.i)){prog().d.push(st.i);ev('완료','');save();sSmall();
  $('dmsg').textContent='완료! 다음 문장으로 가요';$('dmsg').className='pmsg ok';show();if(cnt(0)===S.length){repText('딕테이션 끝! 미믹킹이 열렸어요');}}
  else{const nx=ins.find(x=>!x.readOnly);if(nx&&document.activeElement&&document.activeElement.readOnly)nx.focus();}}
 $('dict').addEventListener('input',e=>{const t=e.target;if(t.tagName!=='INPUT')return;if(checkInput(t,true)){const nx=[...document.querySelectorAll('#dict input')].find(x=>!x.readOnly);if(nx)nx.focus();afterDict();}});
 $('dict').addEventListener('keydown',e=>{if(e.target.tagName!=='INPUT')return;if(e.key==='Enter'){e.preventDefault();if(e.shiftKey){start();return;}dcheck();}});
 function dcheck(){const ins=[...document.querySelectorAll('#dict input')];let wrong=0;ins.forEach(x=>{if(!checkInput(x)){wrong++;}});
- if(wrong){$('dmsg').textContent=wrong+'개가 아직 달라요. 다시 들어 보세요';$('dmsg').className='pmsg';const nx=ins.find(x=>!x.readOnly);if(nx)nx.focus();}afterDict();}
+ if(wrong){const g=prog();g.wr[st.i]=(g.wr[st.i]||0)+1;ev('틀림',wrong);save();$('dmsg').textContent=wrong+'개가 아직 달라요. 다시 들어 보세요';$('dmsg').className='pmsg';const nx=ins.find(x=>!x.readOnly);if(nx)nx.focus();}afterDict();}
 $('dchk').addEventListener('click',dcheck);
 let reveal=false;
 $('dans').addEventListener('click',()=>{if(reveal){buildDict();const nx=[...document.querySelectorAll('#dict input')].find(x=>!x.readOnly);if(nx)nx.focus();return;}
  const T=toks(S[st.i][4]);const ins=[...document.querySelectorAll('#dict input')].filter(x=>!x.readOnly);if(!ins.length)return;
  ins.forEach(x=>{x.value=T[Number(x.dataset.k)].core;x.classList.add('shown');x.readOnly=true;});
- reveal=true;$('dans').textContent='다시 도전하기';$('dchk').disabled=true;
+ reveal=true;{const g=prog();g.rv[st.i]=(g.rv[st.i]||0)+1;ev('답보기',ins.length);save();}$('dans').textContent='다시 도전하기';$('dchk').disabled=true;
  $('dmsg').textContent='빨간 글씨가 답이에요. 잘 보고 \'다시 도전하기\'를 눌러 직접 채워야 넘어갈 수 있어요';$('dmsg').className='pmsg';$('dans').focus();});
 
 /* ---------- 미믹킹 채점 ---------- */
@@ -343,7 +359,7 @@ function challenge(){
  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')repText('마이크를 허용해 주세요');else if(e.error==='no-speech')repText('소리가 안 들렸어요');else if(e.error==='audio-capture'){errAudio=true;repText('마이크를 못 썼어요');}else if(e.error==='network')repText('인터넷 연결을 확인해 주세요');else repText('녹음 오류: '+e.error);};
  rec.onend=()=>{recOn=false;meterStop();$('mic').classList.remove('on');micLabel('다시 도전! (녹음)');
   if(errAudio&&!noMeter){noMeter=true;$('mtx').textContent='이 기기에선 게이지 없이 녹음해요';repText('한 번 더 눌러 주세요');return;}
-  if(!gotAny)return;showRes(s[4],bestSaid,best);const pg=prog();pg.best[st.i]=Math.max(pg.best[st.i]||0,best.pct);
+  if(!gotAny)return;showRes(s[4],bestSaid,best);const pg=prog();pg.best[st.i]=Math.max(pg.best[st.i]||0,best.pct);pg.tr[st.i]=(pg.tr[st.i]||0)+1;ev('도전',best.pct);if(best.pct>=PASS&&!done(1,st.i))ev('통과',best.pct);
   if(best.pct>=PASS){sPass();if(!done(1,st.i)){pg.m.push(st.i);repText('통과!');if(pg.m.length===S.length&&!pg.clearedAt)pg.clearedAt=new Date().toLocaleString('ko-KR');save();show();if(pg.m.length===S.length)setTimeout(openClear,700);}else{save();show();}}
   else{save();show();}};
  try{rec.start();}catch(e){repText('녹음을 시작하지 못했어요');}

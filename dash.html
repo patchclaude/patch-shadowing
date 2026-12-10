@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>PATCH 쉐도잉 · 원장님 현황판</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16120f);--ink:light-dark(#231815,#f3efe9);--sub:light-dark(#6b625c,#b3aaa2);--line:light-dark(#e6e1dc,#3a332e);--card:light-dark(#fffbe0,#2a2410);--yel:#FFE200;--blue:#00A1E9;--ok:light-dark(#0b8a4a,#3fd08a);--bad:light-dark(#d6204e,#ff6b8a)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans KR",system-ui,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:16px 14px 40px}
+h1{font:800 22px/1.2 Montserrat,"Noto Sans KR",sans-serif;margin:6px 0 4px}
+h1 b{background:var(--yel);color:#231815;padding:0 6px;border-radius:4px}
+h2{font-size:18px;margin:26px 0 8px;border-bottom:3px solid var(--yel);padding-bottom:4px}
+h3{font-size:16px;margin:18px 0 6px}
+.sub{color:var(--sub);font-size:14px}
+.kpi{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.kpi div{background:var(--card);border-radius:12px;padding:10px 14px;min-width:120px}
+.kpi b{display:block;font:800 24px Montserrat,sans-serif}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--sub);font-weight:700;white-space:nowrap}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+#classes table{min-width:860px}#classes td{white-space:nowrap}
+button{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:5px 10px;font:700 13px "Noto Sans KR",sans-serif;min-height:34px}
+button.y{background:var(--yel);border-color:var(--yel);color:#231815}
+button.n{color:var(--bad)}
+input{min-height:44px;border:2px solid var(--line);border-radius:10px;padding:6px 10px;font:16px "Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink)}
+input.pin{width:80px;min-height:34px;font-size:14px}
+.bar{display:inline-block;width:70px;height:8px;background:var(--line);border-radius:4px;vertical-align:middle;margin-right:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+.tag{display:inline-block;border-radius:999px;padding:0 8px;font-size:12px;font-weight:700;background:var(--line)}
+.tag.ok{background:var(--ok);color:#fff}.tag.wait{background:var(--yel);color:#231815}.tag.no{background:var(--bad);color:#fff}
+.none{color:var(--sub)}
+.msg{font-weight:700;min-height:22px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1><b>PATCH</b> 쉐도잉 · 원장님 현황판</h1>
+<p class="sub">학생 가입 승인, 반별·학생별 진도, 많이 막히는 문장을 봐요.</p>
+<form id="kf"><label for="key" class="sub">원장님 열쇠 번호</label><br><input id="key" type="password" autocomplete="current-password"> <button class="y" type="submit">열기</button> <span class="msg" id="kmsg"></span></form>
+<div id="body" hidden>
+ <p><button type="button" id="reload">새로고침</button> <a id="sheet" target="_blank" rel="noopener">구글 시트로 보기</a> <span class="sub" id="upd"></span></p>
+ <div class="kpi" id="kpi"></div>
+ <h2>승인 기다리는 학생</h2><div id="wait"></div>
+ <h2>반별 진도</h2><div id="classes"></div>
+ <h2>많이 막히는 문장</h2><p class="sub">답 보기를 누른 횟수와 미믹킹에서 80점 못 넘은 횟수를 더해 많은 순서예요.</p><div class="scroll" id="weak"></div>
+</div>
+</div>
+<script>
+const API='https://script.google.com/macros/s/AKfycbw6TwetDmQaXA-znQ2kQ5L51T61LYM0ix2CAWOfN_XrVPBtu8HwMXkIUW_bBYbrfzhk/exec';
+const LINES={"fr-s1e1-1":{"t":"프렌즈 S1E1_1","l":["So you wanna tell us now, or are we waiting for four wet bridesmaids?","Oh God... well,","it started about a half hour before the wedding.","I was in the room where we were keeping all the presents,","and I was looking at this gravy boat.","This really gorgeous Lamauge gravy boat.","When all of a sudden— Sweet 'n' Lo?","I realized that I was more turned on by this gravy boat than by Barry!","And then I got really freaked out, and that's when it hit me:","how much Barry looks like Mr. Potato Head.","Y'know, I mean, I always knew he looked familiar, but...","Anyway,","I just had to get out of there, and I started wondering","'Why am I doing this, and who am I doing this for?'","So anyway I just didn't know where to go, and I know that you and I have kinda drifted apart,","but you're the only person I knew who lived here in the city.","Who wasn't invited to the wedding.","Ooh, I was kinda hoping that wouldn't be an issue..."]}};
+const $=id=>document.getElementById(id);
+const esc=s=>{const d=document.createElement('div');d.textContent=s==null?'':String(s);return d.innerHTML;};
+const post=o=>fetch(API,{method:'POST',body:JSON.stringify(o)}).then(r=>r.json());
+let KEY=localStorage.getItem('patch-teacher')||'';
+const epName=ep=>(LINES[ep]&&LINES[ep].t)||ep;
+function frac(s){const m=String(s||'').match(/(\d+)\/(\d+)/);return m?[+m[1],+m[2]]:[0,0];}
+function bar(s){const [a,b]=frac(s);const w=b?Math.round(a/b*100):0;return '<span class="bar"><i style="width:'+w+'%"></i></span>'+esc(s);}
+function tag(s){return '<span class="tag '+(s==='승인'?'ok':s==='대기'?'wait':'no')+'">'+esc(s)+'</span>';}
+async function load(){$('kmsg').textContent='불러오는 중…';let j;try{j=await post({a:'dash',k:KEY});}catch(e){$('kmsg').textContent='연결 실패';return;}
+ if(!j.ok){$('kmsg').textContent='열쇠 번호가 달라요';$('body').hidden=true;return;}
+ localStorage.setItem('patch-teacher',KEY);$('kmsg').textContent='';$('kf').hidden=true;$('body').hidden=false;$('sheet').href=j.sheet;$('upd').textContent='· '+new Date().toLocaleTimeString('ko-KR');
+ const S=j.students,P=j.prog;const appr=S.filter(s=>s.s==='승인');
+ const today=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,10);
+ const week=new Date(Date.now()-7*864e5).toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,10);
+ const act7=new Set(P.filter(p=>p.last.slice(0,10)>=week).map(p=>p.c+'|'+p.n)).size;
+ const clr=P.filter(p=>{const [a,b]=frac(p.m);return b&&a>=b;}).length;
+ $('kpi').innerHTML='<div>승인된 학생<b>'+appr.length+'</b></div><div>승인 대기<b>'+S.filter(s=>s.s==='대기').length+'</b></div><div>최근 7일 학습<b>'+act7+'</b></div><div>회차 클리어<b>'+clr+'</b></div>';
+ const W=S.filter(s=>s.s==='대기');
+ $('wait').innerHTML=W.length?'<div class="scroll"><table><tr><th>반</th><th>이름</th><th>가입 신청</th><th></th></tr>'+W.map(s=>'<tr><td>'+esc(s.c)+'</td><td><b>'+esc(s.n)+'</b></td><td class="num">'+esc(s.j)+'</td><td><button class="y" data-ap="승인" data-c="'+esc(s.c)+'" data-n="'+esc(s.n)+'">승인</button> <button class="n" data-ap="거절" data-c="'+esc(s.c)+'" data-n="'+esc(s.n)+'">거절</button></td></tr>').join('')+'</table></div>':'<p class="none">없어요.</p>';
+ const byC={};S.forEach(s=>{(byC[s.c]=byC[s.c]||[]).push(s);});
+ $('classes').innerHTML=Object.keys(byC).sort().map(c=>{const rows=[];byC[c].sort((a,b)=>String(a.n).localeCompare(b.n,'ko')).forEach(s=>{const ps=P.filter(p=>p.c===s.c&&p.n===s.n);
+   const head='<td><b>'+esc(s.n)+'</b> '+(s.s!=='승인'?tag(s.s):'')+'</td>';
+   const tools='<td><input class="pin" placeholder="새 4자리" maxlength="4" inputmode="numeric" data-c="'+esc(s.c)+'" data-n="'+esc(s.n)+'"> <button data-pin="1">비번 바꾸기</button>'+(s.s!=='승인'?' <button class="y" data-ap="승인" data-c="'+esc(s.c)+'" data-n="'+esc(s.n)+'">승인</button>':' <button class="n" data-ap="대기" data-c="'+esc(s.c)+'" data-n="'+esc(s.n)+'">막기</button>')+'</td>';
+   if(!ps.length)rows.push('<tr>'+head+'<td colspan="7" class="none">아직 시작 안 함'+(s.last?' · 마지막 접속 '+esc(s.last):'')+'</td>'+tools+'</tr>');
+   else ps.forEach((p,k)=>rows.push('<tr>'+(k?'<td></td>':head)+'<td>'+esc(epName(p.ep))+'</td><td>'+esc(p.lv)+'</td><td class="num">'+bar(p.d)+'</td><td class="num">'+bar(p.m)+'</td><td class="num">'+esc(p.avg)+'</td><td class="num">'+esc(p.rv)+' / '+esc(p.tries)+'</td><td class="num">'+esc(p.last)+'</td>'+(k?'<td></td>':tools)+'</tr>'));});
+  return '<h3>'+esc(c)+' <span class="sub">'+byC[c].length+'명</span></h3><div class="scroll"><table><tr><th>이름</th><th>회차</th><th>레벨</th><th>딕테이션</th><th>미믹킹</th><th>평균 점수</th><th>답 보기 / 도전</th><th>마지막 학습</th><th>관리</th></tr>'+rows.join('')+'</table></div>';}).join('')||'<p class="none">아직 가입한 학생이 없어요.</p>';
+ $('weak').innerHTML=j.weak.length?'<table><tr><th>회차</th><th>문장</th><th>답 보기</th><th>80점 못 넘음</th><th>학생 수</th></tr>'+j.weak.map(w=>'<tr><td>'+esc(epName(w.ep))+'</td><td>'+w.i+'. '+esc((LINES[w.ep]&&LINES[w.ep].l[w.i-1])||'')+'</td><td class="num">'+w.rv+'</td><td class="num">'+w.fail+'</td><td class="num">'+w.stu+'</td></tr>').join('')+'</table>':'<p class="none">아직 기록이 없어요.</p>';}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.ap){b.disabled=true;const j=await post({a:'approve',k:KEY,c:b.dataset.c,n:b.dataset.n,s:b.dataset.ap});if(!j.ok)b.textContent='실패';load();}
+ if(b.dataset.pin){const inp=b.previousElementSibling;if(!/^\d{4}$/.test(inp.value)){inp.focus();inp.placeholder='숫자 4자리';return;}b.disabled=true;const j=await post({a:'resetpin',k:KEY,c:inp.dataset.c,n:inp.dataset.n,p:inp.value});b.textContent=j.ok?'바꿨어요 ✓':'실패';inp.value='';}});
+$('kf').addEventListener('submit',e=>{e.preventDefault();KEY=$('key').value.trim();load();});
+$('reload').onclick=load;
+if(KEY){load();}
+</script>
+</body>
+</html>

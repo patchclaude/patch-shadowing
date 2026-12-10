@@ -4,46 +4,117 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PATCH 쉐도잉 미션</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16120f);--ink:light-dark(#231815,#f3efe9);--sub:light-dark(#6b625c,#b3aaa2);--line:light-dark(#e6e1dc,#3a332e);--card:light-dark(#fffbe0,#2a2410);--yel:#FFE200;--ok:light-dark(#0b8a4a,#3fd08a)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16120f);--ink:light-dark(#231815,#f3efe9);--sub:light-dark(#6b625c,#b3aaa2);--line:light-dark(#e6e1dc,#3a332e);--card:light-dark(#fffbe0,#2a2410);--yel:#FFE200;--blue:#00A1E9;--ok:light-dark(#0b8a4a,#3fd08a);--bad:light-dark(#d6204e,#ff6b8a)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif}
 .wrap{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 h1{font:800 22px/1.2 Montserrat,"Noto Sans KR",sans-serif;margin:6px 0 4px}
 h1 b{background:var(--yel);color:#231815;padding:0 6px;border-radius:4px}
-.lead{color:var(--sub);margin:0 0 18px;font-size:15px}
-.step{display:inline-block;background:#231815;color:#fff;border-radius:999px;font-size:13px;font-weight:700;padding:2px 10px;margin-bottom:8px}
-@media (prefers-color-scheme:dark){.step{background:#f3efe9;color:#231815}}
-h2{font-size:17px;margin:18px 0 8px}
+.lead{color:var(--sub);margin:0 0 16px;font-size:15px}
+.who{font-size:14px;color:var(--sub);text-align:right}
+.who button{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;margin-top:4px}
+.step{display:inline-block;background:var(--ink);color:var(--bg);border-radius:999px;font-size:13px;font-weight:700;padding:2px 10px;margin:4px 0 8px}
+h2{font-size:17px;margin:16px 0 8px}
 h2 small{font:700 13px Montserrat,sans-serif;color:var(--sub);margin-left:6px}
-a.ep{display:block;text-decoration:none;color:inherit;border:2px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;background:var(--card)}
-a.ep:focus-visible,a.ep:hover{border-color:#00A1E9;outline:none}
-a.ep b{font:800 18px Montserrat,"Noto Sans KR",sans-serif}
-a.ep .d{display:block;color:var(--sub);font-size:14px}
-a.ep .pr{display:block;font-size:13px;margin-top:6px;color:var(--ok);font-weight:700}
+a.ep,button.dr{display:block;width:100%;text-align:left;text-decoration:none;color:inherit;border:2px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;background:var(--card);font:inherit}
+a.ep:focus-visible,a.ep:hover,button.dr:hover,button.dr:focus-visible{border-color:var(--blue);outline:none}
+a.ep b,button.dr b{font:800 18px Montserrat,"Noto Sans KR",sans-serif}
+.d{display:block;color:var(--sub);font-size:14px}
+.pr{display:block;font-size:13px;margin-top:6px;color:var(--ok);font-weight:700}
 .soon{color:var(--sub);font-size:14px;border:2px dashed var(--line);border-radius:14px;padding:12px 16px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 14px}
+.tabs button{min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px "Noto Sans KR",sans-serif}
+.tabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+select,input[type=text],input[type=password]{width:100%;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;font:16px "Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink)}
+select:focus,input:focus{outline:none;border-color:var(--blue)}
+.agree{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;background:var(--card);border-radius:12px;padding:12px;margin-top:14px}
+.agree input{width:22px;height:22px;flex:none;margin-top:2px}
+.big{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--yel);color:#231815;font:800 17px "Noto Sans KR",sans-serif;margin-top:16px}
+.big:disabled{opacity:.5}
+.msg{min-height:24px;margin-top:10px;font-weight:700;font-size:15px}
+.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+.back{border:0;background:none;color:var(--blue);font:700 15px "Noto Sans KR",sans-serif;padding:6px 0}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1><b>PATCH</b> 쉐도잉 미션</h1>
+<header><h1><b>PATCH</b> 쉐도잉 미션</h1><div class="who" id="who" hidden></div></header>
 <p class="lead">드라마 장면을 듣고 받아쓰고(딕테이션), 따라 말해서(미믹킹) 회차 미션을 깨 보세요.</p>
-<span class="step">1단계 · 회차를 골라 주세요</span>
-<div id="list"></div>
-<p class="soon">다른 회차는 곧 추가돼요.</p>
+
+<section id="auth" hidden>
+ <div class="tabs" role="tablist"><button type="button" role="tab" id="tLogin" aria-selected="true">로그인</button><button type="button" role="tab" id="tSign" aria-selected="false">처음이에요 (회원가입)</button></div>
+ <form id="f" autocomplete="off">
+  <label for="c">반</label><select id="c" required><option value="">반을 골라 주세요</option></select>
+  <label for="n">이름</label><input type="text" id="n" maxlength="30" placeholder="원장님이 부르는 이름 그대로" required>
+  <label for="p">비밀번호 (숫자 4자리)</label><input type="password" id="p" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required>
+  <div id="signOnly" hidden>
+   <label for="p2">비밀번호 한 번 더</label><input type="password" id="p2" inputmode="numeric" pattern="[0-9]{4}" maxlength="4">
+   <label class="agree"><input type="checkbox" id="ag"><span><b>개인정보 안내</b> · PATCH English는 학습 관리를 위해 반, 이름, 학습 기록(진도, 점수, 답 보기 횟수, 학습 시각)을 원장님 구글 드라이브에 저장해요. 녹음한 목소리는 저장하지 않고, 글자로 바꾸는 데만 브라우저(크롬은 구글, 사파리는 애플)의 음성 인식을 써요. 기록은 수업 관리에만 쓰고, 그만두면 요청하실 때 지워 드려요. 만 14세 미만은 보호자와 함께 읽고 동의해 주세요.</span></label>
+  </div>
+  <button class="big" id="go" type="submit">로그인</button>
+  <p class="msg" id="msg" role="status"></p>
+ </form>
+</section>
+
+<section id="main" hidden>
+ <div id="pickDrama"><span class="step">1 · 드라마를 골라 주세요</span><div id="dramas"></div></div>
+ <div id="pickEp" hidden><button class="back" type="button" id="backDr">◀ 드라마 다시 고르기</button><br><span class="step">2 · 회차를 골라 주세요</span><h2 id="drT"></h2><div id="eps"></div><p class="soon">다른 회차는 곧 추가돼요.</p></div>
+</section>
 </div>
 <script>
-const EPS=[
- {show:'프렌즈',en:'Friends',items:[{t:'S1E1_1',d:'결혼식에서 도망쳐 나온 레이첼의 이야기 · 18문장',href:'fr-s1e1-1.html?v=5',key:'patch-mission-fr-s1e1-1',n:18}]}
+const API='https://script.google.com/macros/s/AKfycbw6TwetDmQaXA-znQ2kQ5L51T61LYM0ix2CAWOfN_XrVPBtu8HwMXkIUW_bBYbrfzhk/exec';
+const DRAMAS=[
+ {id:'friends',show:'프렌즈',en:'Friends',d:'뉴욕 친구 여섯 명의 이야기',items:[{t:'S1E1_1',d:'결혼식에서 도망쳐 나온 레이첼의 이야기 · 18문장',href:'fr-s1e1-1.html?v=7',ep:'fr-s1e1-1',n:18}]}
 ];
+const CLASSES=['Underhobbit 01','Underhobbit 02','Underhobbit 03','Underhobbit 04','호빗 01','Hobbit 01','Hobbit 04','Hobbit 05','Hobbit 06','Dwarf 01','Dwarf 04','Dwarf 05','Dwarf 06','Man 01','Man 03','Man 04','Man 05','기타'];
 const LVN=['초급','초중급','중급'];
+const $=id=>document.getElementById(id);
 const esc=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML;};
-document.getElementById('list').innerHTML=EPS.map(g=>'<h2>'+esc(g.show)+'<small>'+esc(g.en)+'</small></h2>'+g.items.map(e=>{
- let pr='';try{const st=JSON.parse(localStorage.getItem(e.key)||'{}');const p=st.p||{};
-  pr=Object.keys(p).filter(k=>k>=0&&LVN[k]).map(k=>{const q=p[k];const m=(q.m||[]).length,d=(q.d||[]).length;if(!m&&!d)return'';return LVN[k]+' '+(m>=e.n?'CLEAR ✓':(d>=e.n?'미믹킹 '+m+'/'+e.n:'딕테이션 '+d+'/'+e.n));}).filter(Boolean).join(' · ');}catch(_){}
- return '<a class="ep" href="'+e.href+'"><b>'+esc(e.t)+'</b><span class="d">'+esc(e.d)+'</span>'+(pr?'<span class="pr">'+esc(pr)+'</span>':'')+'</a>';}).join('')).join('');
+const post=o=>fetch(API,{method:'POST',body:JSON.stringify(o)}).then(r=>r.json());
+let U=null;try{U=JSON.parse(localStorage.getItem('patch-user')||'null')}catch(e){}
+let mode='login';
+function fillClasses(list){const sel=$('c'),cur=sel.value||localStorage.getItem('patch-last-class')||'';sel.innerHTML='<option value="">반을 골라 주세요</option>'+list.map(c=>'<option'+(c===cur?' selected':'')+'>'+esc(c)+'</option>').join('');}
+function setMode(m){mode=m;$('tLogin').setAttribute('aria-selected',String(m==='login'));$('tSign').setAttribute('aria-selected',String(m==='sign'));$('signOnly').hidden=m!=='sign';$('go').textContent=m==='login'?'로그인':'가입 신청';$('msg').textContent='';}
+$('tLogin').onclick=()=>setMode('login');$('tSign').onclick=()=>setMode('sign');
+function say(t,cls){$('msg').textContent=t;$('msg').className='msg '+(cls||'');}
+$('f').addEventListener('submit',async e=>{e.preventDefault();const c=$('c').value,n=$('n').value.trim(),p=$('p').value;
+ if(!c)return say('반을 골라 주세요','bad');if(!n)return say('이름을 넣어 주세요','bad');if(!/^\d{4}$/.test(p))return say('비밀번호는 숫자 4자리예요','bad');
+ localStorage.setItem('patch-last-class',c);
+ $('go').disabled=true;say('잠깐만요…');
+ try{if(mode==='sign'){if($('p2').value!==p){$('go').disabled=false;return say('비밀번호 두 개가 달라요','bad');}
+   if(!$('ag').checked){$('go').disabled=false;return say('개인정보 안내에 동의해 주세요','bad');}
+   const j=await post({a:'signup',c,n,p,agree:true});
+   if(j.ok){setMode('login');$('p').value='';say('가입 신청 완료! 원장님이 승인하면 로그인할 수 있어요','ok');}else say(j.err||'다시 해 주세요','bad');}
+  else{const j=await post({a:'login',c,n,p});
+   if(j.ok){U={c:j.c,n:j.n,t:j.t};localStorage.setItem('patch-user',JSON.stringify(U));$('p').value='';await pull();showMain();}
+   else say(j.err||'다시 해 주세요','bad');}}
+ catch(x){say('인터넷 연결을 확인해 주세요','bad');}
+ $('go').disabled=false;});
+async function pull(){try{const j=await post({a:'load',c:U.c,n:U.n,t:U.t});if(!j.ok){if(j.err==='login')logout();return;}
+ for(const ep in j.states){const k='patch-mission-'+ep+':'+U.c+'|'+U.n;let loc={};try{loc=JSON.parse(localStorage.getItem(k)||'{}')}catch(e){}
+  if((j.states[ep].u||0)>(loc.u||0))localStorage.setItem(k,JSON.stringify(j.states[ep]));}
+ if(!$('main').hidden)renderEps();}catch(e){}}
+function logout(){localStorage.removeItem('patch-user');U=null;showAuth();}
+function showAuth(){$('auth').hidden=false;$('main').hidden=true;$('who').hidden=true;
+ fillClasses(CLASSES);post({a:'classes'}).then(j=>{if(j.ok&&j.classes.length)fillClasses(j.classes);}).catch(()=>{});}
+let curDr=null;
+function progText(e){try{const st=JSON.parse(localStorage.getItem('patch-mission-'+e.ep+':'+U.c+'|'+U.n)||'{}');const p=st.p||{};
+ return Object.keys(p).filter(k=>LVN[k]).map(k=>{const q=p[k];const m=(q.m||[]).length,d=(q.d||[]).length;if(!m&&!d)return'';return LVN[k]+' '+(m>=e.n?'CLEAR ✓':(d>=e.n?'미믹킹 '+m+'/'+e.n:'딕테이션 '+d+'/'+e.n));}).filter(Boolean).join(' · ');}catch(_){return'';}}
+function renderEps(){if(!curDr)return;$('drT').innerHTML=esc(curDr.show)+'<small>'+esc(curDr.en)+'</small>';
+ $('eps').innerHTML=curDr.items.map(e=>{const pr=progText(e);return '<a class="ep" href="'+e.href+'"><b>'+esc(e.t)+'</b><span class="d">'+esc(e.d)+'</span>'+(pr?'<span class="pr">'+esc(pr)+'</span>':'')+'</a>';}).join('');}
+function pickDr(id){curDr=DRAMAS.find(d=>d.id===id);sessionStorage.setItem('patch-dr',id);$('pickDrama').hidden=true;$('pickEp').hidden=false;renderEps();const a=document.querySelector('#eps a');if(a)a.focus();}
+$('backDr').onclick=()=>{curDr=null;sessionStorage.removeItem('patch-dr');$('pickEp').hidden=true;$('pickDrama').hidden=false;};
+function showMain(){$('auth').hidden=true;$('main').hidden=false;$('who').hidden=false;
+ $('who').innerHTML=esc(U.c)+' · <b>'+esc(U.n)+'</b><br><button type="button" id="out">로그아웃</button>';$('out').onclick=logout;
+ $('dramas').innerHTML=DRAMAS.map(d=>'<button class="dr" type="button" data-id="'+d.id+'"><b>'+esc(d.show)+' <small>'+esc(d.en)+'</small></b><span class="d">'+esc(d.d)+' · '+d.items.length+'개 회차</span></button>').join('')+'<p class="soon">오피스, 모던 패밀리, 인턴, 원더도 곧 추가돼요.</p>';
+ document.querySelectorAll('button.dr').forEach(b=>b.onclick=()=>pickDr(b.dataset.id));
+ const last=sessionStorage.getItem('patch-dr');if(last&&DRAMAS.some(d=>d.id===last))pickDr(last);}
+if(U&&U.t){showMain();post({a:'check',c:U.c,n:U.n,t:U.t}).then(j=>{if(!j.ok)logout();else pull();}).catch(()=>{});}else showAuth();
 </script>
 </body>
 </html>
