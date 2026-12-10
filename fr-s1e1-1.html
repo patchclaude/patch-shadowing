@@ -271,8 +271,9 @@ function hidden(i){const T=toks(S[i][4]);const idx=T.map((t,k)=>k).filter(k=>nz(
  const order=idx.map(k=>[r()+nz(T[k].core).length*.08,k]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);return new Set(order.slice(0,nh));}
 function buildDict(){if(st.step!==0)return;const T=toks(S[st.i][4]),H=hidden(st.i),dv=prog().dv[st.i]||{},isDone=done(0,st.i);
  $('dict').innerHTML=T.map((t,k)=>{const pre=esc(t.pre),suf=esc(t.suf);if(!H.has(k))return pre+esc(t.core)+suf;
-  const st2=dv[k]||'';const val=isDone||st2?t.core:'';const cls=st2==='shown'?'shown':(val?'ok':'');
+  const st2=dv[k]||'';const val=isDone||st2==='ok'?t.core:'';const cls=val?'ok':'';
   return pre+'<input data-k="'+k+'" size="'+Math.max(2,t.core.length)+'" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="빈칸 '+(k+1)+'번째 단어" class="'+cls+'" value="'+esc(val)+'"'+(val?' readonly':'')+'>'+suf;}).join(' ');
+ reveal=false;$('dans').textContent='답 보기';$('dchk').disabled=false;
  $('dmsg').textContent=isDone?'완료! 다음 문장으로 가요':'';$('dmsg').className='pmsg'+(isDone?' ok':'');}
 function checkInput(inp,silent){const T=toks(S[st.i][4]);const k=Number(inp.dataset.k);if(inp.readOnly)return true;
  if(nz(inp.value)===nz(T[k].core)){inp.value=T[k].core;inp.classList.add('ok');inp.readOnly=true;const dv=prog().dv;(dv[st.i]=dv[st.i]||{})[k]='ok';save();return true;}
@@ -285,8 +286,12 @@ $('dict').addEventListener('keydown',e=>{if(e.target.tagName!=='INPUT')return;if
 function dcheck(){const ins=[...document.querySelectorAll('#dict input')];let wrong=0;ins.forEach(x=>{if(!checkInput(x)){wrong++;}});
  if(wrong){$('dmsg').textContent=wrong+'개가 아직 달라요. 다시 들어 보세요';$('dmsg').className='pmsg';const nx=ins.find(x=>!x.readOnly);if(nx)nx.focus();}afterDict();}
 $('dchk').addEventListener('click',dcheck);
-$('dans').addEventListener('click',()=>{const T=toks(S[st.i][4]);const dv=prog().dv;dv[st.i]=dv[st.i]||{};
- document.querySelectorAll('#dict input').forEach(x=>{if(!x.readOnly){x.value=T[Number(x.dataset.k)].core;x.classList.add('shown');x.readOnly=true;dv[st.i][x.dataset.k]='shown';}});save();afterDict();});
+let reveal=false;
+$('dans').addEventListener('click',()=>{if(reveal){buildDict();const nx=[...document.querySelectorAll('#dict input')].find(x=>!x.readOnly);if(nx)nx.focus();return;}
+ const T=toks(S[st.i][4]);const ins=[...document.querySelectorAll('#dict input')].filter(x=>!x.readOnly);if(!ins.length)return;
+ ins.forEach(x=>{x.value=T[Number(x.dataset.k)].core;x.classList.add('shown');x.readOnly=true;});
+ reveal=true;$('dans').textContent='다시 도전하기';$('dchk').disabled=true;
+ $('dmsg').textContent='빨간 글씨가 답이에요. 잘 보고 \'다시 도전하기\'를 눌러 직접 채워야 넘어갈 수 있어요';$('dmsg').className='pmsg';$('dans').focus();});
 
 /* ---------- 미믹킹 채점 ---------- */
 const EXP=[[/\bwanna\b/g,'want to'],[/\bgonna\b/g,'going to'],[/\bkinda\b/g,'kind of'],[/\by'?know\b/g,'you know'],[/\bya know\b/g,'you know'],[/'n'/g,' and '],[/\bn'\b/g,'and'],[/\bmr\b\.?/g,'mister'],[/\blo\b/g,'low'],[/\bok\b/g,'okay'],[/&/g,' and ']];
