@@ -242,7 +242,7 @@ fetch(API,{method:'POST',body:JSON.stringify({a:'load',c:U.c,n:U.n,t:U.t,ep:EP})
 let P=null,ready=false,curVid=null,playing=false,tick=null,rec=null,recOn=false,AC=null,meter=null,noMeter=false;
 const esc=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML;};
 const L=()=>LV[Math.max(0,st.lv)];
-function prog(){const k=String(st.lv);if(!st.p[k])st.p[k]={d:[],dv:{},m:[],best:{},clearedAt:''};const g=st.p[k];g.rv=g.rv||{};g.wr=g.wr||{};g.tr=g.tr||{};return g;}
+function prog(){const k=String(st.lv);if(!st.p[k])st.p[k]={d:[],dv:{},m:[],best:{},clearedAt:''};const g=st.p[k];g.rv=g.rv||{};g.wr=g.wr||{};g.tr=g.tr||{};g.rw=g.rw||{};g.mw=g.mw||{};return g;}
 const done=(step,i)=>(step===0?prog().d:prog().m).includes(i);
 const cnt=step=>(step===0?prog().d:prog().m).length;
 const firstOpen=step=>{for(let i=0;i<S.length;i++)if(!done(step,i))return i;return S.length-1;};
@@ -321,7 +321,7 @@ let reveal=false;
 $('dans').addEventListener('click',()=>{if(reveal){buildDict();const nx=[...document.querySelectorAll('#dict input')].find(x=>!x.readOnly);if(nx)nx.focus();return;}
  const T=toks(S[st.i][4]);const ins=[...document.querySelectorAll('#dict input')].filter(x=>!x.readOnly);if(!ins.length)return;
  ins.forEach(x=>{x.value=T[Number(x.dataset.k)].core;x.classList.add('shown');x.readOnly=true;});
- reveal=true;{const g=prog();g.rv[st.i]=(g.rv[st.i]||0)+1;ev('답보기',ins.length);save();}$('dans').textContent='다시 도전하기';$('dchk').disabled=true;
+ reveal=true;{const g=prog();g.rv[st.i]=(g.rv[st.i]||0)+1;const rw=g.rw[st.i]=g.rw[st.i]||{};ins.forEach(x=>{const w=T[Number(x.dataset.k)].core;rw[w]=(rw[w]||0)+1;});ev('답보기',ins.length);save();}$('dans').textContent='다시 도전하기';$('dchk').disabled=true;
  $('dmsg').textContent='빨간 글씨가 답이에요. 잘 보고 \'다시 도전하기\'를 눌러 직접 채워야 넘어갈 수 있어요';$('dmsg').className='pmsg';$('dans').focus();});
 
 /* ---------- 미믹킹 채점 ---------- */
@@ -359,7 +359,9 @@ function micLabel(t){$('micT').textContent=t;}
 function stopRec(){if(rec&&recOn){try{rec.stop();}catch(e){}}}
 function micHelp(code){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const h=$('mhelp');h.hidden=false;
- h.innerHTML=ios?'<b>아이폰에서 이렇게 해 주세요</b><ol><li>설정 → 일반 → 키보드 → <b style="display:inline">받아쓰기 활성화</b> 켜기</li><li>사파리 주소창 왼쪽 <b style="display:inline">가가</b>(또는 aA) → 웹 사이트 설정 → 마이크 <b style="display:inline">허용</b></li><li>설정 → 앱 → Safari → 마이크 → <b style="display:inline">확인</b> 또는 허용</li><li>이 페이지를 새로고침하고 다시 ‘도전’ → 뜨는 창 두 개(마이크, 음성 인식) 모두 <b style="display:inline">허용</b></li></ol><small>오류: '+code+'</small>'
+ const crios=/CriOS/.test(navigator.userAgent);
+ h.innerHTML=ios&&crios?'<b>아이폰 크롬에서 이렇게 해 주세요</b><ol><li>설정 → 일반 → 키보드 → <b style="display:inline">받아쓰기 활성화</b> 켜기</li><li>설정 → 앱 → Chrome → <b style="display:inline">마이크</b> 켜기</li><li>크롬 주소창 왼쪽 아이콘 → 마이크 <b style="display:inline">허용</b></li><li>크롬을 완전히 껐다가(앱 전환 화면에서 위로 밀기) 다시 열고 ‘도전’ → 뜨는 창 모두 <b style="display:inline">허용</b></li></ol><small>오류: '+code+'</small>'
+ :ios?'<b>아이폰에서 이렇게 해 주세요</b><ol><li>설정 → 일반 → 키보드 → <b style="display:inline">받아쓰기 활성화</b> 켜기</li><li>사파리 주소창 왼쪽 <b style="display:inline">가가</b>(또는 aA) → 웹 사이트 설정 → 마이크 <b style="display:inline">허용</b></li><li>설정 → 앱 → Safari → 마이크 → <b style="display:inline">확인</b> 또는 허용</li><li>이 페이지를 새로고침하고 다시 ‘도전’ → 뜨는 창 두 개(마이크, 음성 인식) 모두 <b style="display:inline">허용</b></li></ol><small>오류: '+code+'</small>'
  :'<b>마이크를 허용해 주세요</b><ol><li>주소창 왼쪽 자물쇠(또는 설정) 아이콘 → 권한 → 마이크 <b style="display:inline">허용</b></li><li>휴대폰 설정 → 앱 → Chrome → 권한 → 마이크 허용</li><li>새로고침 후 다시 ‘도전’</li></ol><small>오류: '+code+'</small>';}
 function challenge(){
  if(st.step!==1)return;
@@ -378,7 +380,7 @@ function challenge(){
  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){repText('마이크·음성 인식 허용이 필요해요');micHelp(e.error);}else if(e.error==='no-speech')repText('소리가 안 들렸어요');else if(e.error==='audio-capture'){errAudio=true;repText('마이크를 못 썼어요');}else if(e.error==='network')repText('인터넷 연결을 확인해 주세요');else repText('녹음 오류: '+e.error);};
  rec.onend=()=>{recOn=false;meterStop();$('mic').classList.remove('on');micLabel('다시 도전! (녹음)');
   if(errAudio&&!noMeter){noMeter=true;$('mtx').textContent='이 기기에선 게이지 없이 녹음해요';repText('한 번 더 눌러 주세요');return;}
-  if(!gotAny)return;showRes(s[4],bestSaid,best);const pg=prog();pg.best[st.i]=Math.max(pg.best[st.i]||0,best.pct);pg.tr[st.i]=(pg.tr[st.i]||0)+1;ev('도전',best.pct);if(best.pct>=PASS&&!done(1,st.i))ev('통과',best.pct);
+  if(!gotAny)return;showRes(s[4],bestSaid,best);const pg=prog();pg.best[st.i]=Math.max(pg.best[st.i]||0,best.pct);pg.tr[st.i]=(pg.tr[st.i]||0)+1;if(best.pct<PASS){const TW=words(s[4]);pg.mw[st.i]=TW.filter((w,k)=>!best.hit[k]).slice(0,10);}ev('도전',best.pct);if(best.pct>=PASS&&!done(1,st.i))ev('통과',best.pct);
   if(best.pct>=PASS){sPass();if(!done(1,st.i)){pg.m.push(st.i);repText('통과!');if(pg.m.length===S.length&&!pg.clearedAt)pg.clearedAt=new Date().toLocaleString('ko-KR');save();show();if(pg.m.length===S.length)setTimeout(openClear,700);}else{save();show();}}
   else{save();show();}};
  try{rec.start();}catch(e){repText('녹음을 시작하지 못했어요');}
@@ -415,7 +417,11 @@ document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.rep
  else if(c==='Space'){e.preventDefault();playing?stop():start();}});
 try{window.focus();}catch(e){}
 if(st.step===1&&!mimOpen())st.step=0;if(!canGo(st.i))st.i=firstOpen(st.step);
-show();buildDict();openLv();if(!SR)micLabel('이 브라우저는 녹음이 안 돼요');
+(function(){const h=new URLSearchParams(location.hash.slice(1));const lv=Number(h.get('lv'));
+ if(h.has('lv')&&lv>=0&&lv<LV.length){st.lv=lv;st.spd=0;st.en=false;st.step=Number(h.get('step'))===1?1:0;if(st.step===1&&!mimOpen())st.step=0;
+  const i=Number(h.get('i'));st.i=(h.has('i')&&canGo(i))?i:firstOpen(st.step);save();try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+  show();buildDict();repText((st.i+1)+'번 문장부터 다시 해 봐요');}
+ else{show();buildDict();openLv();}})();if(!SR)micLabel('이 브라우저는 녹음이 안 돼요');
 
 window.onYouTubeIframeAPIReady=function(){const s=S[st.i];curVid=s[0];
  P=new YT.Player('yt',{videoId:s[0],playerVars:{controls:0,playsinline:1,rel:0,modestbranding:1,disablekb:1,fs:0,iv_load_policy:3,start:Math.floor(s[1])},

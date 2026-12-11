@@ -50,6 +50,16 @@ select:focus,input:focus{outline:none;border-color:var(--blue)}
 .msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
 .back{border:0;background:none;color:var(--blue);font:700 15px "Noto Sans KR",sans-serif;padding:6px 0}
 [hidden]{display:none!important}
+.mytab{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px}
+.mytab button{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px "Noto Sans KR",sans-serif}
+.mytab button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.rc{display:block;text-decoration:none;color:inherit;border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.rc:hover,.rc:focus-visible{border-color:var(--blue);outline:none}
+.rc .t{font-weight:700}.rc .en{display:block;font-family:Montserrat,"Noto Sans KR",sans-serif;font-weight:700;margin:2px 0}
+.rc .w{display:block;font-size:14px;color:var(--sub)}.rc .w b{color:var(--bad)}
+.rc .go{display:block;color:var(--blue);font-weight:700;font-size:14px;margin-top:4px}
+.now{background:var(--card)}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:0 8px;background:var(--line);margin-left:4px}
 </style>
 </head>
 <body>
@@ -73,17 +83,42 @@ select:focus,input:focus{outline:none;border-color:var(--blue)}
 </section>
 
 <section id="main" hidden>
+ <div class="mytab"><button type="button" id="mtStudy" aria-pressed="true">공부하기</button><button type="button" id="mtRec" aria-pressed="false">내 기록</button></div>
+ <div id="recView" hidden><span class="step">지금 공부 중</span><div id="recNow"></div><span class="step">막힌 문장 · 누르면 바로 가요</span><div id="recStuck"></div></div>
+ <div id="studyView">
  <div id="pickDrama"><span class="step">1 · 드라마를 골라 주세요</span><div id="dramas"></div></div>
  <div id="pickEp" hidden><button class="back" type="button" id="backDr">◀ 드라마 다시 고르기</button><br><span class="step">2 · 회차를 골라 주세요</span><h2 id="drT"></h2><div id="eps"></div><p class="soon">다른 회차는 곧 추가돼요.</p></div>
+ </div>
 </section>
 </div>
 <script>
 const API='https://script.google.com/macros/s/AKfycbw6TwetDmQaXA-znQ2kQ5L51T61LYM0ix2CAWOfN_XrVPBtu8HwMXkIUW_bBYbrfzhk/exec';
 const DRAMAS=[
- {id:'friends',show:'프렌즈',en:'Friends',d:'뉴욕 친구 여섯 명의 이야기',items:[{t:'S1E1_1',d:'결혼식에서 도망쳐 나온 레이첼의 이야기 · 18문장',href:'fr-s1e1-1.html?v=10',ep:'fr-s1e1-1',n:18}]}
+ {id:'friends',show:'프렌즈',en:'Friends',d:'뉴욕 친구 여섯 명의 이야기',items:[{t:'S1E1_1',d:'결혼식에서 도망쳐 나온 레이첼의 이야기 · 18문장',href:'fr-s1e1-1.html?v=11',ep:'fr-s1e1-1',n:18}]}
 ];
 const CLASSES=['Underhobbit 01','Underhobbit 02','Underhobbit 03','Underhobbit 04','호빗 01','Hobbit 01','Hobbit 04','Hobbit 05','Hobbit 06','Dwarf 01','Dwarf 04','Dwarf 05','Dwarf 06','Man 01','Man 03','Man 04','Man 05','기타'];
 const LVN=['초급','초중급','중급'];
+const LINES={"fr-s1e1-1":{"t":"프렌즈 S1E1_1","l":["So you wanna tell us now, or are we waiting for four wet bridesmaids?","Oh God... well,","it started about a half hour before the wedding.","I was in the room where we were keeping all the presents,","and I was looking at this gravy boat.","This really gorgeous Lamauge gravy boat.","When all of a sudden— Sweet 'n' Lo?","I realized that I was more turned on by this gravy boat than by Barry!","And then I got really freaked out, and that's when it hit me:","how much Barry looks like Mr. Potato Head.","Y'know, I mean, I always knew he looked familiar, but...","Anyway,","I just had to get out of there, and I started wondering","'Why am I doing this, and who am I doing this for?'","So anyway I just didn't know where to go, and I know that you and I have kinda drifted apart,","but you're the only person I knew who lived here in the city.","Who wasn't invited to the wedding.","Ooh, I was kinda hoping that wouldn't be an issue..."]}};
+function allEps(){const o=[];DRAMAS.forEach(d=>d.items.forEach(e=>o.push(Object.assign({show:d.show},e))));return o;}
+function stOf(e){try{return JSON.parse(localStorage.getItem('patch-mission-'+e.ep+':'+U.c+'|'+U.n)||'{}');}catch(_){return {};}}
+function link(e,lv,step,i){return e.href+'#lv='+lv+'&step='+step+'&i='+i;}
+function renderRec(){const now=[],stuck=[];
+ allEps().forEach(e=>{const st=stOf(e),P=st.p||{};const lines=(LINES[e.ep]||{}).l||[];
+  Object.keys(P).filter(k=>LVN[k]).forEach(k=>{const g=P[k];const d=(g.d||[]).length,m=(g.m||[]).length;if(!d&&!m&&!Object.keys(g.rv||{}).length)return;
+   const step=d>=e.n?1:0;const doneSet=new Set(step?g.m:g.d);let nx=0;while(nx<e.n&&doneSet.has(nx))nx++;
+   const clear=m>=e.n;
+   now.push('<a class="rc now" href="'+link(e,k,step,Math.min(nx,e.n-1))+'"><span class="t">'+esc(e.show+' '+e.t)+'<span class="pill">'+LVN[k]+'</span></span><span class="w">'+(clear?'MISSION CLEAR ✓ (다시 연습하기)':(step?'2단계 미믹킹 '+m+'/'+e.n:'1단계 딕테이션 '+d+'/'+e.n)+' · 다음은 '+(nx+1)+'번 문장')+'</span><span class="go">이어서 하기 ▶</span></a>');
+   for(let i=0;i<e.n;i++){const rv=(g.rv||{})[i]||0,wr=(g.wr||{})[i]||0,tr=(g.tr||{})[i]||0,best=(g.best||{})[i],passed=(g.m||[]).includes(i);
+    const rw=Object.keys((g.rw||{})[i]||{}),mw=(g.mw||{})[i]||[];
+    const bad=rv+wr+(tr&&!passed?2:0)+(tr>=3?1:0);if(!bad)continue;
+    const bits=[];if(rw.length)bits.push('답 본 단어: <b>'+rw.map(esc).join(', ')+'</b>');if(wr)bits.push('틀린 확인 '+wr+'번');
+    if(tr)bits.push('미믹킹 '+tr+'번 도전, 최고 '+(best||0)+'점'+(passed?' (통과)':'')+(mw.length&&!passed?' · 안 들린 말: <b>'+mw.map(esc).join(', ')+'</b>':''));
+    const st2=(tr&&!passed)||(passed&&tr>=3)?1:0;
+    stuck.push({score:bad,html:'<a class="rc" href="'+link(e,k,st2,i)+'"><span class="t">'+esc(e.show+' '+e.t)+' · '+(i+1)+'번<span class="pill">'+LVN[k]+'</span></span><span class="en">'+esc(lines[i]||'')+'</span><span class="w">'+bits.join(' · ')+'</span><span class="go">'+(st2?'미믹킹으로':'딕테이션으로')+' 바로 가기 ▶</span></a>'});}});});
+ $('recNow').innerHTML=now.join('')||'<p class="soon">아직 시작한 회차가 없어요. \'공부하기\'에서 골라 보세요.</p>';
+ stuck.sort((a,b)=>b.score-a.score);$('recStuck').innerHTML=stuck.slice(0,40).map(s=>s.html).join('')||'<p class="soon">아직 막힌 문장이 없어요. 잘하고 있어요!</p>';}
+function setView(v){$('mtStudy').setAttribute('aria-pressed',String(v==='study'));$('mtRec').setAttribute('aria-pressed',String(v==='rec'));$('studyView').hidden=v!=='study';$('recView').hidden=v!=='rec';if(v==='rec')renderRec();try{sessionStorage.setItem('patch-view',v);}catch(_){}}
+
 const $=id=>document.getElementById(id);
 const esc=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML;};
 const post=o=>fetch(API,{method:'POST',body:JSON.stringify(o)}).then(r=>r.json());
@@ -109,7 +144,7 @@ $('f').addEventListener('submit',async e=>{e.preventDefault();const c=$('c').val
 async function pull(){try{const j=await post({a:'load',c:U.c,n:U.n,t:U.t});if(!j.ok){if(j.err==='login')logout();return;}
  for(const ep in j.states){const k='patch-mission-'+ep+':'+U.c+'|'+U.n;let loc={};try{loc=JSON.parse(localStorage.getItem(k)||'{}')}catch(e){}
   if((j.states[ep].u||0)>(loc.u||0))localStorage.setItem(k,JSON.stringify(j.states[ep]));}
- if(!$('main').hidden)renderEps();}catch(e){}}
+ if(!$('main').hidden){renderEps();if(!$('recView').hidden)renderRec();}}catch(e){}}
 function logout(){localStorage.removeItem('patch-user');U=null;showAuth();}
 function showAuth(){$('auth').hidden=false;$('main').hidden=true;$('who').hidden=true;
  fillClasses(CLASSES);post({a:'classes'}).then(j=>{if(j.ok&&j.classes.length)fillClasses(j.classes);}).catch(()=>{});}
@@ -120,11 +155,11 @@ function renderEps(){if(!curDr)return;$('drT').innerHTML=esc(curDr.show)+'<small
  $('eps').innerHTML=curDr.items.map(e=>{const pr=progText(e);return '<a class="ep" href="'+e.href+'"><b>'+esc(e.t)+'</b><span class="d">'+esc(e.d)+'</span>'+(pr?'<span class="pr">'+esc(pr)+'</span>':'')+'</a>';}).join('');}
 function pickDr(id){curDr=DRAMAS.find(d=>d.id===id);try{sessionStorage.setItem('patch-dr',id);}catch(_){}$('pickDrama').hidden=true;$('pickEp').hidden=false;renderEps();const a=document.querySelector('#eps a');if(a)a.focus();}
 $('backDr').onclick=()=>{curDr=null;try{sessionStorage.removeItem('patch-dr');}catch(_){}$('pickEp').hidden=true;$('pickDrama').hidden=false;};
-function showMain(){$('auth').hidden=true;$('main').hidden=false;$('who').hidden=false;
+function showMain(){$('mtStudy').onclick=()=>setView('study');$('mtRec').onclick=()=>setView('rec');$('auth').hidden=true;$('main').hidden=false;$('who').hidden=false;
  $('who').innerHTML=esc(U.c)+' · <b>'+esc(U.n)+'</b><br><button type="button" id="out">로그아웃</button>';$('out').onclick=logout;
  $('dramas').innerHTML=DRAMAS.map(d=>'<button class="dr" type="button" data-id="'+d.id+'"><b>'+esc(d.show)+' <small>'+esc(d.en)+'</small></b><span class="d">'+esc(d.d)+' · '+d.items.length+'개 회차</span></button>').join('')+'<p class="soon">오피스, 모던 패밀리, 인턴, 원더도 곧 추가돼요.</p>';
  document.querySelectorAll('button.dr').forEach(b=>b.onclick=()=>pickDr(b.dataset.id));
- let last=null;try{last=sessionStorage.getItem('patch-dr');}catch(_){}if(last&&DRAMAS.some(d=>d.id===last))pickDr(last);}
+ let last=null,vw=null;try{last=sessionStorage.getItem('patch-dr');vw=sessionStorage.getItem('patch-view');}catch(_){}if(last&&DRAMAS.some(d=>d.id===last))pickDr(last);setView(vw==='rec'?'rec':'study');}
 if(U&&U.t){showMain();post({a:'check',c:U.c,n:U.n,t:U.t}).then(j=>{if(!j.ok)logout();else pull();}).catch(()=>{});}else showAuth();
 </script>
 </body>
