@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PATCH 쉐도잉 미션</title>
+<link rel="icon" href="img/icon.png"><link rel="apple-touch-icon" href="img/icon.png"><meta name="theme-color" content="#FFE200">
 <script>
 /* 카카오톡 인앱 브라우저면 크롬/사파리로 열기 (녹음·저장이 안정적) */
 (function(){var ua=navigator.userAgent||'';if(!/KAKAOTALK/i.test(ua))return;
@@ -60,11 +61,46 @@ select:focus,input:focus{outline:none;border-color:var(--blue)}
 .rc .go{display:block;color:var(--blue);font-weight:700;font-size:14px;margin-top:4px}
 .now{background:var(--card)}
 .pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:0 8px;background:var(--line);margin-left:4px}
+
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.brand img.sym{width:34px;height:auto}.brand img.wm{height:20px;width:auto}
+.hero{--k:1;margin:14px 0 4px}
+body.in .hero{--k:.62;margin-top:8px}
+.prow{display:flex;align-items:center;justify-content:center;gap:1.2vw}
+.pc{position:relative;display:inline-block;border-radius:14px;padding:calc(var(--k)*2.6vw) calc(var(--k)*3.2vw);font-family:Montserrat,sans-serif;font-weight:800;line-height:1;letter-spacing:-.01em;color:#231815;white-space:nowrap}
+.pc::after{content:"";position:absolute;inset:5px;border:1.5px dashed rgba(35,24,21,.45);border-radius:10px;pointer-events:none}
+.pc.b{background:#00A1E9;color:#fff}.pc.b::after{border-color:rgba(255,255,255,.75)}
+.pc.y{background:#FFE200}.pc.p{background:#F4AFC3}
+.pc.l{font-size:min(calc(var(--k)*44px),calc(var(--k)*8.6vw))}
+.pc.m{font-size:min(calc(var(--k)*28px),calc(var(--k)*5.4vw))}
+.pc.s{font-size:min(calc(var(--k)*22px),calc(var(--k)*4.3vw))}
+.r1{transform:rotate(-2deg)}.r2{transform:rotate(3deg) translateY(4px)}.r3{transform:rotate(-1.5deg)}.r4{transform:rotate(1.5deg)}.r5{transform:rotate(-3deg) translateY(3px)}.r6{transform:rotate(2deg)}
+.prow+.prow{margin-top:1.4vw}
+.slogan{text-align:center;margin:16px 0 4px;padding-top:12px;border-top:1.5px dashed var(--line);font-size:16px}
+body.in .slogan{display:none}
+.ttl{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:6px 0 2px}
+.ttl .en{font:800 11px Montserrat,sans-serif;letter-spacing:.3em;color:var(--sub)}
+.ttl h1{margin:0;font:800 24px "Noto Sans KR",sans-serif}
+body.in .ttl{display:none}
+.lead{text-align:center}
+body.in .lead{display:none}
+button.dr,a.ep{background:var(--bg);border-left-width:10px}
+button.dr[data-c=y],a.ep[data-c=y]{border-left-color:#FFE200}
+button.dr[data-c=b],a.ep[data-c=b]{border-left-color:#00A1E9}
+button.dr[data-c=p],a.ep[data-c=p]{border-left-color:#F4AFC3}
+.foot{text-align:center;color:var(--sub);font:700 10px Montserrat,sans-serif;letter-spacing:.12em;margin-top:28px}
+body.in .pc{border-radius:10px}body.in .pc::after{inset:3px;border-radius:7px}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><h1><b>PATCH</b> 쉐도잉 미션</h1><div class="who" id="who" hidden></div></header>
+<header><div class="brand"><img class="sym" src="img/symbol.png" alt=""><img class="wm" src="img/wordmark_ko.png" alt="패치잉글리시"></div><div class="who" id="who" hidden></div></header>
+<div class="hero" aria-label="Patch your English, Change your Story">
+ <div class="prow" aria-hidden="true"><span class="pc y l r1">PATCH</span><span class="pc p s r2">YOUR</span><span class="pc b m r3">ENGLISH</span></div>
+ <div class="prow" aria-hidden="true"><span class="pc b l r4">CHANGE</span><span class="pc p s r5">YOUR</span><span class="pc y m r6">STORY</span></div>
+</div>
+<p class="slogan">내일을 바꾸는, <b>영어 한 조각</b></p>
+<div class="ttl"><h1>쉐도잉 미션</h1><span class="en">DRAMA SHADOWING</span></div>
 <p class="lead">드라마 장면을 듣고 받아쓰고(딕테이션), 따라 말해서(미믹킹) 회차 미션을 깨 보세요.</p>
 
 <section id="auth" hidden>
@@ -90,12 +126,13 @@ select:focus,input:focus{outline:none;border-color:var(--blue)}
  <div id="pickEp" hidden><button class="back" type="button" id="backDr">◀ 드라마 다시 고르기</button><br><span class="step">2 · 회차를 골라 주세요</span><h2 id="drT"></h2><div id="eps"></div><p class="soon">다른 회차는 곧 추가돼요.</p></div>
  </div>
 </section>
+<p class="foot">PATCH YOUR ENGLISH · CHANGE YOUR STORY</p>
 </div>
 <script>
 const API='https://script.google.com/macros/s/AKfycbw6TwetDmQaXA-znQ2kQ5L51T61LYM0ix2CAWOfN_XrVPBtu8HwMXkIUW_bBYbrfzhk/exec';
 const DRAMAS=[
- {id:'friends',show:'프렌즈',en:'Friends',d:'뉴욕 친구 여섯 명의 이야기',items:[{t:'S1E1_1',d:'결혼식에서 도망쳐 나온 레이첼의 이야기 · 18문장',href:'fr-s1e1-1.html?v=14',ep:'fr-s1e1-1',n:18},{t:'S1E1_2',d:'새 부츠와 아빠 카드, 홀로서기의 시작 · 15문장',href:'fr-s1e1-2.html?v=14',ep:'fr-s1e1-2',n:15}]},
- {id:'office',show:'오피스',en:'The Office',d:'괴짜 상사 마이클과 종이 회사 직원들',items:[{t:'S1E2_2',d:'다양성의 날, 이마에 붙인 인종 카드 · 28문장',href:'of-s1e2-2.html?v=14',ep:'of-s1e2-2',n:28}]}
+ {id:'friends',c:'y',show:'프렌즈',en:'Friends',d:'뉴욕 친구 여섯 명의 이야기',items:[{t:'S1E1_1',d:'결혼식에서 도망쳐 나온 레이첼의 이야기 · 18문장',href:'fr-s1e1-1.html?v=15',ep:'fr-s1e1-1',n:18},{t:'S1E1_2',d:'새 부츠와 아빠 카드, 홀로서기의 시작 · 15문장',href:'fr-s1e1-2.html?v=15',ep:'fr-s1e1-2',n:15}]},
+ {id:'office',c:'b',show:'오피스',en:'The Office',d:'괴짜 상사 마이클과 종이 회사 직원들',items:[{t:'S1E2_2',d:'다양성의 날, 이마에 붙인 인종 카드 · 28문장',href:'of-s1e2-2.html?v=15',ep:'of-s1e2-2',n:28}]}
 ];
 const CLASSES=['Underhobbit 01','Underhobbit 02','Underhobbit 03','Underhobbit 04','호빗 01','Hobbit 01','Hobbit 04','Hobbit 05','Hobbit 06','Dwarf 01','Dwarf 04','Dwarf 05','Dwarf 06','Man 01','Man 03','Man 04','Man 05','기타'];
 const LVN=['초급','초중급','중급'];
@@ -147,18 +184,18 @@ async function pull(){try{const j=await post({a:'load',c:U.c,n:U.n,t:U.t});if(!j
   if((j.states[ep].u||0)>(loc.u||0))localStorage.setItem(k,JSON.stringify(j.states[ep]));}
  if(!$('main').hidden){renderEps();if(!$('recView').hidden)renderRec();}}catch(e){}}
 function logout(){localStorage.removeItem('patch-user');U=null;showAuth();}
-function showAuth(){$('auth').hidden=false;$('main').hidden=true;$('who').hidden=true;
+function showAuth(){document.body.classList.remove('in');$('auth').hidden=false;$('main').hidden=true;$('who').hidden=true;
  fillClasses(CLASSES);post({a:'classes'}).then(j=>{if(j.ok&&j.classes.length)fillClasses(j.classes);}).catch(()=>{});}
 let curDr=null;
 function progText(e){try{const st=JSON.parse(localStorage.getItem('patch-mission-'+e.ep+':'+U.c+'|'+U.n)||'{}');const p=st.p||{};
  return Object.keys(p).filter(k=>LVN[k]).map(k=>{const q=p[k];const m=(q.m||[]).length,d=(q.d||[]).length;if(!m&&!d)return'';return LVN[k]+' '+(m>=e.n?'CLEAR ✓':(d>=e.n?'미믹킹 '+m+'/'+e.n:'딕테이션 '+d+'/'+e.n));}).filter(Boolean).join(' · ');}catch(_){return'';}}
 function renderEps(){if(!curDr)return;$('drT').innerHTML=esc(curDr.show)+'<small>'+esc(curDr.en)+'</small>';
- $('eps').innerHTML=curDr.items.map(e=>{const pr=progText(e);return '<a class="ep" href="'+e.href+'"><b>'+esc(e.t)+'</b><span class="d">'+esc(e.d)+'</span>'+(pr?'<span class="pr">'+esc(pr)+'</span>':'')+'</a>';}).join('');}
+ $('eps').innerHTML=curDr.items.map(e=>{const pr=progText(e);return '<a class="ep" data-c="'+(curDr.c||'p')+'" href="'+e.href+'"><b>'+esc(e.t)+'</b><span class="d">'+esc(e.d)+'</span>'+(pr?'<span class="pr">'+esc(pr)+'</span>':'')+'</a>';}).join('');}
 function pickDr(id){curDr=DRAMAS.find(d=>d.id===id);try{sessionStorage.setItem('patch-dr',id);}catch(_){}$('pickDrama').hidden=true;$('pickEp').hidden=false;renderEps();const a=document.querySelector('#eps a');if(a)a.focus();}
 $('backDr').onclick=()=>{curDr=null;try{sessionStorage.removeItem('patch-dr');}catch(_){}$('pickEp').hidden=true;$('pickDrama').hidden=false;};
-function showMain(){$('mtStudy').onclick=()=>setView('study');$('mtRec').onclick=()=>setView('rec');$('auth').hidden=true;$('main').hidden=false;$('who').hidden=false;
+function showMain(){document.body.classList.add('in');$('mtStudy').onclick=()=>setView('study');$('mtRec').onclick=()=>setView('rec');$('auth').hidden=true;$('main').hidden=false;$('who').hidden=false;
  $('who').innerHTML=esc(U.c)+' · <b>'+esc(U.n)+'</b><br><button type="button" id="out">로그아웃</button>';$('out').onclick=logout;
- $('dramas').innerHTML=DRAMAS.map(d=>'<button class="dr" type="button" data-id="'+d.id+'"><b>'+esc(d.show)+' <small>'+esc(d.en)+'</small></b><span class="d">'+esc(d.d)+' · '+d.items.length+'개 회차</span></button>').join('')+'<p class="soon">모던 패밀리, 인턴, 원더도 곧 추가돼요.</p>';
+ $('dramas').innerHTML=DRAMAS.map(d=>'<button class="dr" type="button" data-c="'+(d.c||'p')+'" data-id="'+d.id+'"><b>'+esc(d.show)+' <small>'+esc(d.en)+'</small></b><span class="d">'+esc(d.d)+' · '+d.items.length+'개 회차</span></button>').join('')+'<p class="soon">모던 패밀리, 인턴, 원더도 곧 추가돼요.</p>';
  document.querySelectorAll('button.dr').forEach(b=>b.onclick=()=>pickDr(b.dataset.id));
  let last=null,vw=null;try{last=sessionStorage.getItem('patch-dr');vw=sessionStorage.getItem('patch-view');}catch(_){}if(last&&DRAMAS.some(d=>d.id===last))pickDr(last);setView(vw==='rec'?'rec':'study');}
 if(U&&U.t){showMain();post({a:'check',c:U.c,n:U.n,t:U.t}).then(j=>{if(!j.ok)logout();else pull();}).catch(()=>{});}else showAuth();
