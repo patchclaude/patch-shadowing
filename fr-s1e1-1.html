@@ -95,6 +95,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .res .words{margin:8px 0 0;font:600 16px/1.6 Montserrat,"Noto Sans KR",sans-serif}
 .res .words .m{color:var(--ok)}.res .words .x{color:var(--bad);text-decoration:underline dotted}
 .res .heard{margin:6px 0 0;font-size:13px;color:var(--sub)}
+.cmp{margin-top:10px;border:2px dashed var(--line);border-radius:12px;padding:10px}
+.cmp .cl{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.cmp .cb{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:6px}
+.cmp button{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 14px "Noto Sans KR",sans-serif}
+.cmp button.on{border-color:var(--blue);background:var(--blue);color:#fff}
+.cmp small{display:block;margin-top:6px;color:var(--sub);font-size:12px}
 .keys{font-size:13px;color:var(--sub);margin-top:8px;text-align:center}.keys b{display:inline-block;min-width:22px;padding:0 5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;color:var(--ink);font-family:Montserrat,sans-serif}
 @media (hover:none){.keys{display:none}}
 .big:focus-visible,.mic:focus-visible,.seg button:focus-visible,.dots button:focus-visible,.tabs button:focus-visible,.tog:focus-visible,.lvbtn:focus-visible,.lvl-pick button:focus-visible{outline:3px solid var(--pnk);outline-offset:2px}
@@ -160,6 +166,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="sc"><span class="num" id="num"></span><span class="msg" id="msg"></span></div>
     <p class="words" id="words"></p>
     <p class="heard" id="heard"></p>
+    <div class="cmp" id="cmp" hidden><span class="cl">내 목소리 비교</span><div class="cb"><button type="button" id="cOrig">▶ 원본</button><button type="button" id="cMine">▶ 내 목소리</button><button type="button" id="cBoth">⇄ 번갈아 듣기</button></div><small>녹음은 이 화면에서만 잠깐 들을 수 있고 저장되지 않아요 · 키보드 <b>R</b></small></div>
   </div>
 </div>
 <p class="keys" id="keys"></p>
@@ -228,7 +235,7 @@ try{Object.assign(st,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
 if(!st.p||typeof st.p!=='object')st.p={};
 const save=()=>{st.u=Date.now();try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}sched();};
 let EVQ=[],syncT=null;
-function ev(k,v){EVQ.push({time:new Date().toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,16),lv:L().n,step:st.step===0?'딕테이션':'미믹킹',i:st.i,k:k,v:v});sched();}
+function ev(k,v){try{const dd=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});st.days=st.days||[];if(st.days[st.days.length-1]!==dd){st.days.push(dd);if(st.days.length>400)st.days.shift();}}catch(_){}EVQ.push({time:new Date().toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,16),lv:L().n,step:st.step===0?'딕테이션':'미믹킹',i:st.i,k:k,v:v});sched();}
 function summ(){const g=prog(),sum=o=>Object.values(o||{}).reduce((a,b)=>a+Number(b||0),0),bs=Object.values(g.best||{});
  return {lv:L().n,n:S.length,d:g.d.length,m:g.m.length,avg:bs.length?Math.round(bs.reduce((a,b)=>a+b,0)/bs.length):'',rv:sum(g.rv),wr:sum(g.wr),tries:sum(g.tr)};}
 function body(){return JSON.stringify({a:'save',c:U.c,n:U.n,t:U.t,ep:EP,sum:summ(),st:st,ev:EVQ.splice(0)});}
@@ -279,17 +286,18 @@ function show(){const s=S[st.i];
  $('prev').disabled=st.i===0;$('next').disabled=!(st.i<S.length-1&&done(st.step,st.i));
  $('pd').hidden=st.step!==0;$('pm').hidden=st.step!==1;
  $('entog').setAttribute('aria-pressed',String(st.en));$('entog').hidden=L().msub==='both';
- $('keys').innerHTML=st.step===0?'키보드: 빈칸에서 <b>Enter</b> 확인 · <b>Shift+Enter</b> 다시 듣기 · 빈칸 밖에서 <b>A</b> 이전 · <b>S</b> 듣기 · <b>D</b> 다음':'키보드: <b>A</b> 이전 · <b>S</b> 듣기 · <b>D</b> 다음 · <b>F</b> 도전(녹음) · <b>E</b> 영어 자막 · <b>Space</b> 멈춤 (한글 상태에서도 돼요)';
+ $('keys').innerHTML=st.step===0?'키보드: 빈칸에서 <b>Enter</b> 확인 · <b>Shift+Enter</b> 다시 듣기 · 빈칸 밖에서 <b>A</b> 이전 · <b>S</b> 듣기 · <b>D</b> 다음':'키보드: <b>A</b> 이전 · <b>S</b> 듣기 · <b>D</b> 다음 · <b>F</b> 도전(녹음) · <b>E</b> 영어 자막 · <b>R</b> 내 목소리 비교 · <b>Space</b> 멈춤 (한글 상태에서도 돼요)';
  speedSeg();}
 function repText(t){$('rep').textContent=t;}
 
 /* ---------- 재생 ---------- */
-function stop(){playing=false;clearInterval(tick);if(ready)P.pauseVideo();$('bar').style.width='0';show();}
+let onSegEnd=null;
+function stop(){onSegEnd=null;playing=false;clearInterval(tick);if(ready)P.pauseVideo();$('bar').style.width='0';show();}
 function playOnce(){const s=S[st.i];
  if(curVid!==s[0]){curVid=s[0];P.loadVideoById({videoId:s[0],startSeconds:s[1]});}else{P.seekTo(s[1],true);P.playVideo();}
  P.setPlaybackRate(spd());
  clearInterval(tick);tick=setInterval(()=>{const t=P.getCurrentTime?P.getCurrentTime():0;const p=Math.max(0,Math.min(1,(t-s[1])/(s[2]-s[1])));$('bar').style.width=(p*100)+'%';
-  if(t>=s[2]){clearInterval(tick);P.pauseVideo();playing=false;show();}},40);}
+  if(t>=s[2]){clearInterval(tick);P.pauseVideo();playing=false;show();if(onSegEnd){const f=onSegEnd;onSegEnd=null;f();}}},40);}
 function start(){if(!ready)return;ac();stopRec();$('veil').hidden=true;playing=true;show();playOnce();}
 function go(i,auto){if(!canGo(i))return;st.i=i;save();hideRes();stop();buildDict();if(auto!==false)start();}
 function setStep(n){if(n===1&&!mimOpen())return;st.step=n;st.i=firstOpen(n);save();hideRes();stop();buildDict();}
@@ -341,17 +349,35 @@ function score(target,said){const T=words(target),H=words(said);if(!T.length)ret
 function showRes(target,said,res){const T=words(target);const pass=res.pct>=PASS;const box=$('res');box.className='res show '+(pass?'pass':'fail');
  $('num').textContent=res.pct+'%';$('msg').textContent=pass?'통과! 다음 문장이 열렸어요':PASS+'% 이상이면 통과예요. 다시 도전!';
  $('words').innerHTML=T.map((w,i)=>'<span class="'+(res.hit[i]?'m':'x')+'">'+esc(w)+'</span>').join(' ');
- $('heard').textContent='들린 말: '+(said||'(없음)');}
-function hideRes(){$('res').className='res';}
+ $('heard').textContent='들린 말: '+(said||'(없음)');cmpShow();}
+function hideRes(){$('res').className='res';if(typeof cmpStop==='function'){if(myAud){myAud.pause();myAud=null;}cmpOff();$('cmp').hidden=true;}}
 
 /* ---------- 마이크 게이지 ---------- */
 async function meterStart(){if(noMeter||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return;
  try{const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});const a=ac();const src=a.createMediaStreamSource(stream);const an=a.createAnalyser();an.fftSize=1024;src.connect(an);
-  const buf=new Float32Array(an.fftSize);let raf=0;const loop=()=>{an.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;const rms=Math.sqrt(s/buf.length);const db=20*Math.log10(rms+1e-6);const pct=Math.max(0,Math.min(100,(db+60)*100/50));
+  recStartMine(stream);const buf=new Float32Array(an.fftSize);let raf=0;const loop=()=>{an.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;const rms=Math.sqrt(s/buf.length);const db=20*Math.log10(rms+1e-6);const pct=Math.max(0,Math.min(100,(db+60)*100/50));
    $('mbar').style.width=pct+'%';$('lvl').style.width=pct+'%';$('mtx').textContent=pct>18?'소리 잘 들어와요':'소리가 작아요';raf=requestAnimationFrame(loop);};loop();
-  meter={stop:()=>{cancelAnimationFrame(raf);stream.getTracks().forEach(t=>t.stop());$('mbar').style.width='0';$('lvl').style.width='0';$('mtx').textContent='녹음하면 움직여요';}};
+  meter={stop:()=>{cancelAnimationFrame(raf);recStopMine();stream.getTracks().forEach(t=>t.stop());$('mbar').style.width='0';$('lvl').style.width='0';$('mtx').textContent='녹음하면 움직여요';}};
  }catch(e){$('mtx').textContent='게이지를 못 켰어요';}}
 function meterStop(){if(meter){meter.stop();meter=null;}}
+
+/* ---------- 내 목소리 비교 (녹음은 메모리에만, 저장·전송 안 함) ---------- */
+const MYV={};let mr=null,mrI=-1,myAud=null;
+function recStartMine(stream){try{if(!window.MediaRecorder)return;const ch=[];mr=new MediaRecorder(stream);mrI=st.i;
+ mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data);};
+ mr.onstop=()=>{if(!ch.length)return;const b=new Blob(ch,{type:ch[0].type||mr.mimeType||'audio/mp4'});if(MYV[mrI])URL.revokeObjectURL(MYV[mrI]);MYV[mrI]=URL.createObjectURL(b);if(mrI===st.i)cmpShow();};
+ mr.start();}catch(e){mr=null;}}
+function recStopMine(){try{if(mr&&mr.state!=='inactive')mr.stop();}catch(e){}}
+function cmpShow(){$('cmp').hidden=!(st.step===1&&MYV[st.i]);}
+function cmpOff(){document.querySelectorAll('#cmp button').forEach(b=>b.classList.remove('on'));}
+function cmpStop(){if(myAud){myAud.pause();myAud=null;}if(playing)stop();cmpOff();}
+function playMine(next){const u=MYV[st.i];if(!u)return;if(myAud)myAud.pause();myAud=new Audio(u);$('cMine').classList.add('on');
+ myAud.onended=()=>{$('cMine').classList.remove('on');myAud=null;if(next)next();};myAud.play().catch(()=>{$('cMine').classList.remove('on');});}
+function playOrig(next){if(!ready)return;ac();$('cOrig').classList.add('on');playing=true;show();onSegEnd=()=>{$('cOrig').classList.remove('on');if(next)next();};playOnce();}
+$('cOrig').onclick=()=>{cmpStop();playOrig();};
+$('cMine').onclick=()=>{cmpStop();playMine();};
+function cmpBoth(){if(!MYV[st.i])return;cmpStop();$('cBoth').classList.add('on');playOrig(()=>setTimeout(()=>playMine(()=>$('cBoth').classList.remove('on')),300));}
+$('cBoth').onclick=cmpBoth;
 
 /* ---------- 미믹킹 녹음 ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -413,6 +439,7 @@ document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.rep
  else if(c==='KeyD'||k==='ㅇ'||k==='ArrowRight'){e.preventDefault();if(done(st.step,st.i))go(st.i+1);else repText(st.step===0?'빈칸을 다 채워야 다음 문장이 열려요':'통과해야 다음 문장이 열려요');}
  else if(c==='KeyS'||k==='ㄴ'){e.preventDefault();stop();start();}
  else if(c==='KeyF'||k==='ㄹ'){e.preventDefault();challenge();}
+ else if((c==='KeyR'||k==='ㄱ')&&st.step===1){e.preventDefault();cmpBoth();}
  else if(c==='KeyE'||k==='ㄷ'){if(st.step===1){e.preventDefault();st.en=!st.en;save();show();}}
  else if(c==='Space'){e.preventDefault();playing?stop():start();}});
 try{window.focus();}catch(e){}

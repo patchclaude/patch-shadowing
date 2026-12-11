@@ -72,8 +72,14 @@ const API={
     if(last>1){const v=lg.getRange(Math.max(2,last-5000),1,last-Math.max(2,last-5000)+1,9).getValues();
       v.forEach(r=>{const key=r[3]+'|'+r[6];if(!r[6])return;const w=weak[key]=weak[key]||{ep:r[3],i:r[6],rv:0,wr:0,fail:0,tries:0,stu:{}};
         if(r[7]==='답보기'){w.rv++;w.stu[r[1]+' '+r[2]]=1;}else if(r[7]==='틀림'){w.wr++;}else if(r[7]==='도전'){w.tries++;if(Number(r[8])<80){w.fail++;w.stu[r[1]+' '+r[2]]=1;}}});}
+    const wk={};if(last>1){const from=Utilities.formatDate(new Date(Date.now()-63*864e5),'Asia/Seoul','yyyy-MM-dd');let r0=last;
+      while(r0>1){const n=Math.min(2000,r0-1);const vv=lg.getRange(r0-n+1,1,n,9).getValues();let stop=false;
+        for(let q=vv.length-1;q>=0;q--){const r=vv[q];const d=(r[0] instanceof Date)?Utilities.formatDate(r[0],'Asia/Seoul','yyyy-MM-dd'):String(r[0]).slice(0,10);
+          if(d<from){stop=true;break;}const s=r[1]+'|'+r[2];const o=(wk[s]=wk[s]||{})[d]=(wk[s]||{})[d]||{d:0,p:0,t:0,r:0};
+          if(r[7]==='완료')o.d++;else if(r[7]==='통과')o.p++;else if(r[7]==='도전')o.t++;else if(r[7]==='답보기')o.r++;}
+        if(stop)break;r0-=n;}}
     const wl=Object.keys(weak).map(k=>{const w=weak[k];w.stu=Object.keys(w.stu).length;return w;}).sort((a,b)=>(b.rv+b.fail)-(a.rv+a.fail)).slice(0,30);
-    return {ok:true,students:stu,prog:prog,weak:wl,sheet:ss.getUrl()};},
+    return {ok:true,students:stu,prog:prog,weak:wl,wk:wk,sheet:ss.getUrl()};},
   approve:function(b){if(String(b.k)!==P.getProperty('TEACHER_KEY'))return {ok:false,err:'key'};const sh=ss_().getSheetByName('학생');const st=findStu_(sh,norm_(b.c),norm_(b.n));
     if(!st)return {ok:false,err:'없음'};const s=b.s==='승인'?'승인':(b.s==='거절'?'거절':'대기');sh.getRange(st.row,3).setValue(s);if(s==='승인')sh.getRange(st.row,5).setValue(now_());return {ok:true};},
   resetpin:function(b){if(String(b.k)!==P.getProperty('TEACHER_KEY'))return {ok:false,err:'key'};const sh=ss_().getSheetByName('학생');const c=norm_(b.c),n=norm_(b.n);const st=findStu_(sh,c,n);

@@ -36,6 +36,13 @@ input.pin{width:80px;min-height:34px;font-size:14px}
 .tag.ok{background:var(--ok);color:#fff}.tag.wait{background:var(--yel);color:#231815}.tag.no{background:var(--bad);color:#fff}
 .none{color:var(--sub)}
 .msg{font-weight:700;min-height:22px}
+.wknav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wkc{border:2px solid var(--line);border-radius:14px;padding:4px 12px 8px;margin-bottom:12px}
+.wkh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.wkc table{min-width:720px}.wkc th.dd,.wkc td.dd{text-align:center;padding:6px 2px;font-size:12px}
+.dot{display:inline-block;width:16px;height:16px;border-radius:50%;background:var(--line)}.dot.on{background:var(--yel);box-shadow:inset 0 0 0 2px #231815}
+tr.rest td{background:light-dark(#fff4f6,#2a1418)}
+.up{color:var(--ok)}.dn{color:var(--bad)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -47,6 +54,9 @@ input.pin{width:80px;min-height:34px;font-size:14px}
 <div id="body" hidden>
  <p><button type="button" id="reload">새로고침</button> <a id="sheet" target="_blank" rel="noopener">구글 시트로 보기</a> <span class="sub" id="upd"></span></p>
  <div class="kpi" id="kpi"></div>
+ <h2>주간 리포트 <span class="sub">원장님만 보는 화면이에요</span></h2>
+ <p class="wknav"><button type="button" id="wkPrev">◀ 지난주</button> <b id="wkRange"></b> <button type="button" id="wkNext">다음 주 ▶</button> <span class="sub">노란 점 = 그날 공부함 · 받아쓰기/미믹킹 = 그 주에 새로 끝낸 문장 수</span></p>
+ <div id="week"></div>
  <h2>승인 기다리는 학생</h2><div id="wait"></div>
  <h2>반별 진도</h2><div id="classes"></div>
  <h2>많이 막히는 문장</h2><p class="sub">답 보기를 누른 횟수와 미믹킹에서 80점 못 넘은 횟수를 더해 많은 순서예요.</p><div class="scroll" id="weak"></div>
@@ -54,10 +64,45 @@ input.pin{width:80px;min-height:34px;font-size:14px}
 </div>
 <script>
 const API='https://script.google.com/macros/s/AKfycbw6TwetDmQaXA-znQ2kQ5L51T61LYM0ix2CAWOfN_XrVPBtu8HwMXkIUW_bBYbrfzhk/exec';
-const LINES={"fr-s1e1-1": {"t": "프렌즈 S1E1_1", "l": ["So you wanna tell us now, or are we waiting for four wet bridesmaids?", "Oh God... well,", "it started about a half hour before the wedding.", "I was in the room where we were keeping all the presents,", "and I was looking at this gravy boat.", "This really gorgeous Lamauge gravy boat.", "When all of a sudden— Sweet 'n' Lo?", "I realized that I was more turned on by this gravy boat than by Barry!", "And then I got really freaked out, and that's when it hit me:", "how much Barry looks like Mr. Potato Head.", "Y'know, I mean, I always knew he looked familiar, but...", "Anyway,", "I just had to get out of there, and I started wondering", "'Why am I doing this, and who am I doing this for?'", "So anyway I just didn't know where to go, and I know that you and I have kinda drifted apart,", "but you're the only person I knew who lived here in the city.", "Who wasn't invited to the wedding.", "Ooh, I was kinda hoping that wouldn't be an issue..."]}, "fr-s1e1-2": {"t": "프렌즈 S1E1_2", "l": ["Guess what? You got a job?", "Are you kidding? I'm trained for nothing!", "I was laughed out of twelve interviews today.", "And yet you're surprisingly upbeat.", "Well, you would be too if you found John and David boots on sale, fifty percent off!", "Oh, how well you know me...", "They're my new 'I don't need a job, I don't need my parents, I've got great boots' boots!", "How'd you pay for them?", "Uh, credit card.", "And who pays for that?", "Um... my... father.", "C'mon, you can't live off your parents your whole life.", "I know that. That's why I was getting married.", "Give her a break, it's hard being on your own for the first time.", "Thank you. You're welcome."]}, "of-s1e2-2": {"t": "오피스 S1E2_2", "l": ["Take a card, take a card, any card, um...", "And I want you to treat other people like the race that is on their forehead, okay?", "So everybody has a different race. Nobody knows what their race is,", "so I want you to really go for it, 'cause this is real.", "You know, this isn't just an exercise. This is real life.", "And I have a dream that you will really let the sparks fly.", "Get her done.", "Oh, this is a good one.", "Um, hi. How are you?", "Fine, how are you?", "Great, umm... Push it.", "I admire your culture's success in America.", "Thank you. Good.", "Bom bom bom-bom bom. Come on. Olympics of suffering right here. Slavery versus the Holocaust, come on.", "Who am I supposed to be?", "No, no, no, well, that, that was inadvertent. We didn't actually plan that.", "Lots of cultures eat rice, doesn't help me.", "Um, shalom, I'd like to apply for a loan.", "That's nice, Dwight.", "Okay, do me. Something stereotypical, so I can get it really quick.", "Okay, I like your food.", "Outback Steakhouse! I'm Australian, mate.", "Pam, come on. \"I like your food?\" Come on.", "Stir the pot. Stir the melting pot, Pam! Let's do it, let's get ugly. Let's get real.", "Okay. If I have to do this,", "based on stereotypes that are totally untrue, that I do not agree with,", "you would maybe not be a very good driver.", "Oh, man! Am I a woman?"]}};
+const LINES={"fr-s1e1-1": {"t": "프렌즈 S1E1_1", "l": ["So you wanna tell us now, or are we waiting for four wet bridesmaids?", "Oh God... well,", "it started about a half hour before the wedding.", "I was in the room where we were keeping all the presents,", "and I was looking at this gravy boat.", "This really gorgeous Lamauge gravy boat.", "When all of a sudden— Sweet 'n' Lo?", "I realized that I was more turned on by this gravy boat than by Barry!", "And then I got really freaked out, and that's when it hit me:", "how much Barry looks like Mr. Potato Head.", "Y'know, I mean, I always knew he looked familiar, but...", "Anyway,", "I just had to get out of there, and I started wondering", "'Why am I doing this, and who am I doing this for?'", "So anyway I just didn't know where to go, and I know that you and I have kinda drifted apart,", "but you're the only person I knew who lived here in the city.", "Who wasn't invited to the wedding.", "Ooh, I was kinda hoping that wouldn't be an issue..."], "k": ["이제 말해 줄래, 아니면 젖은 들러리 네 명 더 올 때까지 기다릴까?", "아, 세상에… 음,", "결혼식 30분쯤 전에 시작됐어.", "선물을 다 모아 둔 방에 있었는데,", "이 소스 그릇을 보고 있었거든.", "정말 끝내주게 예쁜 리모주 소스 그릇.", "그런데 갑자기… (종업원에게) 설탕 대용품 있어요?", "배리보다 이 소스 그릇에 더 끌린다는 걸 깨달았어!", "그러고 나서 완전 겁이 났고, 그때 딱 알게 됐지.", "배리가 미스터 포테이토 헤드랑 얼마나 닮았는지.", "그러니까, 늘 어디서 본 얼굴 같긴 했는데…", "아무튼,", "거기서 그냥 나와야 했어. 그리고 궁금해지기 시작했지.", "‘내가 이걸 왜 하지? 누굴 위해 하는 거지?’", "아무튼 어디로 가야 할지 몰랐어. 너랑 나랑 좀 멀어진 건 알지만,", "내가 아는 사람 중에 이 도시에 사는 사람은 너뿐이었어.", "결혼식에 초대 못 받은 사람이기도 하지.", "아, 그건 문제 안 됐으면 했는데…"]}, "fr-s1e1-2": {"t": "프렌즈 S1E1_2", "l": ["Guess what? You got a job?", "Are you kidding? I'm trained for nothing!", "I was laughed out of twelve interviews today.", "And yet you're surprisingly upbeat.", "Well, you would be too if you found John and David boots on sale, fifty percent off!", "Oh, how well you know me...", "They're my new 'I don't need a job, I don't need my parents, I've got great boots' boots!", "How'd you pay for them?", "Uh, credit card.", "And who pays for that?", "Um... my... father.", "C'mon, you can't live off your parents your whole life.", "I know that. That's why I was getting married.", "Give her a break, it's hard being on your own for the first time.", "Thank you. You're welcome."], "k": ["있잖아! / 취직했어?", "농담해? 난 할 줄 아는 게 하나도 없어!", "오늘 면접 열두 군데서 비웃음만 당하고 나왔어.", "그런데도 놀랄 만큼 신나 보이네.", "너도 존 앤 데이비드 부츠를 50퍼센트 할인으로 건졌으면 신났을걸!", "오, 날 정말 잘 아는구나…", "이건 내 새 '일자리도 필요 없고, 부모님도 필요 없어, 멋진 부츠가 있으니까' 부츠야!", "그거 돈은 어떻게 냈어?", "어, 신용카드로.", "그럼 그 카드값은 누가 내는데?", "음… 우리… 아빠가.", "그러지 마, 평생 부모님한테 기대 살 순 없잖아.", "나도 알아. 그래서 결혼하려고 했던 거잖아.", "좀 봐줘, 처음 혼자 사는 건 원래 힘들어.", "고마워. / 천만에."]}, "of-s1e2-2": {"t": "오피스 S1E2_2", "l": ["Take a card, take a card, any card, um...", "And I want you to treat other people like the race that is on their forehead, okay?", "So everybody has a different race. Nobody knows what their race is,", "so I want you to really go for it, 'cause this is real.", "You know, this isn't just an exercise. This is real life.", "And I have a dream that you will really let the sparks fly.", "Get her done.", "Oh, this is a good one.", "Um, hi. How are you?", "Fine, how are you?", "Great, umm... Push it.", "I admire your culture's success in America.", "Thank you. Good.", "Bom bom bom-bom bom. Come on. Olympics of suffering right here. Slavery versus the Holocaust, come on.", "Who am I supposed to be?", "No, no, no, well, that, that was inadvertent. We didn't actually plan that.", "Lots of cultures eat rice, doesn't help me.", "Um, shalom, I'd like to apply for a loan.", "That's nice, Dwight.", "Okay, do me. Something stereotypical, so I can get it really quick.", "Okay, I like your food.", "Outback Steakhouse! I'm Australian, mate.", "Pam, come on. \"I like your food?\" Come on.", "Stir the pot. Stir the melting pot, Pam! Let's do it, let's get ugly. Let's get real.", "Okay. If I have to do this,", "based on stereotypes that are totally untrue, that I do not agree with,", "you would maybe not be a very good driver.", "Oh, man! Am I a woman?"], "k": ["카드 한 장 뽑아, 아무 카드나, 음…", "그리고 다른 사람을 그 사람 이마에 붙은 인종처럼 대해 주세요, 알겠죠?", "그러니까 다들 인종이 달라요. 자기가 무슨 인종인지는 아무도 모르고,", "그러니 진짜 제대로 해 주세요, 이건 진짜니까.", "그러니까, 이건 그냥 연습이 아니에요. 실제 상황이라고요.", "그리고 저에게는 꿈이 있습니다. 여러분이 정말 불꽃 튀게 해 주는 꿈이요.", "자, 해치워 봅시다.", "오, 이거 좋은 조합이네.", "음, 안녕하세요. 잘 지내세요?", "잘 지내요, 그쪽은요?", "아주 좋아요, 음… / 세게 밀어붙여!", "당신네 문화가 미국에서 성공한 걸 존경해요.", "고마워요. / 좋아요.", "둠 둠 둠둠 둠. 자, 여긴 고난의 올림픽이네요. 노예 제도 대 홀로코스트, 어서요!", "저는 누구여야 하는 건데요?", "아니, 아니, 그러니까, 그건 실수였어요. 정말 계획한 게 아니에요.", "쌀 먹는 문화는 많잖아, 힌트가 안 돼.", "음, 샬롬, 대출 좀 신청하고 싶은데요.", "잘했네요, 드와이트.", "좋아, 나도 해 줘. 뻔한 고정관념으로, 바로 알 수 있게.", "좋아요, 그쪽 음식 좋아해요.", "아웃백 스테이크하우스! 나 호주 사람이구나, 친구.", "팸, 왜 이래. '음식이 맛있어요'? 제대로 해.", "분위기 좀 휘저어 봐. 용광로를 휘저으라고, 팸! 자, 험하게 가 보자. 현실적으로.", "좋아요. 꼭 해야 한다면,", "전혀 사실이 아니고 저도 동의하지 않는 고정관념에 따르면,", "당신은 아마 운전을 그렇게 잘하지는 못할 거예요.", "아, 이런! 내가 여자야?"]}};
 const $=id=>document.getElementById(id);
 const esc=s=>{const d=document.createElement('div');d.textContent=s==null?'':String(s);return d.innerHTML;};
 const post=o=>fetch(API,{method:'POST',body:JSON.stringify(o)}).then(r=>r.json());
+/* ---------- 주간 리포트 ---------- */
+const kd=d=>d.toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});
+const dAdd=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
+const md=s=>Number(s.slice(5,7))+'/'+Number(s.slice(8,10));
+const DOW=['일','월','화','수','목','금','토'];
+let WK={},STU=[],wkEnd=kd(new Date());
+function wkRows(c){const end=wkEnd,days=[...Array(7)].map((_,i)=>dAdd(end,i-6)),prevFrom=dAdd(end,-13),prevTo=dAdd(end,-7);
+ const rows=STU.filter(s=>s.c===c&&s.s==='승인').map(s=>{const w=WK[s.c+'|'+s.n]||{};const r={n:s.n,on:days.map(d=>!!w[d]),d:0,p:0,t:0,r:0,prev:0};
+  days.forEach(d=>{const o=w[d];if(o){r.d+=o.d;r.p+=o.p;r.t+=o.t;r.r+=o.r;}});
+  Object.keys(w).forEach(d=>{if(d>=prevFrom&&d<=prevTo)r.prev++;});r.days=r.on.filter(Boolean).length;return r;});
+ rows.sort((a,b)=>b.days-a.days||(b.d+b.p)-(a.d+a.p)||String(a.n).localeCompare(String(b.n),'ko'));return {days,rows};}
+function renderWeek(){const cls=[...new Set(STU.filter(s=>s.s==='승인').map(s=>s.c))].sort();
+ $('wkRange').textContent=md(dAdd(wkEnd,-6))+' ~ '+md(wkEnd);$('wkNext').disabled=wkEnd>=kd(new Date());
+ $('week').innerHTML=cls.map(c=>{const {days,rows}=wkRows(c);const act=rows.filter(r=>r.days).length;
+  const tot=rows.reduce((a,r)=>({d:a.d+r.d,p:a.p+r.p}),{d:0,p:0});
+  return '<div class="wkc"><div class="wkh"><h3>'+esc(c)+' <span class="sub">'+act+'/'+rows.length+'명 공부 · 받아쓰기 '+tot.d+'문장 · 미믹킹 통과 '+tot.p+'문장</span></h3><button type="button" data-img="'+esc(c)+'">카톡용 이미지 저장</button></div>'+
+   '<div class="scroll"><table><tr><th>이름</th>'+days.map(d=>'<th class="dd">'+DOW[new Date(d+'T12:00:00Z').getUTCDay()]+'<br>'+md(d)+'</th>').join('')+'<th>공부한 날</th><th>받아쓰기</th><th>미믹킹 통과</th><th>답 보기</th><th>지난주</th></tr>'+
+   rows.map(r=>'<tr class="'+(r.days?'':'rest')+'"><td><b>'+esc(r.n)+'</b>'+(r.days?'':' <span class="tag no">이번 주 쉼</span>')+'</td>'+r.on.map(x=>'<td class="dd">'+(x?'<span class="dot on"></span>':'<span class="dot"></span>')+'</td>').join('')+'<td class="num"><b>'+r.days+'일</b></td><td class="num">'+r.d+'</td><td class="num">'+r.p+'</td><td class="num">'+r.r+'</td><td class="num">'+r.prev+'일'+(r.days>r.prev?' <span class="up">▲</span>':r.days<r.prev?' <span class="dn">▼</span>':'')+'</td></tr>').join('')+'</table></div></div>';}).join('')||'<p class="none">승인된 학생이 없어요.</p>';}
+function rr(x,X,Y,W,H,R){x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath();}
+async function wkImage(c){const {days,rows}=wkRows(c);const W=1080,top=300,rh=78,H=top+rows.length*rh+170;
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');try{await document.fonts.ready;}catch(_){}
+ const F=(w,s,f)=>w+' '+s+'px '+(f||'"Noto Sans KR", sans-serif');
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);
+ const patch=(t,X,Y,bg,fg,s,rot)=>{x.save();x.font=F('800',s,'Montserrat, sans-serif');const w=x.measureText(t).width+44,h=s+34;x.translate(X+w/2,Y+h/2);x.rotate(rot);x.fillStyle=bg;rr(x,-w/2,-h/2,w,h,16);x.fill();
+  x.setLineDash([7,6]);x.strokeStyle=fg==='#fff'?'rgba(255,255,255,.8)':'rgba(35,24,21,.45)';x.lineWidth=2;rr(x,-w/2+7,-h/2+7,w-14,h-14,11);x.stroke();x.setLineDash([]);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.fillText(t,0,3);x.restore();return w;};
+ let px=60;px+=patch('PATCH',px,50,'#FFE200','#231815',46,-.03)+10;px+=patch('WEEKLY',px,62,'#F4AFC3','#231815',30,.04)+10;patch('REPORT',px,52,'#00A1E9','#fff',38,-.02);
+ x.fillStyle='#231815';x.font=F('800',44);x.textAlign='left';x.fillText(c+' 반 쉐도잉 주간 리포트',60,200);
+ x.fillStyle='#6b625c';x.font=F('500',28);x.fillText(md(days[0])+' ~ '+md(days[6])+' · '+rows.filter(r=>r.days).length+'/'+rows.length+'명 공부',60,248);
+ const cx=[60,300,820,950];x.font=F('700',24);x.fillStyle='#6b625c';x.fillText('이름',cx[0],top-12);days.forEach((d,i)=>{x.textAlign='center';x.fillText(DOW[new Date(d+'T12:00:00Z').getUTCDay()],cx[1]+i*72+18,top-12);});
+ x.textAlign='center';x.fillText('받아쓰기',cx[2]+20,top-12);x.fillText('미믹킹',cx[3]+30,top-12);
+ rows.forEach((r,k)=>{const y=top+k*rh;x.fillStyle=k%2?'#ffffff':'#fffbe0';x.fillRect(40,y,W-80,rh);x.textAlign='left';x.fillStyle='#231815';x.font=F('700',30);x.fillText(String(r.n).slice(0,8),cx[0],y+50);
+  r.on.forEach((on,i)=>{x.beginPath();x.arc(cx[1]+i*72+18,y+39,20,0,7);x.fillStyle=on?'#FFE200':'#ece7e2';x.fill();if(on){x.strokeStyle='#231815';x.lineWidth=2;x.stroke();}});
+  x.textAlign='center';x.font=F('800',30,'Montserrat, "Noto Sans KR", sans-serif');x.fillStyle='#231815';x.fillText(String(r.d),cx[2]+20,y+50);x.fillStyle='#0b8a4a';x.fillText(String(r.p),cx[3]+30,y+50);});
+ x.textAlign='center';x.fillStyle='#231815';x.font=F('700',30);x.fillText('내일을 바꾸는, 영어 한 조각',W/2,H-90);x.fillStyle='#6b625c';x.font=F('700',20,'Montserrat, sans-serif');x.fillText('PATCH YOUR ENGLISH · CHANGE YOUR STORY',W/2,H-50);
+ const a=document.createElement('a');a.download='쉐도잉_주간리포트_'+c+'_'+days[6]+'.png';a.href=cv.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();}
 let KEY=localStorage.getItem('patch-teacher')||'';
 const epName=ep=>(LINES[ep]&&LINES[ep].t)||ep;
 function frac(s){const m=String(s||'').match(/(\d+)\/(\d+)/);return m?[+m[1],+m[2]]:[0,0];}
@@ -66,7 +111,7 @@ function tag(s){return '<span class="tag '+(s==='승인'?'ok':s==='대기'?'wait
 async function load(){$('kmsg').textContent='불러오는 중…';let j;try{j=await post({a:'dash',k:KEY});}catch(e){$('kmsg').textContent='연결 실패';return;}
  if(!j.ok){$('kmsg').textContent='열쇠 번호가 달라요';$('body').hidden=true;return;}
  localStorage.setItem('patch-teacher',KEY);$('kmsg').textContent='';$('kf').hidden=true;$('body').hidden=false;$('sheet').href=j.sheet;$('upd').textContent='· '+new Date().toLocaleTimeString('ko-KR');
- const S=j.students,P=j.prog;const appr=S.filter(s=>s.s==='승인');
+ const S=j.students,P=j.prog;WK=j.wk||{};STU=S;renderWeek();const appr=S.filter(s=>s.s==='승인');
  const today=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,10);
  const week=new Date(Date.now()-7*864e5).toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,10);
  const act7=new Set(P.filter(p=>p.last.slice(0,10)>=week).map(p=>p.c+'|'+p.n)).size;
@@ -83,10 +128,12 @@ async function load(){$('kmsg').textContent='불러오는 중…';let j;try{j=aw
   return '<h3>'+esc(c)+' <span class="sub">'+byC[c].length+'명</span></h3><div class="scroll"><table><tr><th>이름</th><th>회차</th><th>레벨</th><th>딕테이션</th><th>미믹킹</th><th>평균 점수</th><th>답 보기 / 도전</th><th>마지막 학습</th><th>관리</th></tr>'+rows.join('')+'</table></div>';}).join('')||'<p class="none">아직 가입한 학생이 없어요.</p>';
  $('weak').innerHTML=j.weak.length?'<table><tr><th>회차</th><th>문장</th><th>답 보기</th><th>80점 못 넘음</th><th>학생 수</th></tr>'+j.weak.map(w=>'<tr><td>'+esc(epName(w.ep))+'</td><td>'+w.i+'. '+esc((LINES[w.ep]&&LINES[w.ep].l[w.i-1])||'')+'</td><td class="num">'+w.rv+'</td><td class="num">'+w.fail+'</td><td class="num">'+w.stu+'</td></tr>').join('')+'</table>':'<p class="none">아직 기록이 없어요.</p>';}
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.img){wkImage(b.dataset.img);return;}
  if(b.dataset.ap){b.disabled=true;const j=await post({a:'approve',k:KEY,c:b.dataset.c,n:b.dataset.n,s:b.dataset.ap});if(!j.ok)b.textContent='실패';load();}
  if(b.dataset.pin){const inp=b.previousElementSibling;if(!/^\d{4}$/.test(inp.value)){inp.focus();inp.placeholder='숫자 4자리';return;}b.disabled=true;const j=await post({a:'resetpin',k:KEY,c:inp.dataset.c,n:inp.dataset.n,p:inp.value});b.textContent=j.ok?'바꿨어요 ✓':'실패';inp.value='';}});
 $('kf').addEventListener('submit',e=>{e.preventDefault();KEY=$('key').value.trim();load();});
 $('reload').onclick=load;
+$('wkPrev').onclick=()=>{wkEnd=dAdd(wkEnd,-7);renderWeek();};$('wkNext').onclick=()=>{wkEnd=dAdd(wkEnd,7);const t=kd(new Date());if(wkEnd>t)wkEnd=t;renderWeek();};
 if(KEY){load();}
 </script>
 </body>

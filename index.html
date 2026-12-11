@@ -88,6 +88,30 @@ button.dr,a.ep{background:var(--bg);border-left-width:10px}
 button.dr[data-c=y],a.ep[data-c=y]{border-left-color:#FFE200}
 button.dr[data-c=b],a.ep[data-c=b]{border-left-color:#00A1E9}
 button.dr[data-c=p],a.ep[data-c=p]{border-left-color:#F4AFC3}
+.streak{display:flex;align-items:center;gap:12px;border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 10px}
+.streak .fire{font:800 28px/1 Montserrat,sans-serif;min-width:62px;text-align:center}
+.streak .fire small{display:block;font:700 11px "Noto Sans KR",sans-serif;color:var(--sub);margin-top:2px}
+.streak .wk{flex:1;min-width:0}.streak .wt{font-size:13px;font-weight:700;margin-bottom:4px}
+.streak .dots{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.streak .dots span{display:flex;align-items:center;justify-content:center;height:26px;border-radius:7px;background:var(--line);font-size:11px;font-weight:700;color:var(--sub)}
+.streak .dots span.on{background:#FFE200;color:#231815}.streak .dots span.td{outline:2px solid #00A1E9;outline-offset:-2px}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.bd{position:relative;border-radius:12px;padding:10px 6px;text-align:center;font-size:12px;line-height:1.3;background:var(--line);color:var(--sub)}
+.bd::after{content:"";position:absolute;inset:4px;border:1.5px dashed rgba(35,24,21,.3);border-radius:9px}
+.bd i{display:block;font-style:normal;font-size:24px;filter:grayscale(1);opacity:.45}
+.bd b{display:block;font-size:13px}
+.bd.on{color:#231815}.bd.on i{filter:none;opacity:1}
+.bd.on.y{background:#FFE200}.bd.on.p{background:#F4AFC3}.bd.on.b{background:#00A1E9;color:#fff}.bd.on.b::after{border-color:rgba(255,255,255,.7)}
+.qzbtn{display:block;width:100%;min-height:52px;border-radius:14px;border:0;background:#00A1E9;color:#fff;font:800 16px "Noto Sans KR",sans-serif;margin:0 0 14px}
+.qz{border:2px solid var(--line);border-radius:16px;padding:14px}
+.qh{display:flex;justify-content:space-between;align-items:center}.qh #qzN{font:800 15px Montserrat,sans-serif}
+.qsrc{font-size:13px;color:var(--sub);margin:4px 0}.qk{font-weight:700;margin:6px 0}
+.qe{font:600 18px/2 Montserrat,"Noto Sans KR",sans-serif;margin:8px 0}
+.qe input{font:700 18px Montserrat,sans-serif;min-height:40px;border:2px solid var(--blue);border-radius:8px;padding:2px 6px;text-align:center;background:var(--bg);color:var(--ink)}
+.qe input.ok{border-color:var(--ok);color:var(--ok)}.qe input.no{border-color:var(--bad)}.qe input.shown{border-style:dashed;color:var(--bad)}
+.qb{display:grid;grid-template-columns:1fr 2fr;gap:8px}.qb .big{margin:0}
+.qb #qzAns{min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px "Noto Sans KR",sans-serif}
+.qgo{display:block;margin-top:12px;color:var(--blue);font-weight:700;text-decoration:none}
 .foot{text-align:center;color:var(--sub);font:700 10px Montserrat,sans-serif;letter-spacing:.12em;margin-top:28px}
 body.in .pc{border-radius:10px}body.in .pc::after{inset:3px;border-radius:7px}
 </style>
@@ -119,24 +143,33 @@ body.in .pc{border-radius:10px}body.in .pc::after{inset:3px;border-radius:7px}
 </section>
 
 <section id="main" hidden>
+ <div class="streak" id="streak"></div>
  <div class="mytab"><button type="button" id="mtStudy" aria-pressed="true">공부하기</button><button type="button" id="mtRec" aria-pressed="false">내 기록</button></div>
- <div id="recView" hidden><span class="step">지금 공부 중</span><div id="recNow"></div><span class="step">막힌 문장 · 누르면 바로 가요</span><div id="recStuck"></div></div>
+ <div id="recView" hidden><span class="step">내 배지</span><div class="badges" id="badges"></div><div id="qzBox"></div><span class="step">지금 공부 중</span><div id="recNow"></div><span class="step">막힌 문장 · 누르면 바로 가요</span><div id="recStuck"></div></div>
  <div id="studyView">
  <div id="pickDrama"><span class="step">1 · 드라마를 골라 주세요</span><div id="dramas"></div></div>
  <div id="pickEp" hidden><button class="back" type="button" id="backDr">◀ 드라마 다시 고르기</button><br><span class="step">2 · 회차를 골라 주세요</span><h2 id="drT"></h2><div id="eps"></div><p class="soon">다른 회차는 곧 추가돼요.</p></div>
  </div>
+</section>
+<section id="quiz" hidden aria-label="막힌 단어 복습">
+ <button class="back" type="button" id="qzBack">◀ 내 기록으로</button>
+ <div class="qz"><div class="qh"><span class="step">막힌 단어 복습</span><span id="qzN"></span></div>
+  <p class="qsrc" id="qzSrc"></p><p class="qk" id="qzK"></p><p class="qe" id="qzE"></p>
+  <p class="msg" id="qzMsg" role="status"></p>
+  <div class="qb"><button type="button" id="qzAns">답 보기</button><button type="button" class="big" id="qzChk">확인</button></div>
+  <a class="qgo" id="qzGo" href="#">영상으로 이 문장 듣기 ▶</a></div>
 </section>
 <p class="foot">PATCH YOUR ENGLISH · CHANGE YOUR STORY</p>
 </div>
 <script>
 const API='https://script.google.com/macros/s/AKfycbw6TwetDmQaXA-znQ2kQ5L51T61LYM0ix2CAWOfN_XrVPBtu8HwMXkIUW_bBYbrfzhk/exec';
 const DRAMAS=[
- {id:'friends',c:'y',show:'프렌즈',en:'Friends',d:'뉴욕 친구 여섯 명의 이야기',items:[{t:'S1E1_1',d:'결혼식에서 도망쳐 나온 레이첼의 이야기 · 18문장',href:'fr-s1e1-1.html?v=15',ep:'fr-s1e1-1',n:18},{t:'S1E1_2',d:'새 부츠와 아빠 카드, 홀로서기의 시작 · 15문장',href:'fr-s1e1-2.html?v=15',ep:'fr-s1e1-2',n:15}]},
- {id:'office',c:'b',show:'오피스',en:'The Office',d:'괴짜 상사 마이클과 종이 회사 직원들',items:[{t:'S1E2_2',d:'다양성의 날, 이마에 붙인 인종 카드 · 28문장',href:'of-s1e2-2.html?v=15',ep:'of-s1e2-2',n:28}]}
+ {id:'friends',c:'y',show:'프렌즈',en:'Friends',d:'뉴욕 친구 여섯 명의 이야기',items:[{t:'S1E1_1',d:'결혼식에서 도망쳐 나온 레이첼의 이야기 · 18문장',href:'fr-s1e1-1.html?v=16',ep:'fr-s1e1-1',n:18},{t:'S1E1_2',d:'새 부츠와 아빠 카드, 홀로서기의 시작 · 15문장',href:'fr-s1e1-2.html?v=16',ep:'fr-s1e1-2',n:15}]},
+ {id:'office',c:'b',show:'오피스',en:'The Office',d:'괴짜 상사 마이클과 종이 회사 직원들',items:[{t:'S1E2_2',d:'다양성의 날, 이마에 붙인 인종 카드 · 28문장',href:'of-s1e2-2.html?v=16',ep:'of-s1e2-2',n:28}]}
 ];
 const CLASSES=['Underhobbit 01','Underhobbit 02','Underhobbit 03','Underhobbit 04','호빗 01','Hobbit 01','Hobbit 04','Hobbit 05','Hobbit 06','Dwarf 01','Dwarf 04','Dwarf 05','Dwarf 06','Man 01','Man 03','Man 04','Man 05','기타'];
 const LVN=['초급','초중급','중급'];
-const LINES={"fr-s1e1-1": {"t": "프렌즈 S1E1_1", "l": ["So you wanna tell us now, or are we waiting for four wet bridesmaids?", "Oh God... well,", "it started about a half hour before the wedding.", "I was in the room where we were keeping all the presents,", "and I was looking at this gravy boat.", "This really gorgeous Lamauge gravy boat.", "When all of a sudden— Sweet 'n' Lo?", "I realized that I was more turned on by this gravy boat than by Barry!", "And then I got really freaked out, and that's when it hit me:", "how much Barry looks like Mr. Potato Head.", "Y'know, I mean, I always knew he looked familiar, but...", "Anyway,", "I just had to get out of there, and I started wondering", "'Why am I doing this, and who am I doing this for?'", "So anyway I just didn't know where to go, and I know that you and I have kinda drifted apart,", "but you're the only person I knew who lived here in the city.", "Who wasn't invited to the wedding.", "Ooh, I was kinda hoping that wouldn't be an issue..."]}, "fr-s1e1-2": {"t": "프렌즈 S1E1_2", "l": ["Guess what? You got a job?", "Are you kidding? I'm trained for nothing!", "I was laughed out of twelve interviews today.", "And yet you're surprisingly upbeat.", "Well, you would be too if you found John and David boots on sale, fifty percent off!", "Oh, how well you know me...", "They're my new 'I don't need a job, I don't need my parents, I've got great boots' boots!", "How'd you pay for them?", "Uh, credit card.", "And who pays for that?", "Um... my... father.", "C'mon, you can't live off your parents your whole life.", "I know that. That's why I was getting married.", "Give her a break, it's hard being on your own for the first time.", "Thank you. You're welcome."]}, "of-s1e2-2": {"t": "오피스 S1E2_2", "l": ["Take a card, take a card, any card, um...", "And I want you to treat other people like the race that is on their forehead, okay?", "So everybody has a different race. Nobody knows what their race is,", "so I want you to really go for it, 'cause this is real.", "You know, this isn't just an exercise. This is real life.", "And I have a dream that you will really let the sparks fly.", "Get her done.", "Oh, this is a good one.", "Um, hi. How are you?", "Fine, how are you?", "Great, umm... Push it.", "I admire your culture's success in America.", "Thank you. Good.", "Bom bom bom-bom bom. Come on. Olympics of suffering right here. Slavery versus the Holocaust, come on.", "Who am I supposed to be?", "No, no, no, well, that, that was inadvertent. We didn't actually plan that.", "Lots of cultures eat rice, doesn't help me.", "Um, shalom, I'd like to apply for a loan.", "That's nice, Dwight.", "Okay, do me. Something stereotypical, so I can get it really quick.", "Okay, I like your food.", "Outback Steakhouse! I'm Australian, mate.", "Pam, come on. \"I like your food?\" Come on.", "Stir the pot. Stir the melting pot, Pam! Let's do it, let's get ugly. Let's get real.", "Okay. If I have to do this,", "based on stereotypes that are totally untrue, that I do not agree with,", "you would maybe not be a very good driver.", "Oh, man! Am I a woman?"]}};
+const LINES={"fr-s1e1-1": {"t": "프렌즈 S1E1_1", "l": ["So you wanna tell us now, or are we waiting for four wet bridesmaids?", "Oh God... well,", "it started about a half hour before the wedding.", "I was in the room where we were keeping all the presents,", "and I was looking at this gravy boat.", "This really gorgeous Lamauge gravy boat.", "When all of a sudden— Sweet 'n' Lo?", "I realized that I was more turned on by this gravy boat than by Barry!", "And then I got really freaked out, and that's when it hit me:", "how much Barry looks like Mr. Potato Head.", "Y'know, I mean, I always knew he looked familiar, but...", "Anyway,", "I just had to get out of there, and I started wondering", "'Why am I doing this, and who am I doing this for?'", "So anyway I just didn't know where to go, and I know that you and I have kinda drifted apart,", "but you're the only person I knew who lived here in the city.", "Who wasn't invited to the wedding.", "Ooh, I was kinda hoping that wouldn't be an issue..."], "k": ["이제 말해 줄래, 아니면 젖은 들러리 네 명 더 올 때까지 기다릴까?", "아, 세상에… 음,", "결혼식 30분쯤 전에 시작됐어.", "선물을 다 모아 둔 방에 있었는데,", "이 소스 그릇을 보고 있었거든.", "정말 끝내주게 예쁜 리모주 소스 그릇.", "그런데 갑자기… (종업원에게) 설탕 대용품 있어요?", "배리보다 이 소스 그릇에 더 끌린다는 걸 깨달았어!", "그러고 나서 완전 겁이 났고, 그때 딱 알게 됐지.", "배리가 미스터 포테이토 헤드랑 얼마나 닮았는지.", "그러니까, 늘 어디서 본 얼굴 같긴 했는데…", "아무튼,", "거기서 그냥 나와야 했어. 그리고 궁금해지기 시작했지.", "‘내가 이걸 왜 하지? 누굴 위해 하는 거지?’", "아무튼 어디로 가야 할지 몰랐어. 너랑 나랑 좀 멀어진 건 알지만,", "내가 아는 사람 중에 이 도시에 사는 사람은 너뿐이었어.", "결혼식에 초대 못 받은 사람이기도 하지.", "아, 그건 문제 안 됐으면 했는데…"]}, "fr-s1e1-2": {"t": "프렌즈 S1E1_2", "l": ["Guess what? You got a job?", "Are you kidding? I'm trained for nothing!", "I was laughed out of twelve interviews today.", "And yet you're surprisingly upbeat.", "Well, you would be too if you found John and David boots on sale, fifty percent off!", "Oh, how well you know me...", "They're my new 'I don't need a job, I don't need my parents, I've got great boots' boots!", "How'd you pay for them?", "Uh, credit card.", "And who pays for that?", "Um... my... father.", "C'mon, you can't live off your parents your whole life.", "I know that. That's why I was getting married.", "Give her a break, it's hard being on your own for the first time.", "Thank you. You're welcome."], "k": ["있잖아! / 취직했어?", "농담해? 난 할 줄 아는 게 하나도 없어!", "오늘 면접 열두 군데서 비웃음만 당하고 나왔어.", "그런데도 놀랄 만큼 신나 보이네.", "너도 존 앤 데이비드 부츠를 50퍼센트 할인으로 건졌으면 신났을걸!", "오, 날 정말 잘 아는구나…", "이건 내 새 '일자리도 필요 없고, 부모님도 필요 없어, 멋진 부츠가 있으니까' 부츠야!", "그거 돈은 어떻게 냈어?", "어, 신용카드로.", "그럼 그 카드값은 누가 내는데?", "음… 우리… 아빠가.", "그러지 마, 평생 부모님한테 기대 살 순 없잖아.", "나도 알아. 그래서 결혼하려고 했던 거잖아.", "좀 봐줘, 처음 혼자 사는 건 원래 힘들어.", "고마워. / 천만에."]}, "of-s1e2-2": {"t": "오피스 S1E2_2", "l": ["Take a card, take a card, any card, um...", "And I want you to treat other people like the race that is on their forehead, okay?", "So everybody has a different race. Nobody knows what their race is,", "so I want you to really go for it, 'cause this is real.", "You know, this isn't just an exercise. This is real life.", "And I have a dream that you will really let the sparks fly.", "Get her done.", "Oh, this is a good one.", "Um, hi. How are you?", "Fine, how are you?", "Great, umm... Push it.", "I admire your culture's success in America.", "Thank you. Good.", "Bom bom bom-bom bom. Come on. Olympics of suffering right here. Slavery versus the Holocaust, come on.", "Who am I supposed to be?", "No, no, no, well, that, that was inadvertent. We didn't actually plan that.", "Lots of cultures eat rice, doesn't help me.", "Um, shalom, I'd like to apply for a loan.", "That's nice, Dwight.", "Okay, do me. Something stereotypical, so I can get it really quick.", "Okay, I like your food.", "Outback Steakhouse! I'm Australian, mate.", "Pam, come on. \"I like your food?\" Come on.", "Stir the pot. Stir the melting pot, Pam! Let's do it, let's get ugly. Let's get real.", "Okay. If I have to do this,", "based on stereotypes that are totally untrue, that I do not agree with,", "you would maybe not be a very good driver.", "Oh, man! Am I a woman?"], "k": ["카드 한 장 뽑아, 아무 카드나, 음…", "그리고 다른 사람을 그 사람 이마에 붙은 인종처럼 대해 주세요, 알겠죠?", "그러니까 다들 인종이 달라요. 자기가 무슨 인종인지는 아무도 모르고,", "그러니 진짜 제대로 해 주세요, 이건 진짜니까.", "그러니까, 이건 그냥 연습이 아니에요. 실제 상황이라고요.", "그리고 저에게는 꿈이 있습니다. 여러분이 정말 불꽃 튀게 해 주는 꿈이요.", "자, 해치워 봅시다.", "오, 이거 좋은 조합이네.", "음, 안녕하세요. 잘 지내세요?", "잘 지내요, 그쪽은요?", "아주 좋아요, 음… / 세게 밀어붙여!", "당신네 문화가 미국에서 성공한 걸 존경해요.", "고마워요. / 좋아요.", "둠 둠 둠둠 둠. 자, 여긴 고난의 올림픽이네요. 노예 제도 대 홀로코스트, 어서요!", "저는 누구여야 하는 건데요?", "아니, 아니, 그러니까, 그건 실수였어요. 정말 계획한 게 아니에요.", "쌀 먹는 문화는 많잖아, 힌트가 안 돼.", "음, 샬롬, 대출 좀 신청하고 싶은데요.", "잘했네요, 드와이트.", "좋아, 나도 해 줘. 뻔한 고정관념으로, 바로 알 수 있게.", "좋아요, 그쪽 음식 좋아해요.", "아웃백 스테이크하우스! 나 호주 사람이구나, 친구.", "팸, 왜 이래. '음식이 맛있어요'? 제대로 해.", "분위기 좀 휘저어 봐. 용광로를 휘저으라고, 팸! 자, 험하게 가 보자. 현실적으로.", "좋아요. 꼭 해야 한다면,", "전혀 사실이 아니고 저도 동의하지 않는 고정관념에 따르면,", "당신은 아마 운전을 그렇게 잘하지는 못할 거예요.", "아, 이런! 내가 여자야?"]}};
 function allEps(){const o=[];DRAMAS.forEach(d=>d.items.forEach(e=>o.push(Object.assign({show:d.show},e))));return o;}
 function stOf(e){try{return JSON.parse(localStorage.getItem('patch-mission-'+e.ep+':'+U.c+'|'+U.n)||'{}');}catch(_){return {};}}
 function link(e,lv,step,i){return e.href+'#lv='+lv+'&step='+step+'&i='+i;}
@@ -155,7 +188,56 @@ function renderRec(){const now=[],stuck=[];
     stuck.push({score:bad,html:'<a class="rc" href="'+link(e,k,st2,i)+'"><span class="t">'+esc(e.show+' '+e.t)+' · '+(i+1)+'번<span class="pill">'+LVN[k]+'</span></span><span class="en">'+esc(lines[i]||'')+'</span><span class="w">'+bits.join(' · ')+'</span><span class="go">'+(st2?'미믹킹으로':'딕테이션으로')+' 바로 가기 ▶</span></a>'});}});});
  $('recNow').innerHTML=now.join('')||'<p class="soon">아직 시작한 회차가 없어요. \'공부하기\'에서 골라 보세요.</p>';
  stuck.sort((a,b)=>b.score-a.score);$('recStuck').innerHTML=stuck.slice(0,40).map(s=>s.html).join('')||'<p class="soon">아직 막힌 문장이 없어요. 잘하고 있어요!</p>';}
-function setView(v){$('mtStudy').setAttribute('aria-pressed',String(v==='study'));$('mtRec').setAttribute('aria-pressed',String(v==='rec'));$('studyView').hidden=v!=='study';$('recView').hidden=v!=='rec';if(v==='rec')renderRec();try{sessionStorage.setItem('patch-view',v);}catch(_){}}
+/* ---------- 연속 학습일·배지 ---------- */
+const kday=d=>d.toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});
+function dayAdd(s,n){const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+function stats(){const days=new Set();let clear=0,clearHi=0,dictFull=0,tries=0,perfect=0,lines=0,started=false;
+ allEps().forEach(e=>{const st=stOf(e);(st.days||[]).forEach(x=>days.add(x));const P=st.p||{};
+  Object.keys(P).forEach(k=>{const g=P[k]||{};const d=(g.d||[]).length,m=(g.m||[]).length;lines+=m;
+   if(d>=e.n)dictFull++;if(m>=e.n){clear++;if(Number(k)>=1)clearHi++;}
+   tries+=Object.values(g.tr||{}).reduce((a,b)=>a+Number(b||0),0);if(Object.values(g.best||{}).some(v=>v>=100))perfect++;
+   if(d||m)started=true;});});
+ const today=kday(new Date());let cur=0,s=days.has(today)?today:dayAdd(today,-1);while(days.has(s)){cur++;s=dayAdd(s,-1);}
+ const sorted=[...days].sort();let best=0,run=0,prev='';sorted.forEach(x=>{run=(prev&&dayAdd(prev,1)===x)?run+1:1;best=Math.max(best,run);prev=x;});
+ return {days,today,cur,best,clear,clearHi,dictFull,tries,perfect,lines,started,total:days.size};}
+function renderStreak(){const S=stats();const t=new Date(S.today+'T12:00:00Z');const dow=(t.getUTCDay()+6)%7;const mon=dayAdd(S.today,-dow);
+ const names=['월','화','수','목','금','토','일'];let wk=0;const dots=names.map((n,i)=>{const d=dayAdd(mon,i);const on=S.days.has(d);if(on)wk++;return '<span class="'+(on?'on':'')+(d===S.today?' td':'')+'" title="'+d+'">'+n+'</span>';}).join('');
+ $('streak').innerHTML='<div class="fire">'+(S.cur?'🔥':'')+S.cur+'<small>일 연속</small></div><div class="wk"><div class="wt">'+(S.days.has(S.today)?'오늘도 공부했어요! ':'오늘 한 문장만 해도 이어져요 · ')+'이번 주 '+wk+'일</div><div class="dots">'+dots+'</div></div>';
+ const B=[['🌱','첫걸음','첫 문장 풀기',S.started,'y'],['✍️','받아쓰기 완주','한 회차 딕테이션 끝',S.dictFull>0,'b'],['🎬','미션 클리어','한 회차 모두 통과',S.clear>0,'p'],
+  ['🔥','3일 연속','3일 이어서 공부',S.best>=3,'y'],['⚡','7일 연속','일주일 매일',S.best>=7,'b'],['👑','30일 연속','한 달 매일',S.best>=30,'p'],
+  ['💯','완벽 발음','미믹킹 100점',S.perfect>0,'y'],['💪','노력왕','미믹킹 도전 100번 ('+Math.min(S.tries,100)+'/100)',S.tries>=100,'b'],['🚀','레벨 업','초중급·중급 회차 클리어',S.clearHi>0,'p']];
+ $('badges').innerHTML=B.map(b=>'<div class="bd '+b[4]+(b[3]?' on':'')+'" aria-label="'+b[1]+(b[3]?' 받음':' 아직')+'"><i>'+b[0]+'</i><b>'+b[1]+'</b>'+esc(b[2])+'</div>').join('');}
+/* ---------- 막힌 단어 복습 ---------- */
+const QK=()=>'patch-quiz:'+U.c+'|'+U.n;
+function qMem(){try{return JSON.parse(localStorage.getItem(QK())||'{}');}catch(_){return {};}}
+const qnorm=s=>String(s||'').toLowerCase().replace(/[‘’`]/g,"'").replace(/[^a-z0-9']/g,'');
+const qsplit=x=>x.match(/^([^A-Za-z0-9']*)(.*?)([^A-Za-z0-9']*)$/);
+function qItems(){const mem=qMem(),out=[],seen=new Set();
+ allEps().forEach(e=>{const st=stOf(e),P=st.p||{},LN=LINES[e.ep]||{};const en=LN.l||[],ko=LN.k||[];
+  Object.keys(P).filter(k=>LVN[k]).forEach(k=>{const g=P[k]||{};
+   const add=(i,w,wt)=>{i=Number(i);const line=en[i];if(!line)return;const toks=line.split(/\s+/);const ti=toks.findIndex(x=>qnorm(qsplit(x)[2])===qnorm(w));if(ti<0)return;
+    const key=e.ep+'|'+i+'|'+qnorm(w);if(seen.has(key))return;seen.add(key);const m=mem[key]||0;if(m>=2)return;out.push({key,e,k,i,ti,toks,ko:ko[i]||'',w:qnorm(w),wt:wt-m*3});};
+   Object.entries(g.rw||{}).forEach(([i,o])=>Object.entries(o||{}).forEach(([w,c])=>add(i,w,2+Number(c||0))));
+   Object.entries(g.mw||{}).forEach(([i,ws])=>{if((g.m||[]).includes(Number(i)))return;(ws||[]).forEach(w=>add(i,w,1));});});});
+ return out;}
+let QZ=[],qi=0,qShown=false,qRight=0;
+function renderQzBtn(){const n=qItems().length;$('qzBox').innerHTML=n?'<button type="button" class="qzbtn" id="qzOpen">✏️ 막힌 단어 복습하기 ('+n+'개)</button>':'';if(n)$('qzOpen').onclick=openQuiz;}
+function openQuiz(){const it=qItems();it.forEach(x=>x.r=x.wt+Math.random()*2);it.sort((a,b)=>b.r-a.r);QZ=it.slice(0,10);qi=0;qRight=0;if(!QZ.length)return;$('main').hidden=true;$('quiz').hidden=false;$('qzChk').onclick=qChk;qShow();window.scrollTo(0,0);}
+function closeQuiz(){$('quiz').hidden=true;$('main').hidden=false;renderStreak();renderQzBtn();renderRec();}
+function qShow(){const q=QZ[qi];qShown=false;$('qzN').textContent=(qi+1)+' / '+QZ.length;$('qzSrc').textContent=q.e.show+' '+q.e.t+' · '+(q.i+1)+'번 · '+LVN[q.k];$('qzK').textContent=q.ko;
+ const m=qsplit(q.toks[q.ti]);
+ $('qzE').innerHTML=q.toks.map((x,j)=>j===q.ti?esc(m[1])+'<input id="qzIn" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸 단어" style="width:'+Math.max(5,m[2].length+3)+'ch">'+esc(m[3]):esc(x)).join(' ');
+ $('qzMsg').textContent='';$('qzMsg').className='msg';$('qzChk').textContent='확인';$('qzAns').hidden=false;$('qzGo').hidden=false;$('qzGo').href=q.e.href.replace(/#.*$/,'')+'#lv='+q.k+'&step=0&i='+q.i;
+ const inp=$('qzIn');inp.focus();inp.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();qChk();}};}
+function qNext(){qi++;if(qi>=QZ.length){$('qzE').innerHTML='';$('qzK').textContent='';$('qzSrc').textContent='';$('qzN').textContent='';$('qzGo').hidden=true;$('qzMsg').className='msg ok';$('qzMsg').textContent='복습 끝! '+QZ.length+'개 중 '+qRight+'개 맞혔어요. 두 번 맞힌 단어는 목록에서 빠져요.';$('qzAns').hidden=true;$('qzChk').textContent='내 기록으로';$('qzChk').onclick=closeQuiz;return;}qShow();}
+function qChk(){const q=QZ[qi],inp=$('qzIn');if(!inp)return;if(qShown||inp.classList.contains('ok')){qNext();return;}
+ if(qnorm(inp.value)===q.w){inp.classList.remove('no');inp.classList.add('ok');inp.readOnly=true;qRight++;const mem=qMem();mem[q.key]=(mem[q.key]||0)+1;try{localStorage.setItem(QK(),JSON.stringify(mem));}catch(_){}
+  $('qzMsg').className='msg ok';$('qzMsg').textContent='정답!';$('qzChk').textContent='다음 ▶';$('qzAns').hidden=true;$('qzChk').focus();}
+ else{inp.classList.add('no');$('qzMsg').className='msg bad';$('qzMsg').textContent='아직 달라요. 다시 써 보거나 영상으로 들어 보세요';inp.focus();}}
+document.getElementById('qzBack').onclick=closeQuiz;
+document.getElementById('qzAns').onclick=()=>{const q=QZ[qi],inp=$('qzIn');inp.value=qsplit(q.toks[q.ti])[2];inp.classList.add('shown');inp.readOnly=true;qShown=true;
+ const mem=qMem();mem[q.key]=0;try{localStorage.setItem(QK(),JSON.stringify(mem));}catch(_){}$('qzMsg').className='msg';$('qzMsg').textContent='이 단어는 다음 복습에도 나와요';$('qzChk').textContent='다음 ▶';$('qzAns').hidden=true;$('qzChk').focus();};
+function setView(v){$('mtStudy').setAttribute('aria-pressed',String(v==='study'));$('mtRec').setAttribute('aria-pressed',String(v==='rec'));$('studyView').hidden=v!=='study';$('recView').hidden=v!=='rec';renderStreak();if(v==='rec'){renderQzBtn();renderRec();}try{sessionStorage.setItem('patch-view',v);}catch(_){}}
 
 const $=id=>document.getElementById(id);
 const esc=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML;};
@@ -182,7 +264,7 @@ $('f').addEventListener('submit',async e=>{e.preventDefault();const c=$('c').val
 async function pull(){try{const j=await post({a:'load',c:U.c,n:U.n,t:U.t});if(!j.ok){if(j.err==='login')logout();return;}
  for(const ep in j.states){const k='patch-mission-'+ep+':'+U.c+'|'+U.n;let loc={};try{loc=JSON.parse(localStorage.getItem(k)||'{}')}catch(e){}
   if((j.states[ep].u||0)>(loc.u||0))localStorage.setItem(k,JSON.stringify(j.states[ep]));}
- if(!$('main').hidden){renderEps();if(!$('recView').hidden)renderRec();}}catch(e){}}
+ if(!$('main').hidden){renderEps();renderStreak();if(!$('recView').hidden)renderRec();}}catch(e){}}
 function logout(){localStorage.removeItem('patch-user');U=null;showAuth();}
 function showAuth(){document.body.classList.remove('in');$('auth').hidden=false;$('main').hidden=true;$('who').hidden=true;
  fillClasses(CLASSES);post({a:'classes'}).then(j=>{if(j.ok&&j.classes.length)fillClasses(j.classes);}).catch(()=>{});}
