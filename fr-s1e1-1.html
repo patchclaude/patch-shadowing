@@ -121,6 +121,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .box .big{width:100%;margin-top:8px}
 .home{color:var(--ink);text-decoration:none;font-size:16px;display:inline-grid;place-items:center;min-width:32px;min-height:32px;border:2px solid var(--line);border-radius:8px;margin-right:4px;vertical-align:middle}
 .lvep{font-weight:700;color:var(--sub);margin:0 0 4px}
+.mhelp{margin-top:10px;background:light-dark(#ffe3ea,#3a1820);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6}
+.mhelp b{display:block;font-size:15px;margin-bottom:4px}.mhelp ol{margin:4px 0 0;padding-left:20px}.mhelp small{color:var(--sub)}
 </style>
 </head>
 <body>
@@ -152,6 +154,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div class="panel" id="pm" hidden>
   <button class="mic" id="mic" type="button"><i class="lvl" id="lvl"></i><span class="dot"></span><span id="micT">도전! (녹음)</span></button>
   <div class="meter"><span>마이크</span><div class="bar"><i id="mbar"></i></div><b id="mtx">녹음하면 움직여요</b></div>
+  <div class="mhelp" id="mhelp" hidden role="alert"></div>
   <button class="tog" id="entog" type="button" aria-pressed="false">영어 자막 보기</button>
   <div class="res" id="res" aria-live="polite">
     <div class="sc"><span class="num" id="num"></span><span class="msg" id="msg"></span></div>
@@ -354,6 +357,10 @@ function meterStop(){if(meter){meter.stop();meter=null;}}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function micLabel(t){$('micT').textContent=t;}
 function stopRec(){if(rec&&recOn){try{rec.stop();}catch(e){}}}
+function micHelp(code){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const h=$('mhelp');h.hidden=false;
+ h.innerHTML=ios?'<b>아이폰에서 이렇게 해 주세요</b><ol><li>설정 → 일반 → 키보드 → <b style="display:inline">받아쓰기 활성화</b> 켜기</li><li>사파리 주소창 왼쪽 <b style="display:inline">가가</b>(또는 aA) → 웹 사이트 설정 → 마이크 <b style="display:inline">허용</b></li><li>설정 → 앱 → Safari → 마이크 → <b style="display:inline">확인</b> 또는 허용</li><li>이 페이지를 새로고침하고 다시 ‘도전’ → 뜨는 창 두 개(마이크, 음성 인식) 모두 <b style="display:inline">허용</b></li></ol><small>오류: '+code+'</small>'
+ :'<b>마이크를 허용해 주세요</b><ol><li>주소창 왼쪽 자물쇠(또는 설정) 아이콘 → 권한 → 마이크 <b style="display:inline">허용</b></li><li>휴대폰 설정 → 앱 → Chrome → 권한 → 마이크 허용</li><li>새로고침 후 다시 ‘도전’</li></ol><small>오류: '+code+'</small>';}
 function challenge(){
  if(st.step!==1)return;
  if(recOn){stopRec();return;}
@@ -361,14 +368,14 @@ function challenge(){
  ac();if(playing)stop();$('veil').hidden=true;
  const s=S[st.i];let best={pct:-1,hit:[]},bestSaid='',gotAny=false,errAudio=false;
  rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.maxAlternatives=5;rec.continuous=false;
- rec.onstart=()=>{recOn=true;$('mic').classList.add('on');micLabel('듣는 중… 말해 보세요 (누르면 끝)');hideRes();meterStart();};
+ rec.onstart=()=>{recOn=true;$('mhelp').hidden=true;$('mic').classList.add('on');micLabel('듣는 중… 말해 보세요 (누르면 끝)');hideRes();meterStart();};
  rec.onresult=e=>{let fin=[''],inter='';
   for(let k=0;k<e.results.length;k++){const R=e.results[k];
    if(R.isFinal){const alts=[];for(let a=0;a<R.length;a++)alts.push(R[a].transcript);fin=fin.flatMap(f=>alts.map(x=>(f+' '+x).trim()));}
    else inter+=R[0].transcript;}
   for(const f of fin){const said=(f+' '+inter).trim();if(!said)continue;gotAny=true;const r=score(s[4],said);if(r.pct>best.pct){best=r;bestSaid=said;}}
   $('heard').textContent='들린 말: '+bestSaid;};
- rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')repText('마이크를 허용해 주세요');else if(e.error==='no-speech')repText('소리가 안 들렸어요');else if(e.error==='audio-capture'){errAudio=true;repText('마이크를 못 썼어요');}else if(e.error==='network')repText('인터넷 연결을 확인해 주세요');else repText('녹음 오류: '+e.error);};
+ rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){repText('마이크·음성 인식 허용이 필요해요');micHelp(e.error);}else if(e.error==='no-speech')repText('소리가 안 들렸어요');else if(e.error==='audio-capture'){errAudio=true;repText('마이크를 못 썼어요');}else if(e.error==='network')repText('인터넷 연결을 확인해 주세요');else repText('녹음 오류: '+e.error);};
  rec.onend=()=>{recOn=false;meterStop();$('mic').classList.remove('on');micLabel('다시 도전! (녹음)');
   if(errAudio&&!noMeter){noMeter=true;$('mtx').textContent='이 기기에선 게이지 없이 녹음해요';repText('한 번 더 눌러 주세요');return;}
   if(!gotAny)return;showRes(s[4],bestSaid,best);const pg=prog();pg.best[st.i]=Math.max(pg.best[st.i]||0,best.pct);pg.tr[st.i]=(pg.tr[st.i]||0)+1;ev('도전',best.pct);if(best.pct>=PASS&&!done(1,st.i))ev('통과',best.pct);
