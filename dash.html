@@ -111,7 +111,7 @@ function tag(s){return '<span class="tag '+(s==='승인'?'ok':s==='대기'?'wait
 async function load(){$('kmsg').textContent='불러오는 중…';let j;try{j=await post({a:'dash',k:KEY});}catch(e){$('kmsg').textContent='연결 실패';return;}
  if(!j.ok){$('kmsg').textContent='열쇠 번호가 달라요';$('body').hidden=true;return;}
  localStorage.setItem('patch-teacher',KEY);$('kmsg').textContent='';$('kf').hidden=true;$('body').hidden=false;$('sheet').href=j.sheet;$('upd').textContent='· '+new Date().toLocaleTimeString('ko-KR');
- const S=j.students,P=j.prog;WK=j.wk||{};STU=S;renderWeek();const appr=S.filter(s=>s.s==='승인');
+ const S=j.students,P=j.prog;WK=j.wk||{};STU=S;if(j.wk)renderWeek();else $('week').innerHTML='<p class="none">주간 리포트는 서버 업데이트 뒤에 보여요.</p>';const appr=S.filter(s=>s.s==='승인');
  const today=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,10);
  const week=new Date(Date.now()-7*864e5).toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,10);
  const act7=new Set(P.filter(p=>p.last.slice(0,10)>=week).map(p=>p.c+'|'+p.n)).size;
