@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PATCH 쉐도잉 미션</title>
+<script>
+/* 카카오톡 인앱 브라우저면 크롬/사파리로 열기 (녹음·저장이 안정적) */
+(function(){var ua=navigator.userAgent||'';if(!/KAKAOTALK/i.test(ua))return;
+ var u=location.href;setTimeout(function(){try{location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);}catch(e){}},300);
+ document.addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.id='kakaoBox';
+  d.style.cssText='position:fixed;inset:0;z-index:99;background:#231815;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font:16px/1.6 "Noto Sans KR",sans-serif';
+  d.innerHTML='<b style="font-size:20px">크롬이나 사파리에서 열어 주세요</b><span>카카오톡 안에서는 녹음과 기록 저장이 잘 안 돼요.</span><a id="kakaoGo" style="background:#FFE200;color:#231815;font-weight:800;padding:14px 22px;border-radius:14px;text-decoration:none">다른 브라우저로 열기</a><span style="font-size:13px;opacity:.8">안 열리면 오른쪽 아래 ⋯ 또는 공유 버튼 → \'다른 브라우저로 열기\'를 눌러 주세요.</span>';
+  document.body.appendChild(d);document.getElementById('kakaoGo').href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);});})();
+window.addEventListener('error',function(e){try{var b=document.getElementById('errBox');if(!b){b=document.createElement('p');b.id='errBox';b.style.cssText='margin:12px;padding:10px;border-radius:10px;background:#ffe3ea;color:#a0103a;font:13px/1.4 sans-serif';(document.body||document.documentElement).appendChild(b);}b.textContent='화면 오류: '+(e.message||e)+' (이 화면을 원장님께 보내 주세요)';}catch(_){}});
+</script>
+
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#16120f);--ink:light-dark(#231815,#f3efe9);--sub:light-dark(#6b625c,#b3aaa2);--line:light-dark(#e6e1dc,#3a332e);--card:light-dark(#fffbe0,#2a2410);--yel:#FFE200;--blue:#00A1E9;--ok:light-dark(#0b8a4a,#3fd08a);--bad:light-dark(#d6204e,#ff6b8a)}
@@ -69,7 +80,7 @@ select:focus,input:focus{outline:none;border-color:var(--blue)}
 <script>
 const API='https://script.google.com/macros/s/AKfycbw6TwetDmQaXA-znQ2kQ5L51T61LYM0ix2CAWOfN_XrVPBtu8HwMXkIUW_bBYbrfzhk/exec';
 const DRAMAS=[
- {id:'friends',show:'프렌즈',en:'Friends',d:'뉴욕 친구 여섯 명의 이야기',items:[{t:'S1E1_1',d:'결혼식에서 도망쳐 나온 레이첼의 이야기 · 18문장',href:'fr-s1e1-1.html?v=8',ep:'fr-s1e1-1',n:18}]}
+ {id:'friends',show:'프렌즈',en:'Friends',d:'뉴욕 친구 여섯 명의 이야기',items:[{t:'S1E1_1',d:'결혼식에서 도망쳐 나온 레이첼의 이야기 · 18문장',href:'fr-s1e1-1.html?v=9',ep:'fr-s1e1-1',n:18}]}
 ];
 const CLASSES=['Underhobbit 01','Underhobbit 02','Underhobbit 03','Underhobbit 04','호빗 01','Hobbit 01','Hobbit 04','Hobbit 05','Hobbit 06','Dwarf 01','Dwarf 04','Dwarf 05','Dwarf 06','Man 01','Man 03','Man 04','Man 05','기타'];
 const LVN=['초급','초중급','중급'];
@@ -84,7 +95,7 @@ $('tLogin').onclick=()=>setMode('login');$('tSign').onclick=()=>setMode('sign');
 function say(t,cls){$('msg').textContent=t;$('msg').className='msg '+(cls||'');}
 $('f').addEventListener('submit',async e=>{e.preventDefault();const c=$('c').value,n=$('n').value.trim(),p=$('p').value;
  if(!c)return say('반을 골라 주세요','bad');if(!n)return say('이름을 넣어 주세요','bad');if(!/^\d{4}$/.test(p))return say('비밀번호는 숫자 4자리예요','bad');
- localStorage.setItem('patch-last-class',c);
+ try{localStorage.setItem('patch-last-class',c);}catch(_){}
  $('go').disabled=true;say('잠깐만요…');
  try{if(mode==='sign'){if($('p2').value!==p){$('go').disabled=false;return say('비밀번호 두 개가 달라요','bad');}
    if(!$('ag').checked){$('go').disabled=false;return say('개인정보 안내에 동의해 주세요','bad');}
@@ -107,13 +118,13 @@ function progText(e){try{const st=JSON.parse(localStorage.getItem('patch-mission
  return Object.keys(p).filter(k=>LVN[k]).map(k=>{const q=p[k];const m=(q.m||[]).length,d=(q.d||[]).length;if(!m&&!d)return'';return LVN[k]+' '+(m>=e.n?'CLEAR ✓':(d>=e.n?'미믹킹 '+m+'/'+e.n:'딕테이션 '+d+'/'+e.n));}).filter(Boolean).join(' · ');}catch(_){return'';}}
 function renderEps(){if(!curDr)return;$('drT').innerHTML=esc(curDr.show)+'<small>'+esc(curDr.en)+'</small>';
  $('eps').innerHTML=curDr.items.map(e=>{const pr=progText(e);return '<a class="ep" href="'+e.href+'"><b>'+esc(e.t)+'</b><span class="d">'+esc(e.d)+'</span>'+(pr?'<span class="pr">'+esc(pr)+'</span>':'')+'</a>';}).join('');}
-function pickDr(id){curDr=DRAMAS.find(d=>d.id===id);sessionStorage.setItem('patch-dr',id);$('pickDrama').hidden=true;$('pickEp').hidden=false;renderEps();const a=document.querySelector('#eps a');if(a)a.focus();}
-$('backDr').onclick=()=>{curDr=null;sessionStorage.removeItem('patch-dr');$('pickEp').hidden=true;$('pickDrama').hidden=false;};
+function pickDr(id){curDr=DRAMAS.find(d=>d.id===id);try{sessionStorage.setItem('patch-dr',id);}catch(_){}$('pickDrama').hidden=true;$('pickEp').hidden=false;renderEps();const a=document.querySelector('#eps a');if(a)a.focus();}
+$('backDr').onclick=()=>{curDr=null;try{sessionStorage.removeItem('patch-dr');}catch(_){}$('pickEp').hidden=true;$('pickDrama').hidden=false;};
 function showMain(){$('auth').hidden=true;$('main').hidden=false;$('who').hidden=false;
  $('who').innerHTML=esc(U.c)+' · <b>'+esc(U.n)+'</b><br><button type="button" id="out">로그아웃</button>';$('out').onclick=logout;
  $('dramas').innerHTML=DRAMAS.map(d=>'<button class="dr" type="button" data-id="'+d.id+'"><b>'+esc(d.show)+' <small>'+esc(d.en)+'</small></b><span class="d">'+esc(d.d)+' · '+d.items.length+'개 회차</span></button>').join('')+'<p class="soon">오피스, 모던 패밀리, 인턴, 원더도 곧 추가돼요.</p>';
  document.querySelectorAll('button.dr').forEach(b=>b.onclick=()=>pickDr(b.dataset.id));
- const last=sessionStorage.getItem('patch-dr');if(last&&DRAMAS.some(d=>d.id===last))pickDr(last);}
+ let last=null;try{last=sessionStorage.getItem('patch-dr');}catch(_){}if(last&&DRAMAS.some(d=>d.id===last))pickDr(last);}
 if(U&&U.t){showMain();post({a:'check',c:U.c,n:U.n,t:U.t}).then(j=>{if(!j.ok)logout();else pull();}).catch(()=>{});}else showAuth();
 </script>
 </body>
