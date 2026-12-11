@@ -315,7 +315,7 @@ function buildDict(){if(st.step!==0)return;const T=toks(S[st.i][4]),H=hidden(st.
  reveal=false;$('dans').textContent='답 보기';$('dchk').disabled=false;
  $('dmsg').textContent=isDone?'완료! 다음 문장으로 가요':'';$('dmsg').className='pmsg'+(isDone?' ok':'');}
 function checkInput(inp,silent){const T=toks(S[st.i][4]);const k=Number(inp.dataset.k);if(inp.readOnly)return true;
- if(nz(inp.value)===nz(T[k].core)){inp.value=T[k].core;inp.classList.add('ok');inp.readOnly=true;const dv=prog().dv;(dv[st.i]=dv[st.i]||{})[k]='ok';save();return true;}
+ if(nz(inp.value)===nz(T[k].core)||(/^\d+$/.test(inp.value.trim())&&nz(n2w(+inp.value.trim()).replace(/ /g,''))===nz(T[k].core))){inp.value=T[k].core;inp.classList.add('ok');inp.readOnly=true;const dv=prog().dv;(dv[st.i]=dv[st.i]||{})[k]='ok';save();return true;}
  if(!silent&&inp.value)inp.classList.remove('ok');return false;}
 function afterDict(){const ins=[...document.querySelectorAll('#dict input')];if(ins.every(x=>x.readOnly)&&!done(0,st.i)){prog().d.push(st.i);ev('완료','');save();sSmall();
  $('dmsg').textContent='완료! 다음 문장으로 가요';$('dmsg').className='pmsg ok';show();if(cnt(0)===S.length){repText('딕테이션 끝! 미믹킹이 열렸어요');}}
@@ -333,19 +333,31 @@ $('dans').addEventListener('click',()=>{if(reveal){buildDict();const nx=[...docu
  $('dmsg').textContent='빨간 글씨가 답이에요. 잘 보고 \'다시 도전하기\'를 눌러 직접 채워야 넘어갈 수 있어요';$('dmsg').className='pmsg';$('dans').focus();});
 
 /* ---------- 미믹킹 채점 ---------- */
-const EXP=[[/\bwanna\b/g,'want to'],[/\bgonna\b/g,'going to'],[/\bkinda\b/g,'kind of'],[/\by'?know\b/g,'you know'],[/\bya know\b/g,'you know'],[/'n'/g,' and '],[/\bn'\b/g,'and'],[/\bmr\b\.?/g,'mister'],[/\blo\b/g,'low'],[/\bok\b/g,'okay'],[/&/g,' and ']];
-const FILL=new Set(['oh','ooh','uh','um','ah','hmm']);
-function words(t){t=t.toLowerCase().replace(/[‘’`]/g,"'");for(const [a,b] of EXP)t=t.replace(a,b);
+const EXP=[[/\bwanna\b/g,'want to'],[/\bgonna\b/g,'going to'],[/\bgotta\b/g,'got to'],[/\bkinda\b/g,'kind of'],[/\by'?know\b/g,'you know'],[/\bya know\b/g,'you know'],[/'n'/g,' and '],[/\bn'\b/g,'and'],[/\bmr\b\.?/g,'mister'],[/\bmrs\b\.?/g,'missus'],[/\bdr\b\.?/g,'doctor'],[/\blo\b/g,'low'],[/\bok\b/g,'okay'],[/&/g,' and '],[/%/g,' percent'],
+ [/\bcan't\b/g,'can not'],[/\bwon't\b/g,'will not'],[/\bain't\b/g,'is not'],[/n't\b/g,' not'],[/\bcannot\b/g,'can not'],[/'re\b/g,' are'],[/\bi'm\b/g,'i am'],[/'ll\b/g,' will'],[/'ve\b/g,' have'],[/\b(it|that|what|there|here|he|she|who|where|how|let)'s\b/g,(m,a)=>a==='let'?'let us':a+' is'],[/\bcause\b/g,'because'],[/\b'cause\b/g,'because']];
+const FILL=new Set(['oh','ooh','uh','um','umm','ah','hmm','er']);
+const N1=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],N10=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function n2w(n){if(n<20)return N1[n];if(n<100)return N10[Math.floor(n/10)]+(n%10?' '+N1[n%10]:'');if(n<1000)return N1[Math.floor(n/100)]+' hundred'+(n%100?' '+n2w(n%100):'');
+ if(n<1e6)return n2w(Math.floor(n/1000))+' thousand'+(n%1000?' '+n2w(n%1000):'');return String(n).split('').map(d=>N1[+d]).join(' ');}
+const ORD={one:'first',two:'second',three:'third',five:'fifth',eight:'eighth',nine:'ninth',twelve:'twelfth'};
+function ordw(s){const p=s.split(' ');let l=p.pop();l=ORD[l]||(l.endsWith('y')?l.slice(0,-1)+'ieth':l+'th');p.push(l);return p.join(' ');}
+function nums(t){return t.replace(/(\d+):(\d\d)/g,(m,h,mm)=>n2w(+h)+' '+(+mm?(+mm<10?'oh '+n2w(+mm):n2w(+mm)):'oclock')).replace(/\d[\d,]*(st|nd|rd|th)?\b/g,(m,o)=>{const n=parseInt(m.replace(/[^\d]/g,''),10);if(isNaN(n))return m;const w=n2w(n);return o?ordw(w):w;}).replace(/-/g,' ');}
+function words(t){t=nums(t.toLowerCase().replace(/[‘’`]/g,"'"));for(const [a,b] of EXP)t=t.replace(a,b);
  return t.replace(/[^a-z0-9' ]+/g,' ').split(/\s+/).map(w=>w.replace(/'/g,'')).filter(w=>w&&!FILL.has(w));}
-function lcs(a,b){const n=a.length,m=b.length;const d=Array.from({length:n+1},()=>new Array(m+1).fill(0));
- for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)d[i][j]=a[i]===b[j]?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);
- const hit=new Array(n).fill(false);let i=0,j=0;while(i<n&&j<m){if(a[i]===b[j]){hit[i]=true;i++;j++;}else if(d[i+1][j]>=d[i][j+1])i++;else j++;}
- return {k:d[0][0],hit};}
+/* 소리 비슷한 단어(laughed/lofted 등)는 부분 점수 */
+function pkey(w){let s=w.replace(/^kn/,'n').replace(/^wr/,'r').replace(/^ps/,'s').replace(/ph/g,'f').replace(/gh(?=t)/g,'').replace(/gh/g,'f').replace(/tch/g,'ch').replace(/dg/g,'j').replace(/ck/g,'k').replace(/c(?=[eiy])/g,'s').replace(/c/g,'k').replace(/q/g,'k').replace(/x/g,'ks').replace(/z/g,'s').replace(/v/g,'f').replace(/ed$/,'d');
+ return s[0]+s.slice(1).replace(/[aeiouyhw]/g,'').replace(/(.)\1+/g,'$1');}
 function lev(a,b){const m=b.length;let p=Array.from({length:m+1},(_,j)=>j);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=m;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}return p[m];}
+function wsim(a,b){if(a===b)return 1;if(a.length<3||b.length<3)return 0;const ka=pkey(a),kb=pkey(b);if(ka[0]!==kb[0]&&!(/^[ck]/.test(a)&&/^[ck]/.test(b)))return 0;
+ if(ka===kb)return .85;const L=lev(ka,kb);if(L<=1&&Math.min(ka.length,kb.length)>=2)return .7;const s=1-lev(a,b)/Math.max(a.length,b.length);return s>=.75?.7:0;}
+function lcs(a,b){const n=a.length,m=b.length;const d=Array.from({length:n+1},()=>new Array(m+1).fill(0));const E=Array.from({length:n},(_,i)=>b.map(y=>wsim(a[i],y)));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)d[i][j]=Math.max(d[i+1][j],d[i][j+1],E[i][j]?d[i+1][j+1]+E[i][j]:0);
+ const hit=new Array(n).fill(0);let i=0,j=0;while(i<n&&j<m){if(E[i][j]&&Math.abs(d[i][j]-(d[i+1][j+1]+E[i][j]))<1e-9){hit[i]=E[i][j];i++;j++;}else if(d[i+1][j]>=d[i][j+1])i++;else j++;}
+ return {k:d[0][0],hit};}
 function score(target,said){const T=words(target),H=words(said);if(!T.length)return {pct:0,hit:[]};
  const r=lcs(T,H);const w=r.k/T.length;const a=T.join(''),b=H.join('');const c=b.length?1-lev(a,b)/Math.max(a.length,b.length):0;
  const pen=H.length>T.length*1.6?0.85:1;
- return {pct:Math.round(100*Math.max(w,c*0.95)*pen),hit:r.hit};}
+ return {pct:Math.min(100,Math.round(100*Math.max(w,c*0.95)*pen)),hit:r.hit};}
 function showRes(target,said,res){const T=words(target);const pass=res.pct>=PASS;const box=$('res');box.className='res show '+(pass?'pass':'fail');
  $('num').textContent=res.pct+'%';$('msg').textContent=pass?'통과! 다음 문장이 열렸어요':PASS+'% 이상이면 통과예요. 다시 도전!';
  $('words').innerHTML=T.map((w,i)=>'<span class="'+(res.hit[i]?'m':'x')+'">'+esc(w)+'</span>').join(' ');
