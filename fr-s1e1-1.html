@@ -122,6 +122,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .lvl-pick button span{font-size:13px;color:var(--sub)}
 .lvl-pick button[aria-pressed=true]{border-color:var(--blu);background:var(--card)}
 .stamp{display:inline-block;background:var(--yel);color:#231815;font:800 30px/1.1 Montserrat,sans-serif;padding:10px 18px;border-radius:10px;transform:rotate(-4deg);animation:pop .5s ease-out;margin-bottom:14px}
+.rptl{text-align:right;margin:6px 0 0}
+.rptb{border:0;background:none;color:var(--sub);font:700 13px "Noto Sans KR",sans-serif;text-decoration:underline;padding:8px 4px;min-height:40px}
+.rbox{text-align:left}.rbox h2{text-align:center}
+.rk{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.rk button{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px;font:700 13px "Noto Sans KR",sans-serif;min-height:48px}
+.rk button[aria-pressed=true]{border-color:var(--blu);background:var(--blu);color:#fff}
+.rl{display:block;font-size:13px;font-weight:700;margin-bottom:4px}
+#rptM{width:100%;border:2px solid var(--line);border-radius:10px;padding:8px;font:15px "Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink)}
+.rmsg{min-height:20px;font-weight:700;font-size:14px;margin:6px 0 0!important}
 @keyframes pop{from{transform:scale(.3) rotate(-20deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){.stamp{animation:none}}
 .box .big{width:100%;margin-top:8px}
@@ -169,6 +178,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="cmp" id="cmp" hidden><span class="cl">내 목소리 비교</span><div class="cb"><button type="button" id="cOrig">▶ 원본</button><button type="button" id="cMine">▶ 내 목소리</button><button type="button" id="cBoth">⇄ 번갈아 듣기</button></div><small>녹음은 이 화면에서만 잠깐 들을 수 있고 저장되지 않아요 · 키보드 <b>R</b></small></div>
   </div>
 </div>
+<p class="rptl"><button type="button" class="rptb" id="rptOpen">⚠ 이 문장 오류 보고</button></p>
 <p class="keys" id="keys"></p>
 
 <div class="row"><div class="lab">속도 (내 레벨보다 느리게는 안 돼요)</div><div class="seg" id="spd"></div></div>
@@ -186,6 +196,26 @@ button{font:inherit;color:inherit;cursor:pointer}
       <button type="button" data-v="1"><b>초중급</b><span>딕테이션: 빈칸 70% · 한국어 자막 · 0.75배 / 미믹킹: 0.75배 · 영어 자막</span></button>
       <button type="button" data-v="2"><b>중급</b><span>딕테이션: 전부 빈칸 · 자막 없음 · 1배 / 미믹킹: 1배 · 자막 없음</span></button>
     </div>
+  </div>
+</div>
+
+<div class="ovl" id="rpt" role="dialog" aria-modal="true" aria-labelledby="rptT">
+  <div class="box rbox">
+    <h2 id="rptT">오류 보고</h2>
+    <p id="rptS"></p>
+    <div class="rk" id="rptK" role="radiogroup" aria-label="어떤 문제인가요">
+      <button type="button" data-k="소리와 자막이 달라요" aria-pressed="false">소리와 자막이 달라요</button>
+      <button type="button" data-k="소리가 잘리거나 다른 장면이에요" aria-pressed="false">소리가 잘리거나 다른 장면이에요</button>
+      <button type="button" data-k="번역이 이상해요" aria-pressed="false">번역이 이상해요</button>
+      <button type="button" data-k="맞게 말했는데 틀렸대요" aria-pressed="false">맞게 말했는데 틀렸대요</button>
+      <button type="button" data-k="화면·영상이 이상해요" aria-pressed="false">화면·영상이 이상해요</button>
+      <button type="button" data-k="기타" aria-pressed="false">기타</button>
+    </div>
+    <label for="rptM" class="rl">자세히 적어 주세요 (예: 실제로는 "so I can get it really quick"까지 말해요)</label>
+    <textarea id="rptM" rows="3" maxlength="400"></textarea>
+    <p class="rmsg" id="rptMsg" role="status"></p>
+    <button class="big main" id="rptSend" type="button">보내기</button>
+    <button class="big" id="rptX" type="button">닫기</button>
   </div>
 </div>
 
@@ -424,6 +454,19 @@ function challenge(){
   else{save();show();}};
  try{rec.start();}catch(e){repText('녹음을 시작하지 못했어요');}
 }
+/* ---------- 오류 보고 (기록 탭에 '오류보고' 이벤트로 저장) ---------- */
+let rptKind='',lastHeard='';
+function openRpt(){stop();stopRec();rptKind='';document.querySelectorAll('#rptK button').forEach(b=>b.setAttribute('aria-pressed','false'));$('rptM').value='';$('rptMsg').textContent='';$('rptSend').disabled=false;
+ const s=S[st.i];$('rptS').textContent=(st.i+1)+'번 · '+s[4];$('rpt').classList.add('show');$('rptK').querySelector('button').focus();}
+function closeRpt(){$('rpt').classList.remove('show');$('rptOpen').focus();}
+$('rptOpen').onclick=openRpt;$('rptX').onclick=closeRpt;
+$('rptK').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rptKind=b.dataset.k;document.querySelectorAll('#rptK button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('rptM').focus();});
+$('rptSend').onclick=()=>{const m=$('rptM').value.trim();if(!rptKind&&!m){$('rptMsg').textContent='어떤 문제인지 골라 주세요';return;}
+ if(MASTER){$('rptMsg').textContent='수업용 master 계정은 보고가 안 가요. 원장님께 말씀해 주세요';return;}
+ const heard=($('heard').textContent||'').replace(/^들린 말:\s*/,'');
+ const v='['+(rptKind||'기타')+'] '+m+(st.step===1&&heard?' | 들린 말: '+heard:'')+' | 레벨 '+L().n+' · '+(st.step===0?'딕테이션':'미믹킹')+' · '+navigator.userAgent.replace(/^Mozilla\/5\.0 /,'').slice(0,80);
+ const lv=st.lv;if(st.lv<0)st.lv=0;ev('오류보고',v.slice(0,700));flush();st.lv=lv;
+ $('rptMsg').textContent='보냈어요. 고마워요! 확인하고 고칠게요';$('rptSend').disabled=true;setTimeout(closeRpt,1500);};
 function openClear(){sClear();$('cd').textContent=L().n+' · '+S.length+'문장 딕테이션과 미믹킹을 모두 통과했어요'+(prog().clearedAt?' · '+prog().clearedAt:'');$('clear').classList.add('show');$('cclose').focus();}
 
 /* ---------- 레벨 ---------- */
@@ -444,9 +487,9 @@ $('dots').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&
 $('cclose').addEventListener('click',()=>$('clear').classList.remove('show'));
 $('creset').addEventListener('click',()=>{delete st.p[String(st.lv)];st.step=0;st.i=0;save();$('clear').classList.remove('show');hideRes();stop();buildDict();});
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
- if(e.key==='Escape'){$('clear').classList.remove('show');if(st.lv>=0)$('lvo').classList.remove('show');if(document.activeElement&&document.activeElement.tagName==='INPUT')document.activeElement.blur();return;}
- if($('lvo').classList.contains('show')||$('clear').classList.contains('show'))return;
- if(e.target&&e.target.tagName==='INPUT')return;
+ if(e.key==='Escape'){if($('rpt').classList.contains('show')){closeRpt();return;}$('clear').classList.remove('show');if(st.lv>=0)$('lvo').classList.remove('show');if(document.activeElement&&document.activeElement.tagName==='INPUT')document.activeElement.blur();return;}
+ if($('lvo').classList.contains('show')||$('clear').classList.contains('show')||$('rpt').classList.contains('show'))return;
+ if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
  const c=e.code,k=e.key;
  if(c==='KeyA'||k==='ㅁ'||k==='ArrowLeft'){e.preventDefault();go(st.i-1);}
  else if(c==='KeyD'||k==='ㅇ'||k==='ArrowRight'){e.preventDefault();if(done(st.step,st.i))go(st.i+1);else repText(st.step===0?'빈칸을 다 채워야 다음 문장이 열려요':'통과해야 다음 문장이 열려요');}

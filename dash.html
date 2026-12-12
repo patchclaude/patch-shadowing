@@ -54,6 +54,7 @@ tr.rest td{background:light-dark(#fff4f6,#2a1418)}
 <div id="body" hidden>
  <p><button type="button" id="reload">새로고침</button> <a id="sheet" target="_blank" rel="noopener">구글 시트로 보기</a> <span class="sub" id="upd"></span></p>
  <div class="kpi" id="kpi"></div>
+ <h2>학생 오류 보고 <span class="sub">학생이 문장마다 보낸 문제(최근 두 달)</span></h2><div class="scroll" id="reps"></div>
  <h2>주간 리포트 <span class="sub">원장님만 보는 화면이에요</span></h2>
  <p class="wknav"><button type="button" id="wkPrev">◀ 지난주</button> <b id="wkRange"></b> <button type="button" id="wkNext">다음 주 ▶</button> <span class="sub">노란 점 = 그날 공부함 · 받아쓰기/미믹킹 = 그 주에 새로 끝낸 문장 수</span></p>
  <div id="week"></div>
@@ -111,7 +112,7 @@ function tag(s){return '<span class="tag '+(s==='승인'?'ok':s==='대기'?'wait
 async function load(){$('kmsg').textContent='불러오는 중…';let j;try{j=await post({a:'dash',k:KEY});}catch(e){$('kmsg').textContent='연결 실패';return;}
  if(!j.ok){$('kmsg').textContent='열쇠 번호가 달라요';$('body').hidden=true;return;}
  localStorage.setItem('patch-teacher',KEY);$('kmsg').textContent='';$('kf').hidden=true;$('body').hidden=false;$('sheet').href=j.sheet;$('upd').textContent='· '+new Date().toLocaleTimeString('ko-KR');
- const S=j.students,P=j.prog;WK=j.wk||{};STU=S;if(j.wk)renderWeek();else $('week').innerHTML='<p class="none">주간 리포트는 서버 업데이트 뒤에 보여요.</p>';const appr=S.filter(s=>s.s==='승인');
+ const S=j.students,P=j.prog;WK=j.wk||{};STU=S;$('reps').innerHTML=!j.rep?'<p class="none">서버 업데이트 뒤에 보여요.</p>':j.rep.length?'<table><tr><th>시각</th><th>반 · 이름</th><th>회차 · 문장</th><th>내용</th></tr>'+j.rep.map(r=>'<tr><td class="num">'+esc(r.time)+'</td><td>'+esc(r.c)+' · '+esc(r.n)+'</td><td>'+esc(epName(r.ep))+' '+esc(r.i)+'번<br><span class="sub">'+esc((LINES[r.ep]&&LINES[r.ep].l[r.i-1])||'')+'</span></td><td>'+esc(String(r.v).split(' | ').slice(0,2).join(' · '))+'</td></tr>').join('')+'</table>':'<p class="none">아직 없어요.</p>';if(j.wk)renderWeek();else $('week').innerHTML='<p class="none">주간 리포트는 서버 업데이트 뒤에 보여요.</p>';const appr=S.filter(s=>s.s==='승인');
  const today=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,10);
  const week=new Date(Date.now()-7*864e5).toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,10);
  const act7=new Set(P.filter(p=>p.last.slice(0,10)>=week).map(p=>p.c+'|'+p.n)).size;
