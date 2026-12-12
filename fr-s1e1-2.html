@@ -226,22 +226,23 @@ const $=id=>document.getElementById(id);
 const API='https://script.google.com/macros/s/AKfycbw6TwetDmQaXA-znQ2kQ5L51T61LYM0ix2CAWOfN_XrVPBtu8HwMXkIUW_bBYbrfzhk/exec',EP='fr-s1e1-2';
 let U=null;try{U=JSON.parse(localStorage.getItem('patch-user')||'null')}catch(e){}
 if(!U||!U.t){location.replace('./');throw new Error('login');}
+const MASTER=!!U.m; /* 수업용 마스터: 기록 저장·전송 안 함, 들어올 때마다 새로 시작, 모든 문장·미믹킹 열림 */
 const K='patch-mission-'+EP+':'+U.c+'|'+U.n;
 document.querySelector('header .ep').textContent+=' · '+U.n;
 let st={lv:-1,step:0,i:0,spd:0,en:false,p:{}};
-try{Object.assign(st,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+if(!MASTER){try{Object.assign(st,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}}
 if(!st.p||typeof st.p!=='object')st.p={};
-const save=()=>{st.u=Date.now();try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}sched();};
+const save=()=>{if(MASTER)return;st.u=Date.now();try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}sched();};
 let EVQ=[],syncT=null;
 function ev(k,v){try{const dd=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});st.days=st.days||[];if(st.days[st.days.length-1]!==dd){st.days.push(dd);if(st.days.length>400)st.days.shift();}}catch(_){}EVQ.push({time:new Date().toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,16),lv:L().n,step:st.step===0?'딕테이션':'미믹킹',i:st.i,k:k,v:v});sched();}
 function summ(){const g=prog(),sum=o=>Object.values(o||{}).reduce((a,b)=>a+Number(b||0),0),bs=Object.values(g.best||{});
  return {lv:L().n,n:S.length,d:g.d.length,m:g.m.length,avg:bs.length?Math.round(bs.reduce((a,b)=>a+b,0)/bs.length):'',rv:sum(g.rv),wr:sum(g.wr),tries:sum(g.tr)};}
 function body(){return JSON.stringify({a:'save',c:U.c,n:U.n,t:U.t,ep:EP,sum:summ(),st:st,ev:EVQ.splice(0)});}
 function sched(){clearTimeout(syncT);syncT=setTimeout(flush,1500);}
-function flush(){clearTimeout(syncT);if(st.lv<0)return;const b=body();fetch(API,{method:'POST',body:b}).then(r=>r.json()).then(j=>{if(!j.ok&&j.err==='login'){localStorage.removeItem('patch-user');location.replace('./');}}).catch(()=>{});}
-addEventListener('pagehide',()=>{if(st.lv>=0&&(EVQ.length||syncT)){try{navigator.sendBeacon(API,new Blob([body()],{type:'text/plain'}));}catch(e){}}});
+function flush(){clearTimeout(syncT);if(st.lv<0||MASTER)return;const b=body();fetch(API,{method:'POST',body:b}).then(r=>r.json()).then(j=>{if(!j.ok&&j.err==='login'){localStorage.removeItem('patch-user');location.replace('./');}}).catch(()=>{});}
+addEventListener('pagehide',()=>{if(!MASTER&&st.lv>=0&&(EVQ.length||syncT)){try{navigator.sendBeacon(API,new Blob([body()],{type:'text/plain'}));}catch(e){}}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&EVQ.length)flush();});
-fetch(API,{method:'POST',body:JSON.stringify({a:'load',c:U.c,n:U.n,t:U.t,ep:EP})}).then(r=>r.json()).then(j=>{
+if(!MASTER)fetch(API,{method:'POST',body:JSON.stringify({a:'load',c:U.c,n:U.n,t:U.t,ep:EP})}).then(r=>r.json()).then(j=>{
  if(!j.ok){if(j.err==='login'){localStorage.removeItem('patch-user');location.replace('./');}return;}
  const s=j.states&&j.states[EP];if(s&&(s.u||0)>(st.u||0)&&!sessionStorage.getItem('pulled-'+EP)){sessionStorage.setItem('pulled-'+EP,'1');localStorage.setItem(K,JSON.stringify(s));location.reload();}}).catch(()=>{});
 let P=null,ready=false,curVid=null,playing=false,tick=null,rec=null,recOn=false,AC=null,meter=null,noMeter=false;
@@ -251,8 +252,8 @@ function prog(){const k=String(st.lv);if(!st.p[k])st.p[k]={d:[],dv:{},m:[],best:
 const done=(step,i)=>(step===0?prog().d:prog().m).includes(i);
 const cnt=step=>(step===0?prog().d:prog().m).length;
 const firstOpen=step=>{for(let i=0;i<S.length;i++)if(!done(step,i))return i;return S.length-1;};
-const canGo=i=>i>=0&&i<S.length&&(done(st.step,i)||i<=firstOpen(st.step));
-const mimOpen=()=>cnt(0)===S.length;
+const canGo=i=>i>=0&&i<S.length&&(MASTER||done(st.step,i)||i<=firstOpen(st.step));
+const mimOpen=()=>MASTER||cnt(0)===S.length;
 const minSpd=()=>st.step===0?L().dspd:L().mspd;
 const spd=()=>Math.max(st.spd||0,minSpd());
 

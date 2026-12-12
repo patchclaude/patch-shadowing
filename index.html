@@ -129,7 +129,7 @@ body.in .pc{border-radius:10px}body.in .pc::after{inset:3px;border-radius:7px}
 
 <section id="auth" hidden>
  <div class="tabs" role="tablist"><button type="button" role="tab" id="tLogin" aria-selected="true">로그인</button><button type="button" role="tab" id="tSign" aria-selected="false">처음이에요 (회원가입)</button></div>
- <form id="f" autocomplete="off">
+ <form id="f" autocomplete="off" novalidate>
   <label for="c">반</label><select id="c" required><option value="">반을 골라 주세요</option></select>
   <label for="n">이름</label><input type="text" id="n" maxlength="30" placeholder="원장님이 부르는 이름 그대로" required>
   <label for="p">비밀번호 (숫자 4자리)</label><input type="password" id="p" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required>
@@ -164,9 +164,9 @@ body.in .pc{border-radius:10px}body.in .pc::after{inset:3px;border-radius:7px}
 <script>
 const API='https://script.google.com/macros/s/AKfycbw6TwetDmQaXA-znQ2kQ5L51T61LYM0ix2CAWOfN_XrVPBtu8HwMXkIUW_bBYbrfzhk/exec';
 const DRAMAS=[
- {id:'friends',c:'y',show:'프렌즈',en:'Friends',d:'뉴욕 친구 여섯 명의 이야기',items:[{t:'S1E1_1',d:'결혼식에서 도망쳐 나온 레이첼의 이야기 · 18문장',href:'fr-s1e1-1.html?v=18',ep:'fr-s1e1-1',n:18},{t:'S1E1_2',d:'새 부츠와 아빠 카드, 홀로서기의 시작 · 15문장',href:'fr-s1e1-2.html?v=18',ep:'fr-s1e1-2',n:15}]},
- {id:'office',c:'b',show:'오피스',en:'The Office',d:'괴짜 상사 마이클과 종이 회사 직원들',items:[{t:'S1E2_2',d:'다양성의 날, 이마에 붙인 인종 카드 · 28문장',href:'of-s1e2-2.html?v=18',ep:'of-s1e2-2',n:28}]},
- {id:'intern',c:'p',show:'인턴',en:'The Intern',d:'70세 인턴 벤과 젊은 CEO 줄스',items:[{t:'7회차',d:'첫 출근, 비서 베키와의 대화 · 20문장',href:'it-e7.html?v=18',ep:'it-e7',n:20},{t:'8회차',d:'줄스와의 첫 만남, 정장과 이메일 · 28문장',href:'it-e8.html?v=18',ep:'it-e8',n:28}]}
+ {id:'friends',c:'y',show:'프렌즈',en:'Friends',d:'뉴욕 친구 여섯 명의 이야기',items:[{t:'S1E1_1',d:'결혼식에서 도망쳐 나온 레이첼의 이야기 · 18문장',href:'fr-s1e1-1.html?v=19',ep:'fr-s1e1-1',n:18},{t:'S1E1_2',d:'새 부츠와 아빠 카드, 홀로서기의 시작 · 15문장',href:'fr-s1e1-2.html?v=19',ep:'fr-s1e1-2',n:15}]},
+ {id:'office',c:'b',show:'오피스',en:'The Office',d:'괴짜 상사 마이클과 종이 회사 직원들',items:[{t:'S1E2_2',d:'다양성의 날, 이마에 붙인 인종 카드 · 28문장',href:'of-s1e2-2.html?v=19',ep:'of-s1e2-2',n:28}]},
+ {id:'intern',c:'p',show:'인턴',en:'The Intern',d:'70세 인턴 벤과 젊은 CEO 줄스',items:[{t:'7회차',d:'첫 출근, 비서 베키와의 대화 · 20문장',href:'it-e7.html?v=19',ep:'it-e7',n:20},{t:'8회차',d:'줄스와의 첫 만남, 정장과 이메일 · 28문장',href:'it-e8.html?v=19',ep:'it-e8',n:28}]}
 ];
 const CLASSES=['Underhobbit 01','Underhobbit 02','Underhobbit 03','Underhobbit 04','호빗 01','Hobbit 01','Hobbit 04','Hobbit 05','Hobbit 06','Dwarf 01','Dwarf 04','Dwarf 05','Dwarf 06','Man 01','Man 03','Man 04','Man 05','기타'];
 const LVN=['초급','초중급','중급'];
@@ -250,6 +250,7 @@ function setMode(m){mode=m;$('tLogin').setAttribute('aria-selected',String(m==='
 $('tLogin').onclick=()=>setMode('login');$('tSign').onclick=()=>setMode('sign');
 function say(t,cls){$('msg').textContent=t;$('msg').className='msg '+(cls||'');}
 $('f').addEventListener('submit',async e=>{e.preventDefault();const c=$('c').value,n=$('n').value.trim(),p=$('p').value;
+ if(mode==='login'&&/^master$/i.test(n)){if(p!=='1234')return say('비밀번호가 달라요','bad');U={c:'수업',n:'master',t:'master',m:1};localStorage.setItem('patch-user',JSON.stringify(U));$('p').value='';showMain();return;}
  if(!c)return say('반을 골라 주세요','bad');if(!n)return say('이름을 넣어 주세요','bad');if(!/^\d{4}$/.test(p))return say('비밀번호는 숫자 4자리예요','bad');
  try{localStorage.setItem('patch-last-class',c);}catch(_){}
  $('go').disabled=true;say('잠깐만요…');
@@ -262,7 +263,7 @@ $('f').addEventListener('submit',async e=>{e.preventDefault();const c=$('c').val
    else say(j.err||'다시 해 주세요','bad');}}
  catch(x){say('인터넷 연결을 확인해 주세요','bad');}
  $('go').disabled=false;});
-async function pull(){try{const j=await post({a:'load',c:U.c,n:U.n,t:U.t});if(!j.ok){if(j.err==='login')logout();return;}
+async function pull(){if(U&&U.m)return;try{const j=await post({a:'load',c:U.c,n:U.n,t:U.t});if(!j.ok){if(j.err==='login')logout();return;}
  for(const ep in j.states){const k='patch-mission-'+ep+':'+U.c+'|'+U.n;let loc={};try{loc=JSON.parse(localStorage.getItem(k)||'{}')}catch(e){}
   if((j.states[ep].u||0)>(loc.u||0))localStorage.setItem(k,JSON.stringify(j.states[ep]));}
  if(!$('main').hidden){renderEps();renderStreak();if(!$('recView').hidden)renderRec();}}catch(e){}}
@@ -277,11 +278,11 @@ function renderEps(){if(!curDr)return;$('drT').innerHTML=esc(curDr.show)+'<small
 function pickDr(id){curDr=DRAMAS.find(d=>d.id===id);try{sessionStorage.setItem('patch-dr',id);}catch(_){}$('pickDrama').hidden=true;$('pickEp').hidden=false;renderEps();const a=document.querySelector('#eps a');if(a)a.focus();}
 $('backDr').onclick=()=>{curDr=null;try{sessionStorage.removeItem('patch-dr');}catch(_){}$('pickEp').hidden=true;$('pickDrama').hidden=false;};
 function showMain(){document.body.classList.add('in');$('mtStudy').onclick=()=>setView('study');$('mtRec').onclick=()=>setView('rec');$('auth').hidden=true;$('main').hidden=false;$('who').hidden=false;
- $('who').innerHTML=esc(U.c)+' · <b>'+esc(U.n)+'</b><br><button type="button" id="out">로그아웃</button>';$('out').onclick=logout;
+ $('who').innerHTML=(U.m?'수업용 · <b>master</b><br><small>기록 안 남음</small><br>':esc(U.c)+' · <b>'+esc(U.n)+'</b><br>')+'<button type="button" id="out">로그아웃</button>';$('out').onclick=logout;
  $('dramas').innerHTML=DRAMAS.map(d=>'<button class="dr" type="button" data-c="'+(d.c||'p')+'" data-id="'+d.id+'"><b>'+esc(d.show)+' <small>'+esc(d.en)+'</small></b><span class="d">'+esc(d.d)+' · '+d.items.length+'개 회차</span></button>').join('')+'<p class="soon">모던 패밀리, 원더도 곧 추가돼요.</p>';
  document.querySelectorAll('button.dr').forEach(b=>b.onclick=()=>pickDr(b.dataset.id));
  let last=null,vw=null;try{last=sessionStorage.getItem('patch-dr');vw=sessionStorage.getItem('patch-view');}catch(_){}if(last&&DRAMAS.some(d=>d.id===last))pickDr(last);setView(vw==='rec'?'rec':'study');}
-if(U&&U.t){showMain();post({a:'check',c:U.c,n:U.n,t:U.t}).then(j=>{if(!j.ok)logout();else pull();}).catch(()=>{});}else showAuth();
+if(U&&U.m){showMain();}else if(U&&U.t){showMain();post({a:'check',c:U.c,n:U.n,t:U.t}).then(j=>{if(!j.ok)logout();else pull();}).catch(()=>{});}else showAuth();
 </script>
 </body>
 </html>
