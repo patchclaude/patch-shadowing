@@ -122,8 +122,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .lvl-pick button span{font-size:13px;color:var(--sub)}
 .lvl-pick button[aria-pressed=true]{border-color:var(--blu);background:var(--card)}
 .stamp{display:inline-block;background:var(--yel);color:#231815;font:800 30px/1.1 Montserrat,sans-serif;padding:10px 18px;border-radius:10px;transform:rotate(-4deg);animation:pop .5s ease-out;margin-bottom:14px}
-.rptl{text-align:right;margin:6px 0 0}
-.rptb{border:0;background:none;color:var(--sub);font:700 13px "Noto Sans KR",sans-serif;text-decoration:underline;padding:8px 4px;min-height:40px}
+.rptf{position:fixed;right:12px;bottom:12px;z-index:15;border:2px solid #231815;background:#FFE200;color:#231815;border-radius:999px;padding:8px 14px;font:800 13px "Noto Sans KR",sans-serif;min-height:44px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+body{padding-bottom:64px}
+.rchk{display:flex;gap:8px;align-items:center;font-size:13px;margin:0 0 8px}
 .rbox{text-align:left}.rbox h2{text-align:center}
 .rk{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
 .rk button{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px;font:700 13px "Noto Sans KR",sans-serif;min-height:48px}
@@ -178,7 +179,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="cmp" id="cmp" hidden><span class="cl">내 목소리 비교</span><div class="cb"><button type="button" id="cOrig">▶ 원본</button><button type="button" id="cMine">▶ 내 목소리</button><button type="button" id="cBoth">⇄ 번갈아 듣기</button></div><small>녹음은 이 화면에서만 잠깐 들을 수 있고 저장되지 않아요 · 키보드 <b>R</b></small></div>
   </div>
 </div>
-<p class="rptl"><button type="button" class="rptb" id="rptOpen">⚠ 이 문장 오류 보고</button></p>
+<button type="button" class="rptf" id="rptOpen" aria-label="오류 보고">⚠ 오류 보고</button>
 <p class="keys" id="keys"></p>
 
 <div class="row"><div class="lab">속도 (내 레벨보다 느리게는 안 돼요)</div><div class="seg" id="spd"></div></div>
@@ -202,13 +203,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div class="ovl" id="rpt" role="dialog" aria-modal="true" aria-labelledby="rptT">
   <div class="box rbox">
     <h2 id="rptT">오류 보고</h2>
-    <p id="rptS"></p>
+    <p>앱을 쓰다가 이상한 점이 있으면 무엇이든 알려 주세요.</p>
+    <label class="rchk"><input type="checkbox" id="rptSent" checked> <span id="rptS"></span></label>
     <div class="rk" id="rptK" role="radiogroup" aria-label="어떤 문제인가요">
       <button type="button" data-k="소리와 자막이 달라요" aria-pressed="false">소리와 자막이 달라요</button>
       <button type="button" data-k="소리가 잘리거나 다른 장면이에요" aria-pressed="false">소리가 잘리거나 다른 장면이에요</button>
       <button type="button" data-k="번역이 이상해요" aria-pressed="false">번역이 이상해요</button>
       <button type="button" data-k="맞게 말했는데 틀렸대요" aria-pressed="false">맞게 말했는데 틀렸대요</button>
       <button type="button" data-k="화면·영상이 이상해요" aria-pressed="false">화면·영상이 이상해요</button>
+      <button type="button" data-k="앱이 멈추거나 버튼이 안 돼요" aria-pressed="false">앱이 멈추거나 버튼이 안 돼요</button>
+      <button type="button" data-k="기록·진도가 이상해요" aria-pressed="false">기록·진도가 이상해요</button>
       <button type="button" data-k="기타" aria-pressed="false">기타</button>
     </div>
     <label for="rptM" class="rl">자세히 적어 주세요 (예: 실제로는 "so I can get it really quick"까지 말해요)</label>
@@ -468,14 +472,14 @@ function challenge(){
 /* ---------- 오류 보고 (기록 탭에 '오류보고' 이벤트로 저장) ---------- */
 let rptKind='',lastHeard='';
 function openRpt(){stop();stopRec();rptKind='';document.querySelectorAll('#rptK button').forEach(b=>b.setAttribute('aria-pressed','false'));$('rptM').value='';$('rptMsg').textContent='';$('rptSend').disabled=false;
- const s=S[st.i];$('rptS').textContent=(st.i+1)+'번 · '+s[4];$('rpt').classList.add('show');$('rptK').querySelector('button').focus();}
+ const s=S[st.i];$('rptS').textContent='지금 문장 문제예요: '+(st.i+1)+'번 · '+s[4];$('rptSent').checked=false;$('rpt').classList.add('show');$('rptK').querySelector('button').focus();}
 function closeRpt(){$('rpt').classList.remove('show');$('rptOpen').focus();}
 $('rptOpen').onclick=openRpt;$('rptX').onclick=closeRpt;
-$('rptK').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rptKind=b.dataset.k;document.querySelectorAll('#rptK button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('rptM').focus();});
+$('rptK').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rptKind=b.dataset.k;$('rptSent').checked=/소리|번역|틀렸대요/.test(rptKind);document.querySelectorAll('#rptK button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('rptM').focus();});
 $('rptSend').onclick=()=>{const m=$('rptM').value.trim();if(!rptKind&&!m){$('rptMsg').textContent='어떤 문제인지 골라 주세요';return;}
  if(MASTER){$('rptMsg').textContent='수업용 master 계정은 보고가 안 가요. 원장님께 말씀해 주세요';return;}
  const heard=($('heard').textContent||'').replace(/^들린 말:\s*/,'');
- const v='['+(rptKind||'기타')+'] '+m+(st.step===1&&heard?' | 들린 말: '+heard:'')+' | 레벨 '+L().n+' · '+(st.step===0?'딕테이션':'미믹킹')+' · '+navigator.userAgent.replace(/^Mozilla\/5\.0 /,'').slice(0,80);
+ const v='['+(rptKind||'기타')+'] '+($('rptSent').checked?'(이 문장) ':'(앱) ')+m+(st.step===1&&heard?' | 들린 말: '+heard:'')+' | 레벨 '+L().n+' · '+(st.step===0?'딕테이션':'미믹킹')+' · '+navigator.userAgent.replace(/^Mozilla\/5\.0 /,'').slice(0,80);
  const lv=st.lv;if(st.lv<0)st.lv=0;ev('오류보고',v.slice(0,700));flush();st.lv=lv;
  $('rptMsg').textContent='보냈어요. 고마워요! 확인하고 고칠게요';$('rptSend').disabled=true;setTimeout(closeRpt,1500);};
 function openClear(){sClear();$('cd').textContent=L().n+' · '+S.length+'문장 딕테이션과 미믹킹을 모두 통과했어요'+(prog().clearedAt?' · '+prog().clearedAt:'');$('clear').classList.add('show');$('cclose').focus();}
