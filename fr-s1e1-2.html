@@ -316,7 +316,7 @@ function show(){const s=S[st.i];
  $('tab0').setAttribute('aria-selected',String(st.step===0));$('tab1').setAttribute('aria-selected',String(st.step===1));$('tab1').disabled=!mimOpen();
  document.querySelectorAll('#dots button').forEach((b,i)=>{b.classList.toggle('ok',done(st.step,i));b.classList.toggle('cur',i===st.i);b.disabled=!canGo(i);});
  $('play').textContent=playing?'■ 멈춤':'▶ 듣기';
- $('prev').disabled=st.i===0;$('next').disabled=!(st.i<S.length-1&&done(st.step,st.i));
+ $('prev').disabled=st.i===0;$('next').disabled=!(st.i<S.length-1&&(MASTER||done(st.step,st.i)));
  $('pd').hidden=st.step!==0;$('pm').hidden=st.step!==1;
  $('entog').setAttribute('aria-pressed',String(st.en));$('entog').hidden=L().msub==='both';
  $('keys').innerHTML=st.step===0?'키보드: 빈칸에서 <b>Enter</b> 확인 · <b>Shift+Enter</b> 다시 듣기 · 빈칸 밖에서 <b>A</b> 이전 · <b>S</b> 듣기 · <b>D</b> 다음':'키보드: <b>A</b> 이전 · <b>S</b> 듣기 · <b>D</b> 다음 · <b>F</b> 도전(녹음) · <b>E</b> 영어 자막 · <b>R</b> 내 목소리 비교 · <b>Space</b> 멈춤 (한글 상태에서도 돼요)';
@@ -494,7 +494,7 @@ document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.rep
  if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
  const c=e.code,k=e.key;
  if(c==='KeyA'||k==='ㅁ'||k==='ArrowLeft'){e.preventDefault();go(st.i-1);}
- else if(c==='KeyD'||k==='ㅇ'||k==='ArrowRight'){e.preventDefault();if(done(st.step,st.i))go(st.i+1);else repText(st.step===0?'빈칸을 다 채워야 다음 문장이 열려요':'통과해야 다음 문장이 열려요');}
+ else if(c==='KeyD'||k==='ㅇ'||k==='ArrowRight'){e.preventDefault();if(MASTER||done(st.step,st.i))go(st.i+1);else repText(st.step===0?'빈칸을 다 채워야 다음 문장이 열려요':'통과해야 다음 문장이 열려요');}
  else if(c==='KeyS'||k==='ㄴ'){e.preventDefault();stop();start();}
  else if(c==='KeyF'||k==='ㄹ'){e.preventDefault();challenge();}
  else if((c==='KeyR'||k==='ㄱ')&&st.step===1){e.preventDefault();cmpBoth();}
