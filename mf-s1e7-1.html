@@ -49,6 +49,7 @@ h1 b{background:var(--yel);color:#231815;padding:0 6px;border-radius:4px}
 .veil{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.55);color:#fff;font-weight:700;font-size:17px;border:0;width:100%;cursor:pointer;z-index:3}
 .veil[hidden]{display:none}
 .veil span{background:var(--yel);color:#231815;padding:12px 22px;border-radius:999px}
+.mask{position:absolute;display:none;pointer-events:none;border-radius:8px;background:rgba(0,0,0,.18);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .sub{position:absolute;left:0;right:0;top:70%;bottom:2%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#000;color:#fff;text-align:center;padding:4px 14px;font:700 clamp(12px,3.4vw,18px)/1.3 Montserrat,"Noto Sans KR",sans-serif;overflow:hidden}
 .sub .k{font:500 .88em/1.3 "Noto Sans KR",sans-serif;color:#FFE200}
 .prog{height:4px;background:var(--line);border-radius:2px;margin-top:8px;overflow:hidden}
@@ -151,7 +152,7 @@ body{padding-bottom:64px}
 </div>
 <div class="dots" id="dots"></div>
 
-<div class="stage"><div id="yt"></div><div class="sub" id="sub" aria-live="polite"></div><button class="veil" id="veil" type="button"><span>▶ 시작</span></button></div>
+<div class="stage"><div id="yt"></div><div class="mask" id="mask" aria-hidden="true"></div><div class="sub" id="sub" aria-live="polite"></div><button class="veil" id="veil" type="button"><span>▶ 시작</span></button></div>
 <div class="prog"><i id="bar"></i></div>
 <div class="stat"><span class="who" id="who"></span><span id="pos"></span><span class="rep" id="rep" aria-live="polite"></span></div>
 
@@ -240,15 +241,15 @@ const S=[
  ["i3GQJhiIvpg", 16.7, 17.5, "Phil", "That's okay.", "괜찮아요."],
  ["i3GQJhiIvpg", 22.3, 24.97, "Haley", "No! No, no, no, no, no! My phone died!", "안 돼! 안 돼, 안 돼, 안 돼! 폰 꺼졌어!"],
  ["i3GQJhiIvpg", 38.87, 41.67, "Alex", "No biggie. Your battery probably just statically defracticated.", "별거 아니야. 배터리가 그냥 정전기로 방전된 걸 거야."],
- ["i3GQJhiIvpg", 56.37, 56.8, "Haley", "What?", "뭐?"],
- ["i3GQJhiIvpg", 60.47, 64.83, "Alex", "It means you can recharge it with static electricity. Just rub it on your hair.", "정전기로 다시 충전할 수 있다는 뜻이야. 그냥 머리에 문질러."],
- ["HyEciEAIpVU", 2.0, 6.5, "Jay", "Yes! When I used to go to the houses of my friends, I'd see their kids' trophies,", "좋아! 예전에 친구들 집에 가면, 그 집 애들 트로피가 보였거든."],
- ["HyEciEAIpVU", 30.13, 34.1, "Jay", "and it used to bug me, because there was never a trophy in my house.", "그게 늘 신경 쓰였어. 우리 집엔 트로피가 하나도 없었으니까."],
+ ["i3GQJhiIvpg", 56.37, 56.8, "Haley", "What?", "뭐?", [19, 14, 62, 17.5]],
+ ["i3GQJhiIvpg", 60.47, 64.83, "Alex", "It means you can recharge it with static electricity. Just rub it on your hair.", "정전기로 다시 충전할 수 있다는 뜻이야. 그냥 머리에 문질러.", [19, 14, 62, 17.5]],
+ ["HyEciEAIpVU", 2.0, 6.5, "Jay", "Yes! When I used to go to the houses of my friends, I'd see their kids' trophies,", "좋아! 예전에 친구들 집에 가면, 그 집 애들 트로피가 보였거든.", [19, 14, 62, 17.5]],
+ ["HyEciEAIpVU", 30.13, 34.1, "Jay", "and it used to bug me, because there was never a trophy in my house.", "그게 늘 신경 쓰였어. 우리 집엔 트로피가 하나도 없었으니까.", [19, 14, 62, 17.5]],
  ["HyEciEAIpVU", 54.83, 57.03, "Jay", "Not until this one.", "이 녀석이 오기 전까지는 말이야."],
  ["HyEciEAIpVU", 68.57, 70.67, "Phil", "Ah, that's a good grip!", "아, 힘이 좋으시네요!"],
  ["HyEciEAIpVU", 81.7, 83.67, "Phil", "Can we switch seats?", "자리 좀 바꿀까요?"],
  ["HyEciEAIpVU", 93.9, 95.23, "Mitchell", "Cam, people are staring.", "캠, 사람들이 쳐다봐."],
- ["HyEciEAIpVU", 102.33, 107.93, "Jay", "I know you're not supposed to care, but it's kind of cool to have a kid in your house who's the best at something, you know what I mean?", "신경 쓰면 안 된다는 건 알지만, 뭔가에서 최고인 아이가 집에 있다는 건 꽤 멋진 일이야. 무슨 말인지 알지?"]
+ ["HyEciEAIpVU", 102.33, 107.93, "Jay", "I know you're not supposed to care, but it's kind of cool to have a kid in your house who's the best at something, you know what I mean?", "신경 쓰면 안 된다는 건 알지만, 뭔가에서 최고인 아이가 집에 있다는 건 꽤 멋진 일이야. 무슨 말인지 알지?", [19, 14, 62, 17.5]]
 ];
 const PASS=80;
 const LV=[{n:'초급',show:.5,dspd:.5,dsub:'ko',mspd:.5,msub:'both'},{n:'초중급',show:.3,dspd:.75,dsub:'ko',mspd:.75,msub:'en'},{n:'중급',show:0,dspd:1,dsub:'none',mspd:1,msub:'none'}];
@@ -306,6 +307,7 @@ function subHTML(){const s=S[st.i];let mode;
  const en=mode==='both'||mode==='en',ko=mode==='both'||mode==='ko';
  return (en?'<span>'+esc(s[4])+'</span>':'')+(ko?'<span class="k">'+esc(s[5])+'</span>':'');}
 function show(){const s=S[st.i];
+ {const mk=$('mask'),b=s[6];if(b){mk.style.cssText='display:block;left:'+b[0]+'%;top:'+b[1]+'%;width:'+b[2]+'%;height:'+b[3]+'%';}else mk.style.display='none';}
  $('lvbtn').textContent=L().n+' ▾';
  $('who').textContent=s[3];$('pos').textContent=(st.i+1)+' / '+S.length+(done(st.step,st.i)?' · 완료 ✓':'');
  $('sub').innerHTML=subHTML();
