@@ -202,12 +202,12 @@ function allEps(){const o=[];DRAMAS.forEach(d=>d.items.forEach(e=>{if(!e.soon||(
 function stOf(e){try{return JSON.parse(localStorage.getItem('patch-mission-'+e.ep+':'+U.c+'|'+U.n)||'{}');}catch(_){return {};}}
 function link(e,lv,step,i,ms){return e.href+'#lv='+lv+'&step='+step+'&i='+i+(ms!=null?'&ms='+ms:'');}
 /* 딕테이션은 내 레벨(st.lv) 칸 d, 미믹킹은 단계 칸(0~2) m에 기록 */
-function curOf(e,st){const P=st.p||{},lv=Math.max(0,st.lv||0),ms=Math.min(2,Math.max(0,st.ms||0)),n=e.n;const gd=P[lv]||{},d=(gd.d||[]).length;
- const mo=Object.values(P).some(g=>g&&((g.d||[]).length>=n||(g.m||[]).length>0));const gm=P[ms]||{},m=(gm.m||[]).length,clear=((P[2]||{}).m||[]).length>=n;
+function curOf(e,st){const P=st.p||{},lv=Math.max(0,st.lv||0),ms=Math.min(2,Math.max(0,st.ms==null?lv:st.ms)),n=e.n;const gd=P[lv]||{},d=(gd.d||[]).length;
+ const mo=Object.values(P).some(g=>g&&((g.d||[]).length>=n||(g.m||[]).length>0));const gm=P[ms]||{},m=(gm.m||[]).length,clear=((P[lv]||{}).m||[]).length>=n; /* 내 단계(=레벨) 미믹킹 통과 = 회차 완료 */
  const set=new Set(mo?(gm.m||[]):(gd.d||[]));let nx=0;while(nx<n&&set.has(nx))nx++;return {lv,ms,d,m,mo,clear,nx:Math.min(nx,n-1),started:Object.values(P).some(g=>g&&((g.d||[]).length||(g.m||[]).length||Object.keys(g.rv||{}).length))};}
 function renderRec(){const now=[],stuck=[];
  allEps().forEach(e=>{const st=stOf(e),P=st.p||{};const lines=(LINES[e.ep]||{}).l||[];
-  {const c=curOf(e,st);if(c.started)now.push('<a class="rc now" href="'+(c.mo?link(e,c.lv,1,c.nx,c.ms):link(e,c.lv,0,c.nx))+'"><span class="t">'+esc(e.show+' '+e.t)+'<span class="pill">'+(c.mo?'미믹킹 '+(c.ms+1)+'단계':LVN[c.lv])+'</span></span><span class="w">'+(c.clear&&c.ms===2?'MISSION CLEAR ✓ (다시 연습하기)':(c.mo?'미믹킹 '+(c.ms+1)+'단계 '+c.m+'/'+e.n:'딕테이션 '+c.d+'/'+e.n)+' · 다음은 '+(c.nx+1)+'번 문장')+'</span><span class="go">이어서 하기 ▶</span></a>');}
+  {const c=curOf(e,st);if(c.started)now.push('<a class="rc now" href="'+(c.mo?link(e,c.lv,1,c.nx,c.ms):link(e,c.lv,0,c.nx))+'"><span class="t">'+esc(e.show+' '+e.t)+'<span class="pill">'+(c.mo?(c.ms>c.lv?'보너스 ':'미믹킹 ')+(c.ms+1)+'단계':LVN[c.lv])+'</span></span><span class="w">'+(c.clear&&c.ms<=c.lv?'MISSION CLEAR ✓'+(c.lv<2?' (보너스 단계 도전 가능)':' (다시 연습하기)'):(c.mo?(c.clear?'완료 ✓ · ':'')+(c.ms>c.lv?'보너스 ':'미믹킹 ')+(c.ms+1)+'단계 '+c.m+'/'+e.n:'딕테이션 '+c.d+'/'+e.n)+' · 다음은 '+(c.nx+1)+'번 문장')+'</span><span class="go">이어서 하기 ▶</span></a>');}
   Object.keys(P).filter(k=>LVN[k]).forEach(k=>{const g=P[k];const d=(g.d||[]).length,m=(g.m||[]).length;if(!d&&!m&&!Object.keys(g.rv||{}).length)return;
    for(let i=0;i<e.n;i++){const rv=(g.rv||{})[i]||0,wr=(g.wr||{})[i]||0,tr=(g.tr||{})[i]||0,best=(g.best||{})[i],passed=(g.m||[]).includes(i);
     const rw=Object.keys((g.rw||{})[i]||{}),mw=(g.mw||{})[i]||[];
@@ -302,7 +302,7 @@ function showAuth(){document.body.classList.remove('in');$('auth').hidden=false;
  fillClasses(CLASSES);post({a:'classes'}).then(j=>{if(j.ok&&j.classes.length)fillClasses(j.classes);}).catch(()=>{});}
 let curDr=null;
 function progText(e){try{const st=JSON.parse(localStorage.getItem('patch-mission-'+e.ep+':'+U.c+'|'+U.n)||'{}');const p=st.p||{};
- const c=curOf(e,st);if(!c.started)return'';if(c.clear)return'CLEAR ✓';const o=[];if(c.d)o.push('딕테이션 '+(c.d>=e.n?'✓':c.d+'/'+e.n));[0,1,2].forEach(k=>{const m=((p[k]||{}).m||[]).length;if(m)o.push('미믹킹 '+(k+1)+'단계 '+(m>=e.n?'✓':m+'/'+e.n));});return o.join(' · ');}catch(_){return'';}}
+ const c=curOf(e,st);if(!c.started)return'';const o=[];if(c.clear)o.push('CLEAR ✓');if(c.d)o.push('딕테이션 '+(c.d>=e.n?'✓':c.d+'/'+e.n));[0,1,2].forEach(k=>{const m=((p[k]||{}).m||[]).length;if(m&&!(c.clear&&k===c.lv))o.push((k>c.lv?'보너스 ':'미믹킹 ')+(k+1)+'단계 '+(m>=e.n?'✓':m+'/'+e.n));});return o.join(' · ');}catch(_){return'';}}
 function renderEps(){if(!curDr)return;$('drT').innerHTML=esc(curDr.show)+'<small>'+esc(curDr.en)+'</small>';
  $('eps').innerHTML=curDr.items.map(e=>{const pr=progText(e);if(e.soon&&!(U&&U.m))return '<a class="ep lock" data-c="'+(curDr.c||'p')+'" aria-disabled="true"><b>🔒 '+esc(e.t)+'</b><span class="d">'+esc(e.d)+'</span><span class="pr">'+esc(e.soon)+'</span></a>';return '<a class="ep" data-c="'+(curDr.c||'p')+'" href="'+e.href+'"><b>'+esc(e.t)+'</b><span class="d">'+esc(e.d)+'</span>'+(pr?'<span class="pr">'+esc(pr)+'</span>':'')+'</a>';}).join('');}
 function pickDr(id){curDr=DRAMAS.find(d=>d.id===id);try{sessionStorage.setItem('patch-dr',id);}catch(_){}$('pickDrama').hidden=true;$('pickEp').hidden=false;renderEps();const a=document.querySelector('#eps a');if(a)a.focus();}
