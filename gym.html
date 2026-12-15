@@ -43,6 +43,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .msg.err{color:var(--bad)}.msg.good{color:var(--ok)}
 .box{border:2px dashed var(--line);border-radius:14px;padding:16px;text-align:center}
 .box a{color:var(--blue);font-weight:700}
+.tbox{border:2px solid var(--blue);border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:6px}.tbox button{margin-top:8px;min-height:40px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 14px "Noto Sans KR",sans-serif;padding:0 12px}
 .foot{text-align:center;color:var(--sub);font:700 10px Montserrat,sans-serif;letter-spacing:.12em;margin-top:28px}
 .busy{opacity:.55;pointer-events:none}
 [hidden]{display:none!important}
@@ -63,6 +64,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 
 <p class="msg" id="msg" role="status" aria-live="polite"></p>
 
+<div id="test" class="tbox" hidden><b>🔧 원장님 점검 모드 (master)</b><br>신청은 '테스트 · master'로 저장되고, 시작 전 날짜도 열려요. 학생에게는 아직 '2027년 1월 시작 예정'만 보여요.<br><button type="button" id="clrT">점검 신청 모두 지우기</button></div>
 <div id="need" class="box" hidden></div>
 
 <div id="app" hidden>
@@ -85,7 +87,7 @@ const DOW=['일','월','화','수','목','금','토'];
 const md=d=>{const x=new Date(d+'T12:00:00Z');return (x.getUTCMonth()+1)+'월 '+x.getUTCDate()+'일 ('+DOW[x.getUTCDay()]+')';};
 const addDay=(d,k)=>{const t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate()+k);return t.toISOString().slice(0,10);};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let U=null,D=null;
+let U=null,D=null,KEY='';
 try{U=JSON.parse(localStorage.getItem('patch-user')||'null');}catch(_){U=null;}
 
 function say(t,k){const m=$('msg');m.textContent=t||'';m.className='msg'+(k?' '+k:'');}
@@ -120,29 +122,38 @@ function render(){
 }
 function act(o,busyEl){
  if(busyEl)busyEl.classList.add('busy');say('잠깐만요…');
- return post(Object.assign({c:U.c,n:U.n,t:U.t},o)).then(j=>{
+ return post(Object.assign(who(),o)).then(j=>{
   if(!j.ok){if(j.err==='login'){need('login');return;}say(j.err||'다시 시도해 주세요','err');return;}
   D=j;render();say(j.msg||'',j.msg?'good':'');
  }).catch(()=>say('인터넷 연결을 확인하고 다시 시도해 주세요','err')).finally(()=>{if(busyEl)busyEl.classList.remove('busy');});
 }
+function who(){return U.m?{k:KEY}:{c:U.c,n:U.n,t:U.t};}
 function need(k){
  $('app').hidden=true;$('need').hidden=false;say('');
- $('need').innerHTML=k==='master'?'수업용 master 계정은 오픈 짐을 신청할 수 없어요.<br>학생 계정으로 로그인해 주세요.<br><br><a href="index.html">로그인하러 가기</a>':'오픈 짐은 쉐도잉 미션 계정으로 신청해요.<br><br><a href="index.html">로그인하러 가기 ▶</a>';
+ if(k==='key'){$('need').innerHTML='<label for="tk"><b>원장님 열쇠 번호</b>(현황판과 같은 번호)를 넣으면 점검할 수 있어요.</label><br><br><input id="tk" type="password" style="min-height:44px;border:2px solid var(--line);border-radius:10px;padding:6px 10px;font-size:16px"> <button type="button" id="tkGo" style="min-height:44px;border-radius:10px;border:0;background:var(--yel);font-weight:800;padding:0 14px">열기</button>';$('tkGo').onclick=()=>{KEY=$('tk').value.trim();if(KEY)start();};return;}
+ if(k==='soon'){$('need').innerHTML='<b style="font-size:18px">🏋 2027년 1월 시작 예정</b><br><br>패치 오픈 짐은 2027년 1월에 문을 열어요.<br>신청이 열리면 원장님이 알려 드릴게요!<br><br><a href="index.html">◀ 쉐도잉 미션으로</a>';return;}
+ $('need').innerHTML='오픈 짐은 쉐도잉 미션 계정으로 신청해요.<br><br><a href="index.html">로그인하러 가기 ▶</a>';
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.b){const p=b.dataset.b.split('|');act({a:'gymBook',d:p[0],s:p[1]},b);}
  else if(b.dataset.x){const p=b.dataset.x.split('|');act({a:'gymCancel',d:p[0],s:p[1]},b);}
 });
-if(!U||!U.t)need('login');
-else if(U.m)need('master');
-else{
- $('who').textContent=U.c+' · '+U.n;
- say('불러오는 중…');
- post({a:'gymList',c:U.c,n:U.n,t:U.t}).then(j=>{
-  if(!j.ok){need(j.err==='login'?'login':'');if(j.err&&j.err!=='login')say(j.err,'err');return;}
-  D=j;$('app').hidden=false;render();say('');
+function start(){
+ say('불러오는 중…');$('need').hidden=true;
+ post(Object.assign({a:'gymList'},who())).then(j=>{
+  if(!j.ok){if(U.m&&j.err==='login'){try{localStorage.removeItem('patch-teacher');}catch(_){}say('열쇠 번호가 달라요','err');need('key');return;}need(j.err==='login'?'login':'');if(j.err&&j.err!=='login')say(j.err,'err');return;}
+  if(U.m)try{localStorage.setItem('patch-teacher',KEY);}catch(_){}
+  D=j;rules(j.cfg);if(!j.live&&!j.test){need('soon');say('');return;}
+  $('test').hidden=!j.test;$('app').hidden=false;render();say('');
  }).catch(()=>say('인터넷 연결을 확인하고 새로고침해 주세요','err'));
+}
+$('clrT').onclick=()=>{if(!confirm('점검으로 넣은 신청을 모두 지울까요?'))return;post({a:'gymAdmin',k:KEY,act:'cleartest'}).then(()=>start());};
+if(!U||!U.t)need('login');
+else{
+ $('who').textContent=U.m?'master · 점검':U.c+' · '+U.n;
+ if(U.m){try{KEY=localStorage.getItem('patch-teacher')||'';}catch(_){}if(!KEY)need('key');else start();}
+ else start();
 }
 </script>
 </body>
