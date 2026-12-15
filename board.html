@@ -100,12 +100,16 @@ details summary{cursor:pointer;color:var(--sub);font-weight:700;margin-top:8px}
  .mtabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
  .grid{grid-template-columns:46px 1fr;min-width:0}.grid .day:not(.sel),.grid .gh:not(.sel):not(.corner){display:none}
 }
+.k4{display:flex;gap:8px;margin:8px 0 4px}
+.k4 input{width:50px;height:58px;min-height:0;padding:0;text-align:center;font:800 28px Montserrat,ui-monospace,monospace;border:2px solid #d9d4cc;border-radius:12px;background:#fff;color:#231815}
+.k4 input:focus{outline:none;border-color:#231815;box-shadow:0 0 0 3px #FFE200}
+.k4h{font-size:13px;color:#8a8177;margin-bottom:8px}
 </style>
 </head>
 <body>
 <div id="keyBox" class="key" hidden>
  <h1 style="font:800 22px Montserrat,'Noto Sans KR',sans-serif"><b style="background:#FFE200;color:#231815;padding:0 6px;border-radius:4px">PATCH</b> 수업 보드</h1>
- <form id="kf"><label for="key">원장님 열쇠 번호 (현황판과 같은 번호)</label><br><br><input id="key" type="password" autocomplete="current-password"> <button class="btn y" type="submit">열기</button><p class="msg" id="kmsg"></p></form>
+ <form id="kf"><span>원장님 열쇠 번호 (현황판과 같은 숫자 4자리)</span><input id="key" type="hidden"><div id="k4box"></div><button class="btn y" type="submit" hidden>열기</button><p class="msg" id="kmsg"></p></form>
 </div>
 <div id="app" hidden>
 <div class="top">
@@ -135,6 +139,16 @@ details summary{cursor:pointer;color:var(--sub);font-weight:700;margin-top:8px}
 </div>
 </div>
 <div class="ovl" id="ovl" role="dialog" aria-modal="true" aria-labelledby="mdT"><div class="md" id="md"></div></div>
+<script>
+/* 원장님 열쇠 번호: 숫자 4칸 + 힌트. 4칸이 다 차면 go(번호) */
+function k4(el,go){el.innerHTML='<div class="k4" role="group" aria-label="원장님 열쇠 번호 4자리">'+[1,2,3,4].map(i=>'<input inputmode="numeric" autocomplete="off" aria-label="'+i+'번째 숫자">').join('')+'</div><div class="k4h">힌트: 베드로</div>';
+ const b=[...el.querySelectorAll('input')];
+ b.forEach((x,i)=>{x.addEventListener('input',()=>{const v=x.value.replace(/\D/g,'');x.value=v.slice(0,1);if(v.length>1)v.slice(1).split('').forEach((d,j)=>{if(b[i+1+j])b[i+1+j].value=d;});
+   const e=b.findIndex(y=>!y.value);if(e<0){const k=b.map(y=>y.value).join('');b.forEach(y=>y.value='');b[0].focus();go(k);}else if(x.value)b[Math.min(e,3)].focus();});
+  x.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!x.value&&i>0){e.preventDefault();b[i-1].value='';b[i-1].focus();}if(e.key==='Enter'){e.preventDefault();}});
+  x.addEventListener('focus',()=>x.select());});
+ setTimeout(()=>b[0].focus(),50);}
+</script>
 <script>
 const API='https://script.google.com/macros/s/AKfycbw6TwetDmQaXA-znQ2kQ5L51T61LYM0ix2CAWOfN_XrVPBtu8HwMXkIUW_bBYbrfzhk/exec';
 const $=id=>document.getElementById(id);
@@ -292,6 +306,7 @@ $('issF').addEventListener('submit',async e=>{e.preventDefault();const t=$('issI
 $('prev').onclick=()=>{W=dAdd(W,-7);load();};$('next').onclick=()=>{W=dAdd(W,7);load();};$('thisW').onclick=()=>{W=mon(kd(new Date()));load();};
 $('reload').onclick=()=>{SH={};load();};$('addC').onclick=addMd;
 $('kf').addEventListener('submit',e=>{e.preventDefault();KEY=$('key').value.trim();load();});
+k4($('k4box'),k=>{$('key').value=k;KEY=k;load();});
 if(KEY)load();else $('keyBox').hidden=false;
 </script>
 </body>
