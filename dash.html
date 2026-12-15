@@ -43,6 +43,7 @@ input.pin{width:80px;min-height:34px;font-size:14px}
 .dot{display:inline-block;width:16px;height:16px;border-radius:50%;background:var(--line)}.dot.on{background:var(--yel);box-shadow:inset 0 0 0 2px #231815}
 tr.rest td{background:light-dark(#fff4f6,#2a1418)}
 .up{color:var(--ok)}.dn{color:var(--bad)}
+#gym{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;align-items:start}#gym>p,#gym>h3{grid-column:1/-1;margin:0}.gs{border:2px solid var(--line);border-radius:14px;padding:6px 12px 10px}.gs.past{opacity:.6}.gs h3{margin:6px 0}.gs ul{margin:4px 0 8px;padding-left:18px}.gs li{margin:2px 0}.gs select{min-height:34px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:13px "Noto Sans KR",sans-serif}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -54,6 +55,7 @@ tr.rest td{background:light-dark(#fff4f6,#2a1418)}
 <div id="body" hidden>
  <p><button type="button" id="reload">새로고침</button> <a id="sheet" target="_blank" rel="noopener">구글 시트로 보기</a> <span class="sub" id="upd"></span></p>
  <div class="kpi" id="kpi"></div>
+ <h2>패치 오픈 짐 신청 현황 <span class="sub">타임별 신청자 · 정원·마감 규칙은 서버 GYM에서</span></h2><div id="gym"><p class="none">불러오는 중…</p></div>
  <h2>학생 오류 보고 <span class="sub">학생이 문장마다 보낸 문제(최근 두 달)</span></h2><div class="scroll" id="reps"></div>
  <h2>주간 리포트 <span class="sub">원장님만 보는 화면이에요</span></h2>
  <p class="wknav"><button type="button" id="wkPrev">◀ 지난주</button> <b id="wkRange"></b> <button type="button" id="wkNext">다음 주 ▶</button> <span class="sub">노란 점 = 그날 공부함 · 받아쓰기/미믹킹 = 그 주에 새로 끝낸 문장 수</span></p>
@@ -111,7 +113,7 @@ function bar(s){const [a,b]=frac(s);const w=b?Math.round(a/b*100):0;return '<spa
 function tag(s){return '<span class="tag '+(s==='승인'?'ok':s==='대기'?'wait':'no')+'">'+esc(s)+'</span>';}
 async function load(){$('kmsg').textContent='불러오는 중…';let j;try{j=await post({a:'dash',k:KEY});}catch(e){$('kmsg').textContent='연결 실패';return;}
  if(!j.ok){$('kmsg').textContent='열쇠 번호가 달라요';$('body').hidden=true;return;}
- localStorage.setItem('patch-teacher',KEY);$('kmsg').textContent='';$('kf').hidden=true;$('body').hidden=false;$('sheet').href=j.sheet;$('upd').textContent='· '+new Date().toLocaleTimeString('ko-KR');
+ localStorage.setItem('patch-teacher',KEY);$('kmsg').textContent='';$('kf').hidden=true;$('body').hidden=false;$('sheet').href=j.sheet;$('upd').textContent='· '+new Date().toLocaleTimeString('ko-KR');setTimeout(loadGym,0);
  const S=j.students,P=j.prog.filter(p=>!String(p.ep).startsWith('_'));WK=j.wk||{};STU=S;$('reps').innerHTML=!j.rep?'<p class="none">서버 업데이트 뒤에 보여요.</p>':j.rep.length?'<table><tr><th>시각</th><th>반 · 이름</th><th>회차 · 문장</th><th>내용</th></tr>'+j.rep.map(r=>'<tr><td class="num">'+esc(r.time)+'</td><td>'+esc(r.c)+' · '+esc(r.n)+'</td><td>'+(String(r.ep).startsWith('_')?'앱 전체':esc(epName(r.ep))+' '+esc(r.i)+'번')+'<br><span class="sub">'+esc((LINES[r.ep]&&LINES[r.ep].l[r.i-1])||'')+'</span></td><td>'+esc(String(r.v).split(' | ').slice(0,2).join(' · '))+'</td></tr>').join('')+'</table>':'<p class="none">아직 없어요.</p>';if(j.wk)renderWeek();else $('week').innerHTML='<p class="none">주간 리포트는 서버 업데이트 뒤에 보여요.</p>';const appr=S.filter(s=>s.s==='승인');
  const today=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,10);
  const week=new Date(Date.now()-7*864e5).toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,10);
@@ -132,6 +134,21 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(b.dataset.img){wkImage(b.dataset.img);return;}
  if(b.dataset.ap){b.disabled=true;const j=await post({a:'approve',k:KEY,c:b.dataset.c,n:b.dataset.n,s:b.dataset.ap});if(!j.ok)b.textContent='실패';load();}
  if(b.dataset.pin){const inp=b.previousElementSibling;if(!/^\d{4}$/.test(inp.value)){inp.focus();inp.placeholder='숫자 4자리';return;}b.disabled=true;const j=await post({a:'resetpin',k:KEY,c:inp.dataset.c,n:inp.dataset.n,p:inp.value});b.textContent=j.ok?'바꿨어요 ✓':'실패';inp.value='';}});
+/* ---------- 패치 오픈 짐 ---------- */
+async function loadGym(){let j;try{j=await post({a:'gymDash',k:KEY});}catch(e){$('gym').innerHTML='<p class="none">연결 실패</p>';return;}
+ if(!j.ok){$('gym').innerHTML='<p class="none">서버 업데이트(오픈 짐) 뒤에 보여요.</p>';return;}
+ const cap=j.cfg.cap,stu=STU.filter(s=>s.s==='승인').sort((a,b)=>String(a.c+a.n).localeCompare(String(b.c+b.n),'ko'));
+ const opts='<option value="">학생 넣기…</option>'+stu.map(s=>'<option value="'+esc(s.c)+'|'+esc(s.n)+'">'+esc(s.c)+' · '+esc(s.n)+'</option>').join('');
+ const up=j.list.filter(x=>!x.past),past=j.list.filter(x=>x.past).reverse().slice(0,8);
+ const card=x=>{const ins=x.ppl.filter(p=>p.st==='신청'),ws=x.ppl.filter(p=>p.st==='대기');
+  return '<div class="gs'+(x.past?' past':'')+'"><h3>'+md(x.d)+'('+DOW[new Date(x.d+'T12:00:00Z').getUTCDay()]+') '+esc(x.t)+' <span class="sub">'+ins.length+'/'+cap+'명'+(ws.length?' · 대기 '+ws.length:'')+(x.closed&&!x.past?' · 마감(확정)':'')+'</span></h3>'+
+  (x.ppl.length?'<ul>'+x.ppl.map(p=>'<li><b>'+esc(p.n)+'</b> <span class="sub">'+esc(p.c)+'</span> '+(p.st==='대기'?'<span class="tag wait">대기</span>':'')+(x.past?'':' <button data-gx="'+x.d+'|'+x.s+'" data-c="'+esc(p.c)+'" data-n="'+esc(p.n)+'">빼기</button>')+'</li>').join('')+'</ul>':'<p class="none">아직 신청 없음</p>')+
+  (x.past?'':'<select data-gi="'+x.d+'|'+x.s+'" aria-label="'+md(x.d)+' '+esc(x.t)+'에 학생 넣기">'+opts+'</select>')+'</div>';};
+ $('gym').innerHTML=(up.length?up.map(card).join(''):'<p class="none">열린 날짜가 아직 없어요. '+esc(j.cfg.start)+' 주부터 시작, 2주 전부터 신청이 열려요.</p>')+(past.length?'<h3 class="sub">지난 타임</h3>'+past.map(card).join(''):'');}
+document.addEventListener('click',async e=>{const b=e.target.closest('button[data-gx]');if(!b)return;const p=b.dataset.gx.split('|');
+ if(!confirm(b.dataset.n+' 학생을 '+md(p[0])+' 타임에서 뺄까요?'))return;b.disabled=true;await post({a:'gymAdmin',k:KEY,act:'cancel',d:p[0],s:p[1],c:b.dataset.c,n:b.dataset.n});loadGym();});
+document.addEventListener('change',async e=>{const t=e.target.closest('select[data-gi]');if(!t||!t.value)return;const p=t.dataset.gi.split('|'),q=t.value.split('|');t.disabled=true;
+ await post({a:'gymAdmin',k:KEY,act:'in',d:p[0],s:p[1],c:q[0],n:q[1]});loadGym();});
 $('kf').addEventListener('submit',e=>{e.preventDefault();KEY=$('key').value.trim();load();});
 $('reload').onclick=load;
 $('wkPrev').onclick=()=>{wkEnd=dAdd(wkEnd,-7);renderWeek();};$('wkNext').onclick=()=>{wkEnd=dAdd(wkEnd,7);const t=kd(new Date());if(wkEnd>t)wkEnd=t;renderWeek();};
