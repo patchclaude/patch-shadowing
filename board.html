@@ -179,12 +179,12 @@ function render(){
    const pos='top:'+top+'px;height:'+ht+'px;left:calc('+(e.l*w)+'% + 3px);right:auto;width:calc('+w+'% - 6px)';
    if(e.k==='gym'){const ins=e.ppl.filter(p=>p.st==='신청'),ws=e.ppl.filter(p=>p.st==='대기');
     h+='<button type="button" class="ev gym" style="'+pos+'" data-g="'+d+'|'+e.sl.id+'"><span class="tm">'+esc(e.s)+'-'+esc(e.e)+'</span><span class="nm">오픈 짐 '+ins.length+'/'+D.gymCfg.cap+(ws.length?' · 대기 '+ws.length:'')+'</span>'+(D.gymCfg.live?'':'<span class="sb">학생 신청 전 (점검 중)</span>')+'<span class="ch">'+ins.map(p=>'<i>'+esc(p.n)+'</i>').join('')+'</span></button>';return;}
-   const c=e.c,att=D.att.filter(a=>a['반id']===c.id&&a['날짜']===d),ss=studs(c['학생']);
-   const chips=ss.map(n=>{const a=att.find(x=>x['학생']===n);const v=a?a['출석']:'';return '<i class="'+(v==='O'?'o':v==='X'?'x':v==='지각'?'l':'')+(fl(n)?' f':'')+'">'+esc(n)+'</i>';}).join('');
+   const c=e.c,att=D.att.filter(a=>a['반id']===c.id&&a['날짜']===d),note=e.k==='cls'?D.ex.find(x=>x['종류']==='내용'&&x['반id']===c.id&&x['날짜']===d):null,ex2=note?studs(note['학생']):[],ss=studs(c['학생']).concat(ex2.filter(n=>!studs(c['학생']).includes(n)));
+   const chips=ss.map(n=>{const a=att.find(x=>x['학생']===n);const v=a?a['출석']:'';return '<i class="'+(v==='O'?'o':v==='X'?'x':v==='지각'?'l':'')+(fl(n)?' f':'')+'">'+(ex2.includes(n)?'+':'')+esc(n)+'</i>';}).join('');
    const memo=att.some(a=>a['메모'])||c['메모'];
    const tip=(c['TYPE']?c['TYPE']+' · ':'')+e.s+'-'+e.e+' '+c['반']+(c['제목']?' ('+c['제목']+')':'')+(ss.length?' · '+ss.join(', '):'')+(c['메모']?' · 📝 '+c['메모']:'');
    h+='<button type="button" title="'+esc(tip)+'" class="ev'+(e.off?' off':'')+(e.mv?' mv':'')+(e.k==='add'?' add':'')+'" style="--c:'+color(c)+';'+pos+'" data-'+(e.k==='add'?'x="'+esc(e.x.id):'c="'+esc(c.id)+'|'+d)+'">'+
-    (memo?'<span class="flag" title="메모 있음">📝</span>':'')+'<span class="tm">'+(c['TYPE']&&c['TYPE']!=='일정'?esc(c['TYPE'])+' · ':'')+esc(e.s)+'-'+esc(e.e)+(e.mv?' (옮김)':'')+'</span><span class="nm">'+esc(c['반'])+'</span>'+(c['제목']?'<span class="sb">'+esc(c['제목'])+'</span>':'')+'<span class="ch">'+chips+'</span></button>';});
+    (memo?'<span class="flag" title="메모 있음">📝</span>':'')+'<span class="tm">'+(c['TYPE']&&c['TYPE']!=='일정'?esc(c['TYPE'])+' · ':'')+esc(e.s)+'-'+esc(e.e)+(e.mv?' (옮김)':'')+'</span><span class="nm">'+esc(c['반'])+'</span>'+(c['제목']?'<span class="sb">'+esc(c['제목'])+'</span>':'')+(note&&note['메모']?'<span class="sb" style="opacity:1;font-weight:700">📖 '+esc(note['메모'])+'</span>':'')+'<span class="ch">'+chips+'</span></button>';});
   if(d===today){const nm=(()=>{const t=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Seoul',hour12:false});return mins(t);})();if(nm>=T0&&nm<=T1)h+='<div class="now" style="top:'+((nm-T0)*pp)+'px"></div>';}
   h+='</div>';});
  $('grid').innerHTML=h;
@@ -205,14 +205,15 @@ function closeMd(){$('ovl').classList.remove('on');}
 function shLine(n){const w=SH[n];if(!w)return '<span class="sh">쉐도잉 앱 기록 없음</span>';const days=Object.keys(w).filter(d=>d>=W&&d<=dAdd(W,6));
  const all=Object.keys(w).sort();const last=all[all.length-1];
  return '<span class="sh'+(days.length?' hot':'')+'">쉐도잉 이번 주 '+days.length+'일'+(last?' · 마지막 '+md(last):'')+'</span>';}
-function clsMd(id,d){const c=D.classes.find(x=>x.id===id);if(!c)return;const ss=studs(c['학생']);const att=D.att.filter(a=>a['반id']===id&&a['날짜']===d);
+function clsMd(id,d){const c=D.classes.find(x=>x.id===id);if(!c)return;const note=D.ex.find(x=>x['종류']==='내용'&&x['반id']===id&&x['날짜']===d)||{};const ex2=studs(note['학생']);const ss=studs(c['학생']).concat(ex2.filter(n=>!studs(c['학생']).includes(n)));const att=D.att.filter(a=>a['반id']===id&&a['날짜']===d);
  const ex=D.ex.filter(e=>e['반id']===id&&(e['날짜']===d||e['새 날짜']===d));const off=ex.find(e=>e['종류']==='휴강'),mv=ex.find(e=>e['종류']==='이동');
  let h='<h2 id="mdT">'+esc(c['반'])+'</h2><div class="sub">'+DOWK[dow(d)]+' '+md(d)+' · '+esc(c['TYPE'])+' '+esc(c['시작'])+'-'+esc(c['끝'])+(c['제목']?' · '+esc(c['제목']):'')+'</div>'+(c['메모']?'<p class="sub">📝 '+esc(c['메모'])+'</p>':'');
- h+='<h3>출석 · 메모 ('+md(d)+')</h3>'+(ss.length?ss.map(n=>{const a=att.find(x=>x['학생']===n)||{};return '<div class="st"><div><b>'+esc(n)+'</b>'+shLine(n)+'</div><div class="ab" data-att="'+esc(id)+'|'+d+'|'+esc(n)+'">'+['O','지각','X'].map(v=>'<button type="button" data-v="'+v+'" aria-pressed="'+(a['출석']===v)+'">'+v+'</button>').join('')+'</div><input type="text" placeholder="오늘 메모 (숙제, 진도, 특이사항)" value="'+esc(a['메모']||'')+'" data-am="'+esc(id)+'|'+d+'|'+esc(n)+'"></div>';}).join(''):'<p class="sub">학생이 없어요. 아래 반 정보에서 넣어 주세요.</p>');
+ h+='<h3>이번 수업 ('+md(d)+')</h3><div class="fm"><label for="nC">수업 내용</label><textarea id="nC" rows="2" placeholder="예: S1E3 미믹킹 3세트, 문법 15강 관사">'+esc(note['메모']||'')+'</textarea><label for="nP">이번만 같이</label><input id="nP" value="'+esc(note['학생']||'')+'" placeholder="이번 수업만 오는 학생 (쉼표로)"></div><div class="row"><button class="btn k" type="button" data-note="'+esc(id)+'|'+d+'|'+esc(note.id||'')+'">수업 내용 저장</button></div>'+
+ '<h3>출석 · 학생 메모</h3>'+(ss.length?ss.map(n=>{const a=att.find(x=>x['학생']===n)||{};return '<div class="st"><div><b>'+esc(n)+'</b>'+shLine(n)+'</div><div class="ab" data-att="'+esc(id)+'|'+d+'|'+esc(n)+'">'+['O','지각','X'].map(v=>'<button type="button" data-v="'+v+'" aria-pressed="'+(a['출석']===v)+'">'+v+'</button>').join('')+'</div><input type="text" placeholder="오늘 메모 (숙제, 진도, 특이사항)" value="'+esc(a['메모']||'')+'" data-am="'+esc(id)+'|'+d+'|'+esc(n)+'"></div>';}).join(''):'<p class="sub">학생이 없어요. 아래 반 정보에서 넣어 주세요.</p>');
  h+='<h3>이번 주만</h3><div class="row">'+(off?'<button class="btn" type="button" data-exdel="'+esc(off.id)+'">휴강 취소</button>':'<button class="btn r" type="button" data-off="'+esc(id)+'|'+d+'">이번 주 휴강</button>')+
   (mv?'<button class="btn" type="button" data-exdel="'+esc(mv.id)+'">옮긴 것 되돌리기</button>':'')+'</div>'+
   (mv?'':'<div class="fm" style="margin-top:8px"><label for="mvD">다른 날로</label><input type="date" id="mvD" value="'+d+'"><label for="mvS">시간</label><div style="display:flex;gap:6px"><input type="time" id="mvS" value="'+esc(c['시작'])+'"><input type="time" id="mvE" value="'+esc(c['끝'])+'"></div></div><div class="row"><button class="btn k" type="button" data-mv="'+esc(id)+'|'+d+'">이번 주만 옮기기</button></div>');
- h+='<h3>반 정보 (매주)</h3>'+clsForm(c)+'<div class="row"><button class="btn y" type="button" data-save="'+esc(id)+'">저장</button><button class="btn r" type="button" data-cdel="'+esc(id)+'">이 반 삭제</button></div>';
+ h+='<h3>반 정보 (매주 · 시간·학생·제목 바꾸기)</h3>'+clsForm(c)+'<div class="row"><button class="btn y" type="button" data-save="'+esc(id)+'">저장</button><button class="btn r" type="button" data-cdel="'+esc(id)+'">이 반 삭제</button></div>';
  openMd(h);}
 function clsForm(c){c=c||{};return '<div class="fm">'+
  '<label for="fD">요일</label><select id="fD">'+DAYS.map((x,i)=>'<option value="'+x+'"'+(String(c['요일']).toUpperCase()===x?' selected':'')+'>'+DK[i]+'</option>').join('')+'</select>'+
@@ -241,6 +242,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
  if(ds.v){const box=b.parentElement,p=box.dataset.att.split('|');const on=b.getAttribute('aria-pressed')==='true';const inp=box.parentElement.querySelector('input');
   box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));if(!on)b.setAttribute('aria-pressed','true');
   const r=await save('att',{id:p[0],d:p[1],n:p[2],v:on?'':ds.v,m:inp?inp.value:''});if(r){const a=D.att.find(x=>x['반id']===p[0]&&x['날짜']===p[1]&&x['학생']===p[2]);if(a)a['출석']=on?'':ds.v;else D.att.push({'반id':p[0],'날짜':p[1],'학생':p[2],'출석':on?'':ds.v,'메모':inp?inp.value:''});render();$('mmsg').textContent='저장했어요';$('mmsg').style.color='var(--ok)';}return;}
+ if(ds.note!=null){const p=ds.note.split('|');const v={'종류':'내용','반id':p[0],'날짜':p[1],'메모':$('nC').value.trim(),'학생':studs($('nP').value).join(', ')};if(p[2])v.id=p[2];
+  if(!v['메모']&&!v['학생']&&p[2]){if(await save('exDel',{id:p[2]},'수업 내용을 지웠어요')){closeMd();load(1);}return;}
+  if(await save('ex',v,'수업 내용을 저장했어요')){await load(1);clsMd(p[0],p[1]);$('mmsg').textContent='저장했어요';$('mmsg').style.color='var(--ok)';}return;}
  if(ds.off){const p=ds.off.split('|');if(await save('ex',{'종류':'휴강','반id':p[0],'날짜':p[1]},md(p[1])+' 휴강으로 표시했어요')){closeMd();load(1);}return;}
  if(ds.mv){const p=ds.mv.split('|');if(await save('ex',{'종류':'이동','반id':p[0],'날짜':p[1],'새 날짜':$('mvD').value,'시작':$('mvS').value,'끝':$('mvE').value},'이번 주만 옮겼어요')){closeMd();load(1);}return;}
  if(ds.exdel!=null){if(await save('exDel',{id:ds.exdel},'되돌렸어요')){closeMd();load(1);}return;}
