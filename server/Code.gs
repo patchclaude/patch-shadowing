@@ -146,3 +146,49 @@ Object.assign(API,{
     if(b.act==='cleartest'){gymRows_().forEach(r=>{if(r.c==='테스트'&&r.st!=='취소')gymSet_(r.row,'취소');});return {ok:true};}
     return {ok:false,err:'act'};}
 });
+
+// ===== 원장님 수업 보드 (주간 시간표 · 이슈 메모 · 출석) =====
+const BOARD_H={'보드 반':['id','요일','시작','끝','TYPE','반','제목','학생','메모','상태','바뀐 시각'],
+  '보드 이번주':['id','종류','날짜','반id','새 날짜','시작','끝','제목','학생','메모','바뀐 시각'],
+  '보드 이슈':['id','작성일','내용','완료','완료일'],
+  '보드 출석':['날짜','반id','학생','출석','메모','바뀐 시각']};
+function bSh_(n){const ss=ss_();let sh=ss.getSheetByName(n);if(!sh){sh=ss.insertSheet(n);sh.appendRow(BOARD_H[n]);sh.setFrozenRows(1);
+  sh.getRange(1,1,1,BOARD_H[n].length).setFontWeight('bold').setBackground('#FFE200');sh.getRange('A:K').setNumberFormat('@');}return sh;}
+function bRows_(n){const v=bSh_(n).getDataRange().getValues();const h=BOARD_H[n];const out=[];
+  for(let r=1;r<v.length;r++){const o={_r:r+1};h.forEach((k,i)=>{const x=v[r][i];o[k]=(x instanceof Date)?Utilities.formatDate(x,'Asia/Seoul',k.indexOf('시')>=0||k==='끝'?'HH:mm':'yyyy-MM-dd'):String(x);});out.push(o);}return out;}
+function bPut_(n,o,key){const sh=bSh_(n);const h=BOARD_H[n];const rows=bRows_(n);o['바뀐 시각']=now_();
+  const row=key?rows.filter(r=>key(r))[0]:null;const vals=h.map(k=>o[k]==null?(row?row[k]:''):o[k]);
+  if(row)sh.getRange(row._r,1,1,h.length).setValues([vals]);else sh.appendRow(vals);}
+function bDel_(n,key){const sh=bSh_(n);const rows=bRows_(n).filter(r=>key(r)).sort((a,b)=>b._r-a._r);rows.forEach(r=>sh.deleteRow(r._r));return rows.length;}
+function bId_(){return Utilities.getUuid().slice(0,8);}
+function bKey_(b){return String(b.k)===P.getProperty('TEACHER_KEY');}
+const B_CLS=['id','요일','시작','끝','TYPE','반','제목','학생','메모','상태'],B_EX=['id','종류','날짜','반id','새 날짜','시작','끝','제목','학생','메모'];
+function bPick_(o,ks){const r={};ks.forEach(k=>{if(o[k]!=null)r[k]=String(o[k]);});return r;}
+Object.assign(API,{
+  boardGet:function(b){if(!bKey_(b))return {ok:false,err:'key'};const w=String(b.w||'');if(!/^\d{4}-\d\d-\d\d$/.test(w))return {ok:false,err:'w'};
+    const we=addDay_(w,6),strip=o=>{const r=Object.assign({},o);delete r._r;return r;};
+    const ex=bRows_('보드 이번주').filter(r=>(r['날짜']>=w&&r['날짜']<=we)||(r['새 날짜']>=w&&r['새 날짜']<=we)).map(strip);
+    const iss=bRows_('보드 이슈').filter(r=>r['완료']!=='Y'||r['완료일']>=addDay_(now_().slice(0,10),-30)).map(strip);
+    const att=bRows_('보드 출석').filter(r=>r['날짜']>=w&&r['날짜']<=we).map(strip);
+    const gym=gymRows_().filter(r=>r.d>=w&&r.d<=we&&r.st!=='취소').map(r=>({d:r.d,s:r.s,c:r.c,n:r.n,st:r.st}));
+    return {ok:true,today:now_().slice(0,10),w:w,classes:bRows_('보드 반').map(strip),ex:ex,issues:iss,att:att,gym:gym,gymCfg:{cap:GYM.cap,live:GYM.live,slots:GYM.slots}};},
+  boardSave:function(b){if(!bKey_(b))return {ok:false,err:'key'};const o=b.o||{};
+    switch(b.op){
+      case 'cls':{const id=o.id||bId_();bPut_('보드 반',Object.assign(bPick_(o,B_CLS),{id:id}),r=>r.id===id);return {ok:true,id:id};}
+      case 'clsDel':{bDel_('보드 반',r=>r.id===String(o.id));return {ok:true};}
+      case 'ex':{const id=o.id||bId_();bPut_('보드 이번주',Object.assign(bPick_(o,B_EX),{id:id}),r=>r.id===id);return {ok:true,id:id};}
+      case 'exDel':{bDel_('보드 이번주',r=>r.id===String(o.id));return {ok:true};}
+      case 'iss':{const id=o.id||bId_();const p={id:id};if(o.t!=null)p['내용']=String(o.t);if(!o.id)p['작성일']=now_().slice(0,10);
+        if(o.done!=null){p['완료']=o.done?'Y':'';p['완료일']=o.done?now_().slice(0,10):'';}bPut_('보드 이슈',p,r=>r.id===id);return {ok:true,id:id};}
+      case 'issDel':{bDel_('보드 이슈',r=>r.id===String(o.id));return {ok:true};}
+      case 'att':{const d=String(o.d),id=String(o.id),n=String(o.n);
+        if(!o.v&&!o.m){bDel_('보드 출석',r=>r['날짜']===d&&r['반id']===id&&r['학생']===n);return {ok:true};}
+        bPut_('보드 출석',{'날짜':d,'반id':id,'학생':n,'출석':String(o.v||''),'메모':String(o.m||'')},r=>r['날짜']===d&&r['반id']===id&&r['학생']===n);return {ok:true};}
+      case 'import':{if(bRows_('보드 반').length&&!o.replace)return {ok:false,err:'이미 반이 있어요'};
+        if(o.replace){bDel_('보드 반',()=>true);}
+        const sh=bSh_('보드 반');(o.classes||[]).forEach(c=>{const x=Object.assign(bPick_(c,B_CLS),{id:c.id||bId_(),'바뀐 시각':now_()});sh.appendRow(BOARD_H['보드 반'].map(k=>x[k]||''));});
+        const si=bSh_('보드 이슈');(o.issues||[]).forEach(i=>si.appendRow([bId_(),String(i.d||now_().slice(0,10)),String(i.t),i.done?'Y':'',i.done?now_().slice(0,10):'']));
+        return {ok:true,n:(o.classes||[]).length,i:(o.issues||[]).length};}
+    }
+    return {ok:false,err:'op'};}
+});
