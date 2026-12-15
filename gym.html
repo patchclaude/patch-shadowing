@@ -52,6 +52,30 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .k4 input:focus{outline:none;border-color:#231815;box-shadow:0 0 0 3px #FFE200}
 .k4h{font-size:13px;color:#8a8177;margin-bottom:8px}
 </style>
+<style id="tapcss">
+/* 누를 수 있는 것 표시(12-15 원장님): 손가락 커서, 마우스 올리면 테두리, 누르면 눌림, 페이지 이동 때 '불러오는 중…' */
+button,a[href],[role=button],select,summary,label[for]{cursor:pointer}
+button:disabled,[aria-disabled=true]{cursor:not-allowed}
+button,a[href],[role=button]{transition:filter .12s,scale .08s,outline-color .12s;-webkit-tap-highlight-color:rgba(255,226,0,.4)}
+@media (hover:hover){button:not(:disabled):hover,a[href]:not([aria-disabled=true]):hover,[role=button]:hover{filter:brightness(.93);outline:2px solid rgba(35,24,21,.4);outline-offset:2px}}
+button:not(:disabled):active,a[href]:not([aria-disabled=true]):active,.tap{scale:.96;filter:brightness(.85)}
+.back:hover,.qgo:hover{text-decoration:underline}
+#pbusy{position:fixed;left:0;right:0;top:0;z-index:9999;display:none;pointer-events:none}
+#pbusy.on{display:block}
+#pbusy i{display:block;height:4px;background:linear-gradient(90deg,transparent,#FFE200 30%,#ff5a8a 60%,transparent);background-size:200% 100%;animation:pbar 1s linear infinite}
+#pbusy span{position:absolute;top:12px;left:50%;translate:-50% 0;background:#231815;color:#fff;font:700 14px "Noto Sans KR",sans-serif;padding:8px 16px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+@keyframes pbar{from{background-position:200% 0}to{background-position:0 0}}
+</style>
+<script>
+(function(){const SEL='button,a[href],[role=button]';
+function showLoad(){let d=document.getElementById('pbusy');if(!d){d=document.createElement('div');d.id='pbusy';d.innerHTML='<i></i><span>불러오는 중…</span>';document.body.appendChild(d);}d.className='on';}
+window.patchLoading=showLoad;
+document.addEventListener('pointerdown',e=>{const t=e.target.closest(SEL);if(!t||t.disabled||t.getAttribute('aria-disabled')==='true')return;t.classList.add('tap');setTimeout(()=>t.classList.remove('tap'),260);},{passive:true});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||e.button||e.ctrlKey||e.metaKey||e.shiftKey)return;const h=a.getAttribute('href')||'';
+ if(!h||h[0]==='#'||a.target==='_blank'||a.hasAttribute('download')||/^(javascript|mailto|tel|kakaotalk):/i.test(h)||a.origin!==location.origin)return;
+ if(a.pathname===location.pathname&&a.search===location.search)return;setTimeout(()=>{if(!e.defaultPrevented)showLoad();},0);});
+addEventListener('pageshow',()=>{const d=document.getElementById('pbusy');if(d)d.className='';});})();
+</script>
 </head>
 <body>
 <div class="wrap">
