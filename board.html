@@ -61,6 +61,13 @@ details summary{cursor:pointer;color:var(--sub);font-weight:700;margin-top:8px}
 .ev.gym{background:var(--grn);color:#fff}.ev.gym .ch i{background:rgba(255,255,255,.22);color:#fff}
 .ev.gym.closed{opacity:.55}
 .ev .flag{position:absolute;top:3px;right:5px;font-size:11px}
+.ev .ck{position:absolute;right:4px;bottom:3px;display:flex;gap:3px;filter:drop-shadow(0 0 2px rgba(255,255,255,.9))}
+.ev .ck span{font:800 10px Montserrat,"Noto Sans KR",sans-serif;border-radius:5px;padding:1px 5px;background:rgba(255,255,255,.75);color:#6b625c;border:1px solid rgba(0,0,0,.15);cursor:pointer}
+.ev .ck span.on{background:#0b8a4a;color:#fff;border-color:#0b8a4a}
+.ev .ck span.due{background:#c62828;color:#fff;border-color:#c62828}
+.ckb{display:flex;gap:6px;flex-wrap:wrap}.ckb button{min-height:42px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-weight:800;padding:0 12px}
+.ckb button[aria-pressed=true]{background:#0b8a4a;border-color:#0b8a4a;color:#fff}
+#due{font-weight:800;border-radius:10px;padding:6px 10px;background:#c62828;color:#fff;border:0}#due.zero{background:var(--soft);color:var(--ok)}
 .now{position:absolute;left:0;right:0;height:2px;background:#c62828;z-index:4}
 .legend{display:flex;gap:10px;flex-wrap:wrap;margin:8px 2px;color:var(--sub);font-size:12px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
 /* 모달 */
@@ -109,6 +116,7 @@ details summary{cursor:pointer;color:var(--sub);font-weight:700;margin-top:8px}
   <button class="btn" type="button" id="thisW">이번 주</button>
   <button class="btn y" type="button" id="addC">+ 수업</button>
   <button class="btn" type="button" id="reload" aria-label="새로고침">↻</button>
+  <button type="button" id="due" hidden title="끝난 수업 중 정리·출석 체크가 남은 것 (누르면 차례로 열기)"></button>
  </div>
 </div>
 <div class="wrap">
@@ -122,7 +130,7 @@ details summary{cursor:pointer;color:var(--sub);font-weight:700;margin-top:8px}
   <p class="msg" id="msg" role="status" aria-live="polite"></p>
   <div class="mtabs" id="mtabs" role="tablist"></div>
   <div class="gridwrap"><div class="grid" id="grid"></div></div>
-  <div class="legend"><span><i style="background:#FFF3A0"></i>Underhobbit</span><span><i style="background:#FFD6E2"></i>Hobbit</span><span><i style="background:#CDEBFA"></i>Dwarf</span><span><i style="background:#D4F0DC"></i>Man</span><span><i style="background:#1E4D3B"></i>오픈 짐</span><span><i style="background:#ECE7E2"></i>기타 일정</span><span>학생 이름 뒤 <b style="color:#c62828">!</b> = 이슈 메모에 이름이 있음</span></div>
+  <div class="legend"><span><i style="background:#FFF3A0"></i>Underhobbit</span><span><i style="background:#FFD6E2"></i>Hobbit</span><span><i style="background:#CDEBFA"></i>Dwarf</span><span><i style="background:#D4F0DC"></i>Man</span><span><i style="background:#1E4D3B"></i>오픈 짐</span><span><i style="background:#ECE7E2"></i>기타 일정</span><span>학생 이름 뒤 <b style="color:#c62828">!</b> = 이슈 메모에 이름이 있음</span><span><b>정리</b>=수업 정리 보냄 · <b>출석</b>=출석·특이사항 체크 (초록 = 했음, 빨강 = 수업 끝났는데 아직)</span></div>
  </main>
 </div>
 </div>
@@ -163,6 +171,11 @@ function events(){
  (D.gymCfg.slots||[]).forEach(sl=>{const d=dAdd(W,sl.dow-1);if(sl.dow<1||sl.dow>6)return;const p=sl.t.split('-');out.push({k:'gym',sl:sl,d:d,s:p[0],e:p[1],ppl:D.gym.filter(g=>g.d===d&&g.s===sl.id)});});
  return out;
 }
+const CK=[['#정리','정리','수업 정리 보냄'],['#출석','출석','출석·특이사항 체크']];
+const ckOn=(id,d,k)=>D.att.some(a=>a['반id']===id&&a['날짜']===d&&a['학생']===k&&a['출석']==='O');
+function ended(d,e){const t=kd(new Date());if(d<t)return true;if(d>t)return false;const nm=mins(new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Seoul',hour12:false}));return nm>=(mins(e)||0);}
+const needCk=e=>e.k==='cls'&&!e.off&&e.c['TYPE']!=='일정'&&studs(e.c['학생']).length>0;
+function dueList(){return events().filter(e=>needCk(e)&&ended(e.d,e.e)&&CK.some(k=>!ckOn(e.c.id,e.d,k[0]))).sort((a,b)=>(a.d+a.s).localeCompare(b.d+b.s));}
 function flagged(){const t=D.issues.filter(i=>i['완료']!=='Y').map(i=>i['내용']).join('\n');return n=>n.length>=2&&t.includes(n);}
 function render(){
  const today=kd(new Date());$('wk').textContent=md(W)+' ~ '+md(dAdd(W,5));
@@ -184,10 +197,11 @@ function render(){
    const memo=att.some(a=>a['메모'])||c['메모'];
    const tip=(c['TYPE']?c['TYPE']+' · ':'')+e.s+'-'+e.e+' '+c['반']+(c['제목']?' ('+c['제목']+')':'')+(ss.length?' · '+ss.join(', '):'')+(c['메모']?' · 📝 '+c['메모']:'');
    h+='<button type="button" title="'+esc(tip)+'" class="ev'+(e.off?' off':'')+(e.mv?' mv':'')+(e.k==='add'?' add':'')+'" style="--c:'+color(c)+';'+pos+'" data-'+(e.k==='add'?'x="'+esc(e.x.id):'c="'+esc(c.id)+'|'+d)+'">'+
-    (memo?'<span class="flag" title="메모 있음">📝</span>':'')+'<span class="tm">'+(c['TYPE']&&c['TYPE']!=='일정'?esc(c['TYPE'])+' · ':'')+esc(e.s)+'-'+esc(e.e)+(e.mv?' (옮김)':'')+'</span><span class="nm">'+esc(c['반'])+'</span>'+(c['제목']?'<span class="sb">'+esc(c['제목'])+'</span>':'')+(note&&note['메모']?'<span class="sb" style="opacity:1;font-weight:700">📖 '+esc(note['메모'])+'</span>':'')+'<span class="ch">'+chips+'</span></button>';});
+    (memo?'<span class="flag" title="메모 있음">📝</span>':'')+'<span class="tm">'+(c['TYPE']&&c['TYPE']!=='일정'?esc(c['TYPE'])+' · ':'')+esc(e.s)+'-'+esc(e.e)+(e.mv?' (옮김)':'')+'</span><span class="nm">'+esc(c['반'])+'</span>'+(c['제목']?'<span class="sb">'+esc(c['제목'])+'</span>':'')+(note&&note['메모']?'<span class="sb" style="opacity:1;font-weight:700">📖 '+esc(note['메모'])+'</span>':'')+'<span class="ch">'+chips+'</span>'+(needCk(e)?'<span class="ck">'+CK.map(k=>{const on=ckOn(c.id,d,k[0]);return '<span data-ck="'+esc(c.id)+'|'+d+'|'+k[0]+'" class="'+(on?'on':ended(d,e.e)?'due':'')+'" title="'+k[2]+(on?' ✓ (누르면 취소)':' (누르면 체크)')+'">'+(on?'✓':'')+k[1]+'</span>';}).join('')+'</span>':'')+'</button>';});
   if(d===today){const nm=(()=>{const t=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Seoul',hour12:false});return mins(t);})();if(nm>=T0&&nm<=T1)h+='<div class="now" style="top:'+((nm-T0)*pp)+'px"></div>';}
   h+='</div>';});
  $('grid').innerHTML=h;
+ const du=dueList();$('due').hidden=false;$('due').className=du.length?'':'zero';$('due').textContent=du.length?'체크 남음 '+du.length:'✓ 체크 끝';
  $('mtabs').innerHTML=DAYS.map((_,i)=>'<button type="button" class="btn" data-day="'+i+'" aria-pressed="'+(i===selDay)+'">'+DK[i]+' '+md(dAdd(W,i))+'</button>').join('');
  renderIss();
 }
@@ -208,6 +222,7 @@ function shLine(n){const w=SH[n];if(!w)return '<span class="sh">쉐도잉 앱 �
 function clsMd(id,d){const c=D.classes.find(x=>x.id===id);if(!c)return;const note=D.ex.find(x=>x['종류']==='내용'&&x['반id']===id&&x['날짜']===d)||{};const ex2=studs(note['학생']);const ss=studs(c['학생']).concat(ex2.filter(n=>!studs(c['학생']).includes(n)));const att=D.att.filter(a=>a['반id']===id&&a['날짜']===d);
  const ex=D.ex.filter(e=>e['반id']===id&&(e['날짜']===d||e['새 날짜']===d));const off=ex.find(e=>e['종류']==='휴강'),mv=ex.find(e=>e['종류']==='이동');
  let h='<h2 id="mdT">'+esc(c['반'])+'</h2><div class="sub">'+DOWK[dow(d)]+' '+md(d)+' · '+esc(c['TYPE'])+' '+esc(c['시작'])+'-'+esc(c['끝'])+(c['제목']?' · '+esc(c['제목']):'')+'</div>'+(c['메모']?'<p class="sub">📝 '+esc(c['메모'])+'</p>':'');
+ if(c['TYPE']!=='일정')h+='<h3>수업 끝나고</h3><div class="ckb">'+CK.map(k=>'<button type="button" data-ckm="'+esc(id)+'|'+d+'|'+k[0]+'" aria-pressed="'+ckOn(id,d,k[0])+'">'+(ckOn(id,d,k[0])?'✓ ':'')+k[2]+'</button>').join('')+'</div>';
  h+='<h3>이번 수업 ('+md(d)+')</h3><div class="fm"><label for="nC">수업 내용</label><textarea id="nC" rows="2" placeholder="예: S1E3 미믹킹 3세트, 문법 15강 관사">'+esc(note['메모']||'')+'</textarea><label for="nP">이번만 같이</label><input id="nP" value="'+esc(note['학생']||'')+'" placeholder="이번 수업만 오는 학생 (쉼표로)"></div><div class="row"><button class="btn k" type="button" data-note="'+esc(id)+'|'+d+'|'+esc(note.id||'')+'">수업 내용 저장</button></div>'+
  '<h3>출석 · 학생 메모</h3>'+(ss.length?ss.map(n=>{const a=att.find(x=>x['학생']===n)||{};return '<div class="st"><div><b>'+esc(n)+'</b>'+shLine(n)+'</div><div class="ab" data-att="'+esc(id)+'|'+d+'|'+esc(n)+'">'+['O','지각','X'].map(v=>'<button type="button" data-v="'+v+'" aria-pressed="'+(a['출석']===v)+'">'+v+'</button>').join('')+'</div><input type="text" placeholder="오늘 메모 (숙제, 진도, 특이사항)" value="'+esc(a['메모']||'')+'" data-am="'+esc(id)+'|'+d+'|'+esc(n)+'"></div>';}).join(''):'<p class="sub">학생이 없어요. 아래 반 정보에서 넣어 주세요.</p>');
  h+='<h3>이번 주만</h3><div class="row">'+(off?'<button class="btn" type="button" data-exdel="'+esc(off.id)+'">휴강 취소</button>':'<button class="btn r" type="button" data-off="'+esc(id)+'|'+d+'">이번 주 휴강</button>')+
@@ -233,7 +248,12 @@ function gymMd(d,s){const sl=D.gymCfg.slots.find(x=>x.id===s);const ppl=D.gym.fi
 async function save(op,o,okMsg){const m=$('mmsg');if(m)m.textContent='저장 중…';const j=await post({a:'boardSave',k:KEY,op:op,o:o}).catch(()=>({ok:false,err:'연결 실패'}));
  if(!j.ok){if(m){m.textContent=j.err||'실패';m.style.color='var(--bad)';}else say(j.err||'실패',1);return null;}if(okMsg)say(okMsg);return j;}
 /* ---- 이벤트 ---- */
-document.addEventListener('click',async e=>{const b=e.target.closest('button,[data-close]');if(!b)return;const ds=b.dataset;
+async function toggleCk(p){const on=ckOn(p[0],p[1],p[2]);const r=await save('att',{id:p[0],d:p[1],n:p[2],v:on?'':'O',m:''});if(!r)return false;
+ D.att=D.att.filter(a=>!(a['반id']===p[0]&&a['날짜']===p[1]&&a['학생']===p[2]));if(!on)D.att.push({'반id':p[0],'날짜':p[1],'학생':p[2],'출석':'O','메모':''});render();return true;}
+document.addEventListener('click',async e=>{const ck=e.target.closest('[data-ck]');if(ck){e.stopPropagation();ck.style.opacity=.5;await toggleCk(ck.dataset.ck.split('|'));return;}
+ const b=e.target.closest('button,[data-close]');if(!b)return;const ds=b.dataset;
+ if(b.id==='due'){const du=dueList();if(!du.length){say('이번 주 끝난 수업은 체크가 다 됐어요 👍');return;}const f=du[0];selDay=Math.max(0,dow(f.d)-1);render();clsMd(f.c.id,f.d);return;}
+ if(ds.ckm){const p=ds.ckm.split('|');if(await toggleCk(p)){clsMd(p[0],p[1]);$('mmsg').textContent='저장했어요';$('mmsg').style.color='var(--ok)';}return;}
  if(e.target===$('ovl')||ds.close){closeMd();return;}
  if(ds.c){const p=ds.c.split('|');clsMd(p[0],p[1]);return;}
  if(ds.x){addExMd(ds.x);return;}
