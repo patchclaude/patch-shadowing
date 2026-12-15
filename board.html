@@ -130,7 +130,7 @@ details summary{cursor:pointer;color:var(--sub);font-weight:700;margin-top:8px}
   <p class="msg" id="msg" role="status" aria-live="polite"></p>
   <div class="mtabs" id="mtabs" role="tablist"></div>
   <div class="gridwrap"><div class="grid" id="grid"></div></div>
-  <div class="legend"><span><i style="background:#FFF3A0"></i>Underhobbit</span><span><i style="background:#FFD6E2"></i>Hobbit</span><span><i style="background:#CDEBFA"></i>Dwarf</span><span><i style="background:#D4F0DC"></i>Man</span><span><i style="background:#1E4D3B"></i>오픈 짐</span><span><i style="background:#ECE7E2"></i>기타 일정</span><span>학생 이름 뒤 <b style="color:#c62828">!</b> = 이슈 메모에 이름이 있음</span><span><b>정리</b>=수업 정리 보냄 · <b>출석</b>=출석·특이사항 체크 (초록 = 했음, 빨강 = 수업 끝났는데 아직)</span></div>
+  <div class="legend"><span><i style="background:#FFF3A0"></i>Underhobbit</span><span><i style="background:#FFD6E2"></i>Hobbit</span><span><i style="background:#CDEBFA"></i>Dwarf</span><span><i style="background:#D4F0DC"></i>Man</span><span><i style="background:#1E4D3B"></i>오픈 짐</span><span><i style="background:#ECE7E2"></i>기타 일정</span><span>학생 이름 뒤 <b style="color:#c62828">!</b> = 이슈 메모에 이름이 있음</span><span><b>정리</b>=수업 정리 보냄 · <b>출석</b>=출석·결제 현황 체크 (초록 = 했음, 빨강 = 수업 끝났는데 아직)</span></div>
  </main>
 </div>
 </div>
@@ -172,7 +172,7 @@ function events(){
  return out;
 }
 const GN=s=>{const i=((D&&D.gymCfg&&D.gymCfg.slots)||[]).findIndex(x=>x.id===s);return i<0?'':String(i+1);};
-const CK=[['#정리','정리','수업 정리 보냄'],['#출석','출석','출석·특이사항 체크']];
+const CK=[['#정리','정리','수업 정리 보냄'],['#출석','출석','출석·결제 현황 체크']];
 const ckOn=(id,d,k)=>D.att.some(a=>a['반id']===id&&a['날짜']===d&&a['학생']===k&&a['출석']==='O');
 function ended(d,e){const t=kd(new Date());if(d<t)return true;if(d>t)return false;const nm=mins(new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Seoul',hour12:false}));return nm>=(mins(e)||0);}
 const needCk=e=>e.k==='cls'&&!e.off&&e.c['TYPE']!=='일정'&&studs(e.c['학생']).length>0;
