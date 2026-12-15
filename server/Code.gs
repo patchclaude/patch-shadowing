@@ -47,9 +47,9 @@ const API={
     if(!b.agree)return {ok:false,err:'개인정보 안내에 동의해 주세요'};
     const sh=ss_().getSheetByName('학생');const ex=findStu_(sh,c,n);
     if(ex)return {ok:false,err:'이미 가입한 이름이에요. 로그인해 주세요'};
-    sh.appendRow([c,n,'대기',now_(),'','','',ph_(c,n,pin)]);return {ok:true,state:'대기'};},
+    sh.appendRow([c,n,'대기',now_(),'','','',ph_(c,n,pin)]);try{notifySignup_(c,n);}catch(x){}return {ok:true,state:'대기'};},
   login:function(b){const c=norm_(b.c),n=norm_(b.n),pin=String(b.p||'');const sh=ss_().getSheetByName('학생');const st=findStu_(sh,c,n);
-    if(!st||st.v[7]!==ph_(c,n,pin))return {ok:false,err:'반, 이름, 숫자 4자리를 다시 확인해 주세요'};
+    if(!st||(st.v[7]!==ph_(c,n,pin)&&!(st.v[8]&&st.v[7]===ph_(norm_(st.v[8]),n,pin))))return {ok:false,err:'반, 이름, 숫자 4자리를 다시 확인해 주세요'};
     if(st.v[2]==='대기')return {ok:false,state:'대기',err:'원장님 승인을 기다리는 중이에요'};
     if(st.v[2]!=='승인')return {ok:false,state:st.v[2],err:'지금은 쓸 수 없는 계정이에요. 원장님께 물어보세요'};
     sh.getRange(st.row,6).setValue(now_());return {ok:true,c:c,n:n,t:tok_(c,n)};},
@@ -80,9 +80,19 @@ const API={
           if(r[7]==='완료')o.d++;else if(r[7]==='통과')o.p++;else if(r[7]==='도전')o.t++;else if(r[7]==='답보기')o.r++;}
         if(stop)break;r0-=n;}}
     const wl=Object.keys(weak).map(k=>{const w=weak[k];w.stu=Object.keys(w.stu).length;return w;}).sort((a,b)=>(b.rv+b.fail)-(a.rv+a.fail)).slice(0,30);
-    return {ok:true,students:stu,prog:prog,weak:wl,wk:wk,rep:rep,sheet:ss.getUrl()};},
+    const cls=ss.getSheetByName('반').getDataRange().getValues().slice(1).map(r=>norm_(r[0])).filter(String);
+    return {ok:true,students:stu,prog:prog,weak:wl,wk:wk,rep:rep,classes:cls,sheet:ss.getUrl()};},
   approve:function(b){if(String(b.k)!==P.getProperty('TEACHER_KEY'))return {ok:false,err:'key'};const sh=ss_().getSheetByName('학생');const st=findStu_(sh,norm_(b.c),norm_(b.n));
     if(!st)return {ok:false,err:'없음'};const s=b.s==='승인'?'승인':(b.s==='거절'?'거절':'대기');sh.getRange(st.row,3).setValue(s);if(s==='승인')sh.getRange(st.row,5).setValue(now_());return {ok:true};},
+  // 원장님이 학생 반 바꾸기: 학생·진도·기록 탭의 반을 모두 바꿈. 비번은 처음 가입한 반 기준으로 계속 맞게 I열(가입 반)에 남김.
+  setclass:function(b){if(String(b.k)!==P.getProperty('TEACHER_KEY'))return {ok:false,err:'key'};const ss=ss_();const sh=ss.getSheetByName('학생');
+    const c=norm_(b.c),n=norm_(b.n),nc=norm_(b.nc);if(!nc||nc===c)return {ok:false,err:'새 반을 골라 주세요'};
+    const st=findStu_(sh,c,n);if(!st)return {ok:false,err:'없음'};if(findStu_(sh,nc,n))return {ok:false,err:nc+' 반에 같은 이름이 이미 있어요'};
+    if(sh.getLastColumn()<9)sh.getRange(1,9).setValue('가입 반');if(!st.v[8])sh.getRange(st.row,9).setValue(c);sh.getRange(st.row,1).setValue(nc);
+    ['진도','기록'].forEach(t=>{const s2=ss.getSheetByName(t);const ci=t==='진도'?0:1;const last=s2.getLastRow();if(last<2)return;
+      const col=s2.getRange(2,ci+1,last-1,2).getValues();let ch=false;col.forEach(r=>{if(norm_(r[0])===c&&norm_(r[1])===n){r[0]=nc;ch=true;}});
+      if(ch)s2.getRange(2,ci+1,last-1,1).setValues(col.map(r=>[r[0]]));});
+    return {ok:true};},
   resetpin:function(b){if(String(b.k)!==P.getProperty('TEACHER_KEY'))return {ok:false,err:'key'};const sh=ss_().getSheetByName('학생');const c=norm_(b.c),n=norm_(b.n);const st=findStu_(sh,c,n);
     if(!st||!/^\d{4}$/.test(String(b.p)))return {ok:false,err:'확인'};sh.getRange(st.row,8).setValue(ph_(c,n,String(b.p)));return {ok:true};}
 };
@@ -192,3 +202,24 @@ Object.assign(API,{
     }
     return {ok:false,err:'op'};}
 });
+
+// ===== 가입 신청 알림 (원장님 Gmail) =====
+// 받는 주소: 스크립트 속성 NOTIFY_TO가 있으면 그 주소, 없으면 이 스크립트 주인(원장님) 계정.
+// 처음 한 번 편집기에서 setupNotify 실행 → 메일 권한 승인 + 매일 아침 9시 리마인드 설정.
+const DASH_URL='https://patchclaude.github.io/patch-shadowing/dash.html';
+function notifyTo_(){return P.getProperty('NOTIFY_TO')||Session.getEffectiveUser().getEmail();}
+function pendingList_(){return ss_().getSheetByName('학생').getDataRange().getValues().slice(1).filter(r=>norm_(r[2])==='대기').map(r=>({c:norm_(r[0]),n:norm_(r[1]),j:(r[3] instanceof Date)?Utilities.formatDate(r[3],'Asia/Seoul','yyyy-MM-dd HH:mm'):String(r[3])}));}
+function esc_(s){return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function pendingMail_(subject,intro,list){const to=notifyTo_();if(!to||!list.length)return;
+  const rows=list.map(p=>'<li><b>'+esc_(p.n)+'</b> ('+esc_(p.c)+') · 신청 '+esc_(p.j)+'</li>').join('');
+  MailApp.sendEmail({to:to,subject:subject,name:'PATCH 쉐도잉 앱',
+    body:intro+'\n\n'+list.map(p=>'- '+p.n+' ('+p.c+') 신청 '+p.j).join('\n')+'\n\n현황판에서 승인: '+DASH_URL,
+    htmlBody:'<p>'+esc_(intro)+'</p><ul>'+rows+'</ul><p><a href="'+DASH_URL+'" style="display:inline-block;background:#FFE200;color:#111;padding:10px 16px;border-radius:8px;font-weight:bold;text-decoration:none">현황판에서 승인하기 →</a></p><p style="color:#888;font-size:12px">승인 전까지 학생은 로그인할 수 없어요. 승인 대기가 남아 있으면 매일 아침 9시에 다시 알려 드려요.</p>'});}
+function notifySignup_(c,n){const list=pendingList_();
+  pendingMail_('[PATCH 앱] 가입 신청: '+n+' ('+c+')'+(list.length>1?' · 승인 대기 '+list.length+'명':''),
+    n+' ('+c+') 학생이 쉐도잉 앱에 가입 신청했어요. 지금 승인 대기 '+list.length+'명이에요.',list);}
+function remindPending(){const list=pendingList_();if(!list.length)return;
+  pendingMail_('[PATCH 앱] 승인 대기 '+list.length+'명 리마인드','쉐도잉 앱 가입 승인을 기다리는 학생이 '+list.length+'명 있어요.',list);}
+function setupNotify(){ScriptApp.getProjectTriggers().filter(t=>t.getHandlerFunction()==='remindPending').forEach(t=>ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('remindPending').timeBased().everyDays(1).atHour(9).inTimezone('Asia/Seoul').create();
+  Logger.log('알림 받는 주소: '+notifyTo_()+' / 메일 남은 횟수: '+MailApp.getRemainingDailyQuota());remindPending();}
