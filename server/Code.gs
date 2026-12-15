@@ -49,7 +49,7 @@ const API={
     if(ex)return {ok:false,err:'이미 가입한 이름이에요. 로그인해 주세요'};
     sh.appendRow([c,n,'대기',now_(),'','','',ph_(c,n,pin)]);try{notifySignup_(c,n);}catch(x){}return {ok:true,state:'대기'};},
   login:function(b){const c=norm_(b.c),n=norm_(b.n),pin=String(b.p||'');const sh=ss_().getSheetByName('학생');const st=findStu_(sh,c,n);
-    if(!st||st.v[7]!==ph_(c,n,pin))return {ok:false,err:'반, 이름, 숫자 4자리를 다시 확인해 주세요'};
+    if(!st||(st.v[7]!==ph_(c,n,pin)&&!(st.v[8]&&st.v[7]===ph_(norm_(st.v[8]),n,pin))))return {ok:false,err:'반, 이름, 숫자 4자리를 다시 확인해 주세요'};
     if(st.v[2]==='대기')return {ok:false,state:'대기',err:'원장님 승인을 기다리는 중이에요'};
     if(st.v[2]!=='승인')return {ok:false,state:st.v[2],err:'지금은 쓸 수 없는 계정이에요. 원장님께 물어보세요'};
     sh.getRange(st.row,6).setValue(now_());return {ok:true,c:c,n:n,t:tok_(c,n)};},
@@ -80,9 +80,19 @@ const API={
           if(r[7]==='완료')o.d++;else if(r[7]==='통과')o.p++;else if(r[7]==='도전')o.t++;else if(r[7]==='답보기')o.r++;}
         if(stop)break;r0-=n;}}
     const wl=Object.keys(weak).map(k=>{const w=weak[k];w.stu=Object.keys(w.stu).length;return w;}).sort((a,b)=>(b.rv+b.fail)-(a.rv+a.fail)).slice(0,30);
-    return {ok:true,students:stu,prog:prog,weak:wl,wk:wk,rep:rep,sheet:ss.getUrl()};},
+    const cls=ss.getSheetByName('반').getDataRange().getValues().slice(1).map(r=>norm_(r[0])).filter(String);
+    return {ok:true,students:stu,prog:prog,weak:wl,wk:wk,rep:rep,classes:cls,sheet:ss.getUrl()};},
   approve:function(b){if(String(b.k)!==P.getProperty('TEACHER_KEY'))return {ok:false,err:'key'};const sh=ss_().getSheetByName('학생');const st=findStu_(sh,norm_(b.c),norm_(b.n));
     if(!st)return {ok:false,err:'없음'};const s=b.s==='승인'?'승인':(b.s==='거절'?'거절':'대기');sh.getRange(st.row,3).setValue(s);if(s==='승인')sh.getRange(st.row,5).setValue(now_());return {ok:true};},
+  // 원장님이 학생 반 바꾸기: 학생·진도·기록 탭의 반을 모두 바꿈. 비번은 처음 가입한 반 기준으로 계속 맞게 I열(가입 반)에 남김.
+  setclass:function(b){if(String(b.k)!==P.getProperty('TEACHER_KEY'))return {ok:false,err:'key'};const ss=ss_();const sh=ss.getSheetByName('학생');
+    const c=norm_(b.c),n=norm_(b.n),nc=norm_(b.nc);if(!nc||nc===c)return {ok:false,err:'새 반을 골라 주세요'};
+    const st=findStu_(sh,c,n);if(!st)return {ok:false,err:'없음'};if(findStu_(sh,nc,n))return {ok:false,err:nc+' 반에 같은 이름이 이미 있어요'};
+    if(sh.getLastColumn()<9)sh.getRange(1,9).setValue('가입 반');if(!st.v[8])sh.getRange(st.row,9).setValue(c);sh.getRange(st.row,1).setValue(nc);
+    ['진도','기록'].forEach(t=>{const s2=ss.getSheetByName(t);const ci=t==='진도'?0:1;const last=s2.getLastRow();if(last<2)return;
+      const col=s2.getRange(2,ci+1,last-1,2).getValues();let ch=false;col.forEach(r=>{if(norm_(r[0])===c&&norm_(r[1])===n){r[0]=nc;ch=true;}});
+      if(ch)s2.getRange(2,ci+1,last-1,1).setValues(col.map(r=>[r[0]]));});
+    return {ok:true};},
   resetpin:function(b){if(String(b.k)!==P.getProperty('TEACHER_KEY'))return {ok:false,err:'key'};const sh=ss_().getSheetByName('학생');const c=norm_(b.c),n=norm_(b.n);const st=findStu_(sh,c,n);
     if(!st||!/^\d{4}$/.test(String(b.p)))return {ok:false,err:'확인'};sh.getRange(st.row,8).setValue(ph_(c,n,String(b.p)));return {ok:true};}
 };
