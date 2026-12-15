@@ -28,6 +28,21 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 button{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:5px 10px;font:700 13px "Noto Sans KR",sans-serif;min-height:34px}
 button.y{background:var(--yel);border-color:var(--yel);color:#231815}
 button.n{color:var(--bad)}
+button{cursor:pointer;transition:background .12s,border-color .12s,box-shadow .12s,transform .06s}
+button:hover:not(:disabled){border-color:var(--ink);box-shadow:0 2px 0 var(--ink)}
+button:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+button:focus-visible{outline:3px solid #ff5a8a;outline-offset:2px}
+button:disabled{cursor:default;opacity:.85}
+button.busy{background:var(--line);border-color:var(--line);color:var(--sub);cursor:wait}
+button.busy::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-1px;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+button.done{background:var(--ok);border-color:var(--ok);color:#fff;opacity:1}
+button.fail{background:var(--bad);border-color:var(--bad);color:#fff;opacity:1}
+select:disabled{opacity:.6;cursor:wait}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:50;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
+#toast div{background:#231815;color:#fff;font-weight:700;padding:10px 18px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.25);animation:tin .2s ease-out}
+#toast div.ok{background:var(--ok)}#toast div.err{background:var(--bad)}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
 input{min-height:44px;border:2px solid var(--line);border-radius:10px;padding:6px 10px;font:16px "Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink)}
 input.pin{width:80px;min-height:34px;font-size:14px}
 .bar{display:inline-block;width:70px;height:8px;background:var(--line);border-radius:4px;vertical-align:middle;margin-right:6px;overflow:hidden}
@@ -48,6 +63,7 @@ tr.rest td{background:light-dark(#fff4f6,#2a1418)}
 </style>
 </head>
 <body>
+<div id="toast" aria-live="polite"></div>
 <div class="wrap">
 <h1><b>PATCH</b> 쉐도잉 · 원장님 현황판</h1>
 <p class="sub">학생 가입 승인, 반별·학생별 진도, 많이 막히는 문장을 봐요.</p>
@@ -131,11 +147,18 @@ async function load(){$('kmsg').textContent='불러오는 중…';let j;try{j=aw
    else ps.forEach((p,k)=>rows.push('<tr>'+(k?'<td></td>':head)+'<td>'+esc(epName(p.ep))+'</td><td>'+esc(p.lv)+'</td><td class="num">'+bar(p.d)+'</td><td class="num">'+bar(p.m)+'</td><td class="num">'+esc(p.avg)+'</td><td class="num">'+esc(p.rv)+' / '+esc(p.tries)+'</td><td class="num">'+esc(p.last)+'</td>'+(k?'<td></td>':tools)+'</tr>'));});
   return '<h3>'+esc(c)+' <span class="sub">'+byC[c].length+'명</span></h3><div class="scroll"><table><tr><th>이름</th><th>회차</th><th>레벨</th><th>딕테이션</th><th>미믹킹</th><th>평균 점수</th><th>답 보기 / 도전</th><th>마지막 학습</th><th>관리</th></tr>'+rows.join('')+'</table></div>';}).join('')||'<p class="none">아직 가입한 학생이 없어요.</p>';
  $('weak').innerHTML=j.weak.length?'<table><tr><th>회차</th><th>문장</th><th>답 보기</th><th>80점 못 넘음</th><th>학생 수</th></tr>'+j.weak.map(w=>'<tr><td>'+esc(epName(w.ep))+'</td><td>'+w.i+'. '+esc((LINES[w.ep]&&LINES[w.ep].l[w.i-1])||'')+'</td><td class="num">'+w.rv+'</td><td class="num">'+w.fail+'</td><td class="num">'+w.stu+'</td></tr>').join('')+'</table>':'<p class="none">아직 기록이 없어요.</p>';}
+/* 버튼 눌림 표시: 처리 중 → ✓ 완료 / ✕ 실패 + 아래 알림 */
+function toast(t,ok){const d=document.createElement('div');d.className=ok?'ok':'err';d.textContent=t;$('toast').appendChild(d);setTimeout(()=>d.remove(),ok?3500:6000);}
+async function act(b,fn,okMsg,what){const t0=b.dataset.t0||(b.dataset.t0=b.textContent);b.disabled=true;b.classList.remove('done','fail');b.classList.add('busy');b.textContent='처리 중…';
+ let j;try{j=await fn();}catch(e){j={ok:false,err:'연결 실패'};}
+ b.classList.remove('busy');if(j&&j.ok){b.classList.add('done');b.textContent='✓ 완료';if(okMsg)toast('✓ '+okMsg,true);}
+ else{const m=j&&j.err==='bad'?'서버 업데이트 필요':(j&&j.err)||'실패';b.classList.add('fail');b.textContent='✕ '+m;toast('✕ '+(what||'처리')+' 안 됐어요 ('+m+')',false);setTimeout(()=>{b.classList.remove('fail');b.textContent=t0;b.disabled=false;},3000);}
+ return j;}
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.img){wkImage(b.dataset.img);return;}
- if(b.dataset.ap){b.disabled=true;const j=await post({a:'approve',k:KEY,c:b.dataset.c,n:b.dataset.n,s:b.dataset.ap});if(!j.ok)b.textContent='실패';load();}
- if(b.dataset.mv){const sel=b.previousElementSibling;if(sel.value===b.dataset.c){sel.focus();return;}b.disabled=true;const j=await post({a:'setclass',k:KEY,c:b.dataset.c,n:b.dataset.n,nc:sel.value});if(!j.ok){b.disabled=false;b.textContent=j.err==='bad'?'서버 업데이트 필요':(j.err||'실패');return;}load();return;}
- if(b.dataset.pin){const inp=b.previousElementSibling;if(!/^\d{4}$/.test(inp.value)){inp.focus();inp.placeholder='숫자 4자리';return;}b.disabled=true;const j=await post({a:'resetpin',k:KEY,c:inp.dataset.c,n:inp.dataset.n,p:inp.value});b.textContent=j.ok?'바꿨어요 ✓':'실패';inp.value='';}});
+ if(b.dataset.img){const t0=b.textContent;b.disabled=true;b.classList.add('busy');b.textContent='그림 만드는 중…';try{await wkImage(b.dataset.img);toast('✓ '+b.dataset.img+' 주간 리포트 그림을 내려받았어요',true);}catch(e){toast('✕ 그림 만들기 실패',false);}finally{b.classList.remove('busy');b.disabled=false;b.textContent=t0;}return;}
+ if(b.dataset.ap){const A={'승인':'승인했어요','거절':'거절했어요','대기':'막았어요'};const j=await act(b,()=>post({a:'approve',k:KEY,c:b.dataset.c,n:b.dataset.n,s:b.dataset.ap}),b.dataset.n+' 학생 '+(A[b.dataset.ap]||b.dataset.ap),b.dataset.n+' 학생 '+b.dataset.ap);if(j.ok)setTimeout(load,900);return;}
+ if(b.dataset.mv){const sel=b.previousElementSibling;if(sel.value===b.dataset.c){sel.focus();return;}const nc=sel.value;sel.disabled=true;const j=await act(b,()=>post({a:'setclass',k:KEY,c:b.dataset.c,n:b.dataset.n,nc}),b.dataset.n+' 학생 반을 '+nc+'(으)로 바꿨어요',b.dataset.n+' 학생 반 바꾸기');if(j.ok)setTimeout(load,900);else sel.disabled=false;return;}
+ if(b.dataset.pin){const inp=b.previousElementSibling;if(!/^\d{4}$/.test(inp.value)){inp.focus();inp.placeholder='숫자 4자리';return;}const pv=inp.value;inp.disabled=true;const j=await act(b,()=>post({a:'resetpin',k:KEY,c:inp.dataset.c,n:inp.dataset.n,p:pv}),inp.dataset.n+' 학생 비번을 '+pv+'(으)로 바꿨어요',inp.dataset.n+' 학생 비번 바꾸기');inp.disabled=false;if(j.ok){inp.value='';setTimeout(()=>{b.classList.remove('done');b.textContent=b.dataset.t0;b.disabled=false;},2500);}}});
 /* ---------- 패치 오픈 짐 ---------- */
 async function loadGym(){let j;try{j=await post({a:'gymDash',k:KEY});}catch(e){$('gym').innerHTML='<p class="none">연결 실패</p>';return;}
  if(!j.ok){$('gym').innerHTML='<p class="none">서버 업데이트(오픈 짐) 뒤에 보여요.</p>';return;}
@@ -148,11 +171,12 @@ async function loadGym(){let j;try{j=await post({a:'gymDash',k:KEY});}catch(e){$
   (x.past?'':'<select data-gi="'+x.d+'|'+x.s+'" aria-label="'+md(x.d)+' '+esc(x.t)+'에 학생 넣기">'+opts+'</select>')+'</div>';};
  $('gym').innerHTML=(up.length?up.map(card).join(''):'<p class="none">열린 날짜가 아직 없어요. '+esc(j.cfg.start)+' 주부터 시작, 2주 전부터 신청이 열려요.</p>')+(past.length?'<h3 class="sub">지난 타임</h3>'+past.map(card).join(''):'');}
 document.addEventListener('click',async e=>{const b=e.target.closest('button[data-gx]');if(!b)return;const p=b.dataset.gx.split('|');
- if(!confirm(b.dataset.n+' 학생을 '+md(p[0])+' 타임에서 뺄까요?'))return;b.disabled=true;await post({a:'gymAdmin',k:KEY,act:'cancel',d:p[0],s:p[1],c:b.dataset.c,n:b.dataset.n});loadGym();});
+ if(!confirm(b.dataset.n+' 학생을 '+md(p[0])+' 타임에서 뺄까요?'))return;const j=await act(b,()=>post({a:'gymAdmin',k:KEY,act:'cancel',d:p[0],s:p[1],c:b.dataset.c,n:b.dataset.n}),b.dataset.n+' 학생을 '+md(p[0])+' 타임에서 뺐어요',b.dataset.n+' 학생 빼기');if(j.ok)setTimeout(loadGym,900);});
 document.addEventListener('change',async e=>{const t=e.target.closest('select[data-gi]');if(!t||!t.value)return;const p=t.dataset.gi.split('|'),q=t.value.split('|');t.disabled=true;
- await post({a:'gymAdmin',k:KEY,act:'in',d:p[0],s:p[1],c:q[0],n:q[1]});loadGym();});
+ let j;try{j=await post({a:'gymAdmin',k:KEY,act:'in',d:p[0],s:p[1],c:q[0],n:q[1]});}catch(e){j={ok:false,err:'연결 실패'};}
+ if(j&&j.ok)toast('✓ '+q[1]+' 학생을 '+md(p[0])+' 타임에 넣었어요',true);else toast('✕ '+q[1]+' 학생 넣기 안 됐어요 ('+((j&&j.err)||'실패')+')',false);loadGym();});
 $('kf').addEventListener('submit',e=>{e.preventDefault();KEY=$('key').value.trim();load();});
-$('reload').onclick=load;
+$('reload').onclick=async()=>{const b=$('reload');const t0=b.textContent;b.disabled=true;b.classList.add('busy');b.textContent='불러오는 중…';try{await load();}finally{b.classList.remove('busy');b.disabled=false;b.textContent=t0;toast('✓ 새로 불러왔어요',true);}};
 $('wkPrev').onclick=()=>{wkEnd=dAdd(wkEnd,-7);renderWeek();};$('wkNext').onclick=()=>{wkEnd=dAdd(wkEnd,7);const t=kd(new Date());if(wkEnd>t)wkEnd=t;renderWeek();};
 if(KEY){load();}
 </script>
