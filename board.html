@@ -250,6 +250,7 @@ let PEND=0;const nid=()=>Array.from(crypto.getRandomValues(new Uint8Array(4)),x=
 const upEx=v=>{const i=D.ex.findIndex(x=>x.id===v.id);if(i>=0)D.ex[i]=Object.assign({},D.ex[i],v);else D.ex.push(v);};
 // 화면은 바로 바꾸고, 서버 저장은 뒤에서 (끝나면 조용히 다시 불러와 맞춤)
 function bgSave(op,o,msg){PEND++;say(msg+' · 저장 중…');save(op,o,null,1).then(async j=>{PEND--;if(!j){say('저장 실패 · 다시 불러왔어요. 한 번 더 해 주세요',1);await load(1);return;}if(!PEND){await load(1);say(msg+' ✓');}});}
+window.addEventListener('beforeunload',e=>{if(PEND){e.preventDefault();e.returnValue='';}});
 async function save(op,o,okMsg,quiet){const m=quiet?null:$('mmsg');if(m)m.textContent='저장 중…';const j=await post({a:'boardSave',k:KEY,op:op,o:o}).catch(()=>({ok:false,err:'연결 실패'}));
  if(!j.ok){if(m){m.textContent=j.err||'실패';m.style.color='var(--bad)';}else if(!quiet)say(j.err||'실패',1);return null;}if(okMsg)say(okMsg);return j;}
 /* ---- 이벤트 ---- */
