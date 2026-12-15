@@ -91,16 +91,16 @@ let U=null,D=null,KEY='';
 try{U=JSON.parse(localStorage.getItem('patch-user')||'null');}catch(_){U=null;}
 
 function say(t,k){const m=$('msg');m.textContent=t||'';m.className='msg'+(k?' '+k:'');}
+const GN=s=>{const i=((D&&D.cfg&&D.cfg.slots)||[]).findIndex(x=>x.id===s);return i<0?'':'오픈 짐 '+(i+1);};
 function rules(cfg){
- const tm=cfg.slots.reduce((o,s)=>{(o[s.dow]=o[s.dow]||[]).push(s.t.split('-')[0]);return o;},{});
- const lines=Object.keys(tm).map(k=>DOW[k]+' '+tm[k].join(' / ')).join(' · ');
+ const lines=cfg.slots.map((s,i)=>(i+1)+'번 '+DOW[s.dow]+' '+s.t.split('-')[0]).join(' · ');
  $('rules').innerHTML=['<b>'+esc(lines)+'</b> · 한 타임 80분','한 타임 '+cfg.cap+'명까지, 차면 대기 신청','신청·취소는 전날 밤 '+esc(cfg.cut)+'까지','2주 앞 날짜까지 열려요'].map(x=>'<li>'+x+'</li>').join('');
  if(D&&D.today<=cfg.free){$('free').hidden=false;$('free').textContent=md(cfg.free).replace(/ \(.\)/,'')+'까지 무료 체험';}
 }
 function render(){
  const cfg=D.cfg;rules(cfg);
  const mine=D.slots.filter(s=>s.me);
- $('mine').innerHTML=mine.length?mine.map(s=>(s.me==='신청'?'<b>✓</b> ':'⏳ ')+md(s.d)+' '+esc(s.t)+(s.me==='대기'?' · 대기 '+s.pos+'번':'')).join('<br>'):'<span class="sub">아직 신청한 날이 없어요.</span>';
+ $('mine').innerHTML=mine.length?mine.map(s=>(s.me==='신청'?'<b>✓</b> ':'⏳ ')+md(s.d)+' '+GN(s.s)+' ('+esc(s.t)+')'+(s.me==='대기'?' · 대기 '+s.pos+'번':'')).join('<br>'):'<span class="sub">아직 신청한 날이 없어요.</span>';
  if(!D.slots.length){
   const open=addDay(cfg.start,-cfg.ahead);
   $('days').innerHTML='<div class="box">'+(D.today<cfg.start?'오픈 짐은 <b>'+md(cfg.start).replace(/ \(.\)/,'')+'</b> 주부터 시작해요.<br>신청은 <b>'+md(open)+'</b>부터 열려요.':'지금은 열린 날짜가 없어요.')+'</div>';
@@ -111,13 +111,13 @@ function render(){
    return '<div class="day"><h2>'+md(d)+left+'</h2>'+by[d].map(s=>{
     const seats='<span class="seats" aria-hidden="true">'+Array.from({length:cfg.cap},(_,i)=>'<i class="'+(i<s.n?'f':'')+'"></i>').join('')+'</span>';
     let st=seats+s.n+'/'+cfg.cap+'명'+(s.w?' · 대기 '+s.w+'명':'');let btn;
-    const lab=md(s.d)+' '+s.t;
+    const lab=md(s.d)+' '+GN(s.s)+' '+s.t;
     if(s.me==='신청'){st='✓ 신청 완료'+' · '+s.n+'/'+cfg.cap+'명';btn=s.closed?'<button disabled>확정</button>':'<button class="cx" data-x="'+s.d+'|'+s.s+'" aria-label="'+esc(lab)+' 신청 취소">취소</button>';}
     else if(s.me==='대기'){st='⏳ 대기 '+s.pos+'번 · 자리가 나면 자동 신청';btn=s.closed?'<button disabled>마감</button>':'<button class="cx" data-x="'+s.d+'|'+s.s+'" aria-label="'+esc(lab)+' 대기 취소">대기 취소</button>';}
     else if(s.closed)btn='<button disabled>마감</button>';
     else if(s.n>=cfg.cap)btn='<button class="wt" data-b="'+s.d+'|'+s.s+'" aria-label="'+esc(lab)+' 대기 신청">대기 신청</button>';
     else btn='<button data-b="'+s.d+'|'+s.s+'" aria-label="'+esc(lab)+' 신청">신청하기</button>';
-    return '<div class="slot'+(s.me==='신청'?' on':s.me==='대기'?' wait':'')+'"><div><span class="tm">'+esc(s.t)+'</span><span class="st">'+st+'</span></div>'+btn+'</div>';}).join('')+'</div>';}).join('');
+    return '<div class="slot'+(s.me==='신청'?' on':s.me==='대기'?' wait':'')+'"><div><span class="tm"><small style="display:block;font-size:13px;font-weight:800;color:#1E4D3B">'+GN(s.s)+'</small>'+esc(s.t)+'</span><span class="st">'+st+'</span></div>'+btn+'</div>';}).join('')+'</div>';}).join('');
  }
 }
 function act(o,busyEl){

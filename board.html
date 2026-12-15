@@ -171,6 +171,7 @@ function events(){
  (D.gymCfg.slots||[]).forEach(sl=>{const d=dAdd(W,sl.dow-1);if(sl.dow<1||sl.dow>6)return;const p=sl.t.split('-');out.push({k:'gym',sl:sl,d:d,s:p[0],e:p[1],ppl:D.gym.filter(g=>g.d===d&&g.s===sl.id)});});
  return out;
 }
+const GN=s=>{const i=((D&&D.gymCfg&&D.gymCfg.slots)||[]).findIndex(x=>x.id===s);return i<0?'':String(i+1);};
 const CK=[['#정리','정리','수업 정리 보냄'],['#출석','출석','출석·특이사항 체크']];
 const ckOn=(id,d,k)=>D.att.some(a=>a['반id']===id&&a['날짜']===d&&a['학생']===k&&a['출석']==='O');
 function ended(d,e){const t=kd(new Date());if(d<t)return true;if(d>t)return false;const nm=mins(new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Seoul',hour12:false}));return nm>=(mins(e)||0);}
@@ -191,7 +192,7 @@ function render(){
   list.forEach((e,ix)=>{const top=(e.a-T0)*pp,ht=Math.max((e.b-e.a)*pp-3,24),w=100/e.n;
    const pos='top:'+top+'px;height:'+ht+'px;left:calc('+(e.l*w)+'% + 3px);right:auto;width:calc('+w+'% - 6px)';
    if(e.k==='gym'){const ins=e.ppl.filter(p=>p.st==='신청'),ws=e.ppl.filter(p=>p.st==='대기');
-    h+='<button type="button" class="ev gym" style="'+pos+'" data-g="'+d+'|'+e.sl.id+'"><span class="tm">'+esc(e.s)+'-'+esc(e.e)+'</span><span class="nm">오픈 짐 '+ins.length+'/'+D.gymCfg.cap+(ws.length?' · 대기 '+ws.length:'')+'</span>'+(D.gymCfg.live?'':'<span class="sb">학생 신청 전 (점검 중)</span>')+'<span class="ch">'+ins.map(p=>'<i>'+esc(p.n)+'</i>').join('')+'</span></button>';return;}
+    h+='<button type="button" class="ev gym" style="'+pos+'" data-g="'+d+'|'+e.sl.id+'"><span class="tm">'+esc(e.s)+'-'+esc(e.e)+'</span><span class="nm">오픈 짐 '+GN(e.sl.id)+' · '+ins.length+'/'+D.gymCfg.cap+(ws.length?' · 대기 '+ws.length:'')+'</span>'+(D.gymCfg.live?'':'<span class="sb">학생 신청 전 (점검 중)</span>')+'<span class="ch">'+ins.map(p=>'<i>'+esc(p.n)+'</i>').join('')+'</span></button>';return;}
    const c=e.c,att=D.att.filter(a=>a['반id']===c.id&&a['날짜']===d),note=e.k==='cls'?D.ex.find(x=>x['종류']==='내용'&&x['반id']===c.id&&x['날짜']===d):null,ex2=note?studs(note['학생']):[],ss=studs(c['학생']).concat(ex2.filter(n=>!studs(c['학생']).includes(n)));
    const chips=ss.map(n=>{const a=att.find(x=>x['학생']===n);const v=a?a['출석']:'';return '<i class="'+(v==='O'?'o':v==='X'?'x':v==='지각'?'l':'')+(fl(n)?' f':'')+'">'+(ex2.includes(n)?'+':'')+esc(n)+'</i>';}).join('');
    const memo=att.some(a=>a['메모'])||c['메모'];
@@ -244,16 +245,20 @@ function addMd(){openMd('<h2 id="mdT">수업 추가</h2><h3>매주 하는 수업
  '<h3>이번 주 한 번만 (보강·상담·일정)</h3><div class="fm"><label for="aD">날짜</label><input type="date" id="aD" value="'+dAdd(W,selDay)+'"><label for="aS">시간</label><div style="display:flex;gap:6px"><input type="time" id="aS"><input type="time" id="aE"></div><label for="aT">제목</label><input id="aT" placeholder="예: 키릴 면접 시험지 봐주기"><label for="aP">학생</label><input id="aP" placeholder="쉼표로"></div><div class="row"><button class="btn k" type="button" data-once="1">한 번만 추가</button></div>');}
 function addExMd(id){const e=D.ex.find(x=>x.id===id);if(!e)return;openMd('<h2 id="mdT">'+esc(e['제목'])+'</h2><div class="sub">'+DOWK[dow(e['새 날짜'])]+' '+md(e['새 날짜'])+' · '+esc(e['시작'])+'-'+esc(e['끝'])+' · 한 번만</div>'+(e['학생']?'<p>'+esc(e['학생'])+'</p>':'')+(e['메모']?'<p class="sub">'+esc(e['메모'])+'</p>':'')+'<div class="row"><button class="btn r" type="button" data-exdel="'+esc(id)+'">지우기</button></div>');}
 function gymMd(d,s){const sl=D.gymCfg.slots.find(x=>x.id===s);const ppl=D.gym.filter(g=>g.d===d&&g.s===s);
- openMd('<h2 id="mdT">패치 오픈 짐</h2><div class="sub">'+DOWK[dow(d)]+' '+md(d)+' · '+esc(sl?sl.t:'')+' · 정원 '+D.gymCfg.cap+'명'+(D.gymCfg.live?'':' · 학생 신청 열기 전(점검 중)')+'</div><h3>신청자</h3>'+(ppl.length?ppl.map(p=>'<div class="st"><div><b>'+esc(p.n)+'</b> <span class="sub">'+esc(p.c)+(p.st==='대기'?' · 대기':'')+'</span>'+shLine(p.n)+'</div></div>').join(''):'<p class="sub">아직 신청 없음</p>')+'<p class="sub">학생 넣기·빼기는 <a href="dash.html">현황판</a>의 오픈 짐 칸에서 할 수 있어요.</p>');}
-async function save(op,o,okMsg){const m=$('mmsg');if(m)m.textContent='저장 중…';const j=await post({a:'boardSave',k:KEY,op:op,o:o}).catch(()=>({ok:false,err:'연결 실패'}));
- if(!j.ok){if(m){m.textContent=j.err||'실패';m.style.color='var(--bad)';}else say(j.err||'실패',1);return null;}if(okMsg)say(okMsg);return j;}
+ openMd('<h2 id="mdT">패치 오픈 짐 '+GN(s)+'</h2><div class="sub">'+DOWK[dow(d)]+' '+md(d)+' · '+esc(sl?sl.t:'')+' · 정원 '+D.gymCfg.cap+'명'+(D.gymCfg.live?'':' · 학생 신청 열기 전(점검 중)')+'</div><h3>신청자</h3>'+(ppl.length?ppl.map(p=>'<div class="st"><div><b>'+esc(p.n)+'</b> <span class="sub">'+esc(p.c)+(p.st==='대기'?' · 대기':'')+'</span>'+shLine(p.n)+'</div></div>').join(''):'<p class="sub">아직 신청 없음</p>')+'<p class="sub">학생 넣기·빼기는 <a href="dash.html">현황판</a>의 오픈 짐 칸에서 할 수 있어요.</p>');}
+let PEND=0;const nid=()=>Array.from(crypto.getRandomValues(new Uint8Array(4)),x=>x.toString(16).padStart(2,'0')).join('');
+const upEx=v=>{const i=D.ex.findIndex(x=>x.id===v.id);if(i>=0)D.ex[i]=Object.assign({},D.ex[i],v);else D.ex.push(v);};
+// 화면은 바로 바꾸고, 서버 저장은 뒤에서 (끝나면 조용히 다시 불러와 맞춤)
+function bgSave(op,o,msg){PEND++;say(msg+' · 저장 중…');save(op,o,null,1).then(async j=>{PEND--;if(!j){say('저장 실패 · 다시 불러왔어요. 한 번 더 해 주세요',1);await load(1);return;}if(!PEND){await load(1);say(msg+' ✓');}});}
+async function save(op,o,okMsg,quiet){const m=quiet?null:$('mmsg');if(m)m.textContent='저장 중…';const j=await post({a:'boardSave',k:KEY,op:op,o:o}).catch(()=>({ok:false,err:'연결 실패'}));
+ if(!j.ok){if(m){m.textContent=j.err||'실패';m.style.color='var(--bad)';}else if(!quiet)say(j.err||'실패',1);return null;}if(okMsg)say(okMsg);return j;}
 /* ---- 이벤트 ---- */
-async function toggleCk(p){const on=ckOn(p[0],p[1],p[2]);const r=await save('att',{id:p[0],d:p[1],n:p[2],v:on?'':'O',m:''});if(!r)return false;
- D.att=D.att.filter(a=>!(a['반id']===p[0]&&a['날짜']===p[1]&&a['학생']===p[2]));if(!on)D.att.push({'반id':p[0],'날짜':p[1],'학생':p[2],'출석':'O','메모':''});render();return true;}
-document.addEventListener('click',async e=>{const ck=e.target.closest('[data-ck]');if(ck){e.stopPropagation();ck.style.opacity=.5;await toggleCk(ck.dataset.ck.split('|'));return;}
+function toggleCk(p){const on=ckOn(p[0],p[1],p[2]);
+ D.att=D.att.filter(a=>!(a['반id']===p[0]&&a['날짜']===p[1]&&a['학생']===p[2]));if(!on)D.att.push({'반id':p[0],'날짜':p[1],'학생':p[2],'출석':'O','메모':''});render();bgSave('att',{id:p[0],d:p[1],n:p[2],v:on?'':'O',m:''},on?'체크 취소':'체크했어요');return true;}
+document.addEventListener('click',async e=>{const ck=e.target.closest('[data-ck]');if(ck){e.stopPropagation();toggleCk(ck.dataset.ck.split('|'));return;}
  const b=e.target.closest('button,[data-close]');if(!b)return;const ds=b.dataset;
  if(b.id==='due'){const du=dueList();if(!du.length){say('이번 주 끝난 수업은 체크가 다 됐어요 👍');return;}const f=du[0];selDay=Math.max(0,dow(f.d)-1);render();clsMd(f.c.id,f.d);return;}
- if(ds.ckm){const p=ds.ckm.split('|');if(await toggleCk(p)){clsMd(p[0],p[1]);$('mmsg').textContent='저장했어요';$('mmsg').style.color='var(--ok)';}return;}
+ if(ds.ckm){const p=ds.ckm.split('|');toggleCk(p);clsMd(p[0],p[1]);return;}
  if(e.target===$('ovl')||ds.close){closeMd();return;}
  if(ds.c){const p=ds.c.split('|');clsMd(p[0],p[1]);return;}
  if(ds.x){addExMd(ds.x);return;}
@@ -261,17 +266,17 @@ document.addEventListener('click',async e=>{const ck=e.target.closest('[data-ck]
  if(ds.day){selDay=+ds.day;render();return;}
  if(ds.v){const box=b.parentElement,p=box.dataset.att.split('|');const on=b.getAttribute('aria-pressed')==='true';const inp=box.parentElement.querySelector('input');
   box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));if(!on)b.setAttribute('aria-pressed','true');
-  const r=await save('att',{id:p[0],d:p[1],n:p[2],v:on?'':ds.v,m:inp?inp.value:''});if(r){const a=D.att.find(x=>x['반id']===p[0]&&x['날짜']===p[1]&&x['학생']===p[2]);if(a)a['출석']=on?'':ds.v;else D.att.push({'반id':p[0],'날짜':p[1],'학생':p[2],'출석':on?'':ds.v,'메모':inp?inp.value:''});render();$('mmsg').textContent='저장했어요';$('mmsg').style.color='var(--ok)';}return;}
+  {const a=D.att.find(x=>x['반id']===p[0]&&x['날짜']===p[1]&&x['학생']===p[2]);if(a)a['출석']=on?'':ds.v;else D.att.push({'반id':p[0],'날짜':p[1],'학생':p[2],'출석':on?'':ds.v,'메모':inp?inp.value:''});render();bgSave('att',{id:p[0],d:p[1],n:p[2],v:on?'':ds.v,m:inp?inp.value:''},p[2]+' 출석 '+(on?'취소':ds.v));}return;}
  if(ds.note!=null){const p=ds.note.split('|');const v={'종류':'내용','반id':p[0],'날짜':p[1],'메모':$('nC').value.trim(),'학생':studs($('nP').value).join(', ')};if(p[2])v.id=p[2];
-  if(!v['메모']&&!v['학생']&&p[2]){if(await save('exDel',{id:p[2]},'수업 내용을 지웠어요')){closeMd();load(1);}return;}
-  if(await save('ex',v,'수업 내용을 저장했어요')){await load(1);clsMd(p[0],p[1]);$('mmsg').textContent='저장했어요';$('mmsg').style.color='var(--ok)';}return;}
- if(ds.off){const p=ds.off.split('|');if(await save('ex',{'종류':'휴강','반id':p[0],'날짜':p[1]},md(p[1])+' 휴강으로 표시했어요')){closeMd();load(1);}return;}
- if(ds.mv){const p=ds.mv.split('|');if(await save('ex',{'종류':'이동','반id':p[0],'날짜':p[1],'새 날짜':$('mvD').value,'시작':$('mvS').value,'끝':$('mvE').value},'이번 주만 옮겼어요')){closeMd();load(1);}return;}
- if(ds.exdel!=null){if(await save('exDel',{id:ds.exdel},'되돌렸어요')){closeMd();load(1);}return;}
- if(ds.save!=null){const v=formVal();if(!v['반']||!v['시작']){$('mmsg').textContent='반 이름과 시작 시간을 넣어 주세요';$('mmsg').style.color='var(--bad)';return;}if(ds.save)v.id=ds.save;if(await save('cls',v,'반 정보를 저장했어요')){closeMd();load(1);}return;}
- if(ds.cdel){if(!confirm('이 반을 보드에서 지울까요? (출석 기록은 남아요)'))return;if(await save('clsDel',{id:ds.cdel},'반을 지웠어요')){closeMd();load(1);}return;}
+  if(!v['메모']&&!v['학생']&&p[2]){D.ex=D.ex.filter(x=>x.id!==p[2]);render();closeMd();bgSave('exDel',{id:p[2]},'수업 내용을 지웠어요');return;}
+  v.id=v.id||nid();upEx(v);render();closeMd();bgSave('ex',v,'수업 내용을 저장했어요');return;}
+ if(ds.off){const p=ds.off.split('|');const v={id:nid(),'종류':'휴강','반id':p[0],'날짜':p[1]};upEx(v);closeMd();render();bgSave('ex',v,md(p[1])+' 휴강으로 표시했어요');return;}
+ if(ds.mv){const p=ds.mv.split('|');const v={id:nid(),'종류':'이동','반id':p[0],'날짜':p[1],'새 날짜':$('mvD').value,'시작':$('mvS').value,'끝':$('mvE').value};upEx(v);closeMd();render();bgSave('ex',v,'이번 주만 옮겼어요');return;}
+ if(ds.exdel!=null){D.ex=D.ex.filter(x=>x.id!==ds.exdel);closeMd();render();bgSave('exDel',{id:ds.exdel},'되돌렸어요');return;}
+ if(ds.save!=null){const v=formVal();if(!v['반']||!v['시작']){$('mmsg').textContent='반 이름과 시작 시간을 넣어 주세요';$('mmsg').style.color='var(--bad)';return;}v.id=ds.save||nid();const ci=D.classes.findIndex(x=>x.id===v.id);if(ci>=0)D.classes[ci]=Object.assign({},D.classes[ci],v);else D.classes.push(v);closeMd();render();bgSave('cls',v,(v['반']||'반')+' 저장했어요');return;}
+ if(ds.cdel){if(!confirm('이 반을 보드에서 지울까요? (출석 기록은 남아요)'))return;D.classes=D.classes.filter(x=>x.id!==ds.cdel);closeMd();render();bgSave('clsDel',{id:ds.cdel},'반을 지웠어요');return;}
  if(ds.once){const v={'종류':'추가','새 날짜':$('aD').value,'시작':$('aS').value,'끝':$('aE').value,'제목':$('aT').value.trim(),'학생':studs($('aP').value).join(', ')};if(!v['제목']||!v['시작']){$('mmsg').textContent='제목과 시작 시간을 넣어 주세요';$('mmsg').style.color='var(--bad)';return;}
-  if(await save('ex',v,'추가했어요')){closeMd();if(v['새 날짜']<W||v['새 날짜']>dAdd(W,6))W=mon(v['새 날짜']);load(1);}return;}
+  v.id=nid();upEx(v);closeMd();if(v['새 날짜']<W||v['새 날짜']>dAdd(W,6)){W=mon(v['새 날짜']);}render();bgSave('ex',v,'추가했어요');return;}
  if(ds.del){if(!confirm('이 이슈를 지울까요?'))return;D.issues=D.issues.filter(i=>i.id!==ds.del);renderIss();save('issDel',{id:ds.del});return;}
 });
 document.addEventListener('change',e=>{const t=e.target;

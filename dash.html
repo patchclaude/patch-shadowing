@@ -137,11 +137,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
 /* ---------- 패치 오픈 짐 ---------- */
 async function loadGym(){let j;try{j=await post({a:'gymDash',k:KEY});}catch(e){$('gym').innerHTML='<p class="none">연결 실패</p>';return;}
  if(!j.ok){$('gym').innerHTML='<p class="none">서버 업데이트(오픈 짐) 뒤에 보여요.</p>';return;}
- const cap=j.cfg.cap,stu=STU.filter(s=>s.s==='승인').sort((a,b)=>String(a.c+a.n).localeCompare(String(b.c+b.n),'ko'));
+ const GN=s=>{const i=j.cfg.slots.findIndex(x=>x.id===s);return i<0?'':'오픈 짐 '+(i+1)+' · ';};const cap=j.cfg.cap,stu=STU.filter(s=>s.s==='승인').sort((a,b)=>String(a.c+a.n).localeCompare(String(b.c+b.n),'ko'));
  const opts='<option value="">학생 넣기…</option>'+stu.map(s=>'<option value="'+esc(s.c)+'|'+esc(s.n)+'">'+esc(s.c)+' · '+esc(s.n)+'</option>').join('');
  const up=j.list.filter(x=>!x.past),past=j.list.filter(x=>x.past).reverse().slice(0,8);
  const card=x=>{const ins=x.ppl.filter(p=>p.st==='신청'),ws=x.ppl.filter(p=>p.st==='대기');
-  return '<div class="gs'+(x.past?' past':'')+'"><h3>'+md(x.d)+'('+DOW[new Date(x.d+'T12:00:00Z').getUTCDay()]+') '+esc(x.t)+' <span class="sub">'+ins.length+'/'+cap+'명'+(ws.length?' · 대기 '+ws.length:'')+(x.closed&&!x.past?' · 마감(확정)':'')+'</span></h3>'+
+  return '<div class="gs'+(x.past?' past':'')+'"><h3>'+GN(x.s)+md(x.d)+'('+DOW[new Date(x.d+'T12:00:00Z').getUTCDay()]+') '+esc(x.t)+' <span class="sub">'+ins.length+'/'+cap+'명'+(ws.length?' · 대기 '+ws.length:'')+(x.closed&&!x.past?' · 마감(확정)':'')+'</span></h3>'+
   (x.ppl.length?'<ul>'+x.ppl.map(p=>'<li><b>'+esc(p.n)+'</b> <span class="sub">'+esc(p.c)+'</span> '+(p.st==='대기'?'<span class="tag wait">대기</span>':'')+(x.past?'':' <button data-gx="'+x.d+'|'+x.s+'" data-c="'+esc(p.c)+'" data-n="'+esc(p.n)+'">빼기</button>')+'</li>').join('')+'</ul>':'<p class="none">아직 신청 없음</p>')+
   (x.past?'':'<select data-gi="'+x.d+'|'+x.s+'" aria-label="'+md(x.d)+' '+esc(x.t)+'에 학생 넣기">'+opts+'</select>')+'</div>';};
  $('gym').innerHTML=(up.length?up.map(card).join(''):'<p class="none">열린 날짜가 아직 없어요. '+esc(j.cfg.start)+' 주부터 시작, 2주 전부터 신청이 열려요.</p>')+(past.length?'<h3 class="sub">지난 타임</h3>'+past.map(card).join(''):'');}
