@@ -47,6 +47,10 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .foot{text-align:center;color:var(--sub);font:700 10px Montserrat,sans-serif;letter-spacing:.12em;margin-top:28px}
 .busy{opacity:.55;pointer-events:none}
 [hidden]{display:none!important}
+.k4{display:flex;gap:8px;margin:8px 0 4px}
+.k4 input{width:50px;height:58px;min-height:0;padding:0;text-align:center;font:800 28px Montserrat,ui-monospace,monospace;border:2px solid #d9d4cc;border-radius:12px;background:#fff;color:#231815}
+.k4 input:focus{outline:none;border-color:#231815;box-shadow:0 0 0 3px #FFE200}
+.k4h{font-size:13px;color:#8a8177;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -79,6 +83,16 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 
 <p class="foot">PATCH YOUR ENGLISH · CHANGE YOUR STORY</p>
 </div>
+<script>
+/* 원장님 열쇠 번호: 숫자 4칸 + 힌트. 4칸이 다 차면 go(번호) */
+function k4(el,go){el.innerHTML='<div class="k4" role="group" aria-label="원장님 열쇠 번호 4자리">'+[1,2,3,4].map(i=>'<input inputmode="numeric" autocomplete="off" aria-label="'+i+'번째 숫자">').join('')+'</div><div class="k4h">힌트: 베드로</div>';
+ const b=[...el.querySelectorAll('input')];
+ b.forEach((x,i)=>{x.addEventListener('input',()=>{const v=x.value.replace(/\D/g,'');x.value=v.slice(0,1);if(v.length>1)v.slice(1).split('').forEach((d,j)=>{if(b[i+1+j])b[i+1+j].value=d;});
+   const e=b.findIndex(y=>!y.value);if(e<0){const k=b.map(y=>y.value).join('');b.forEach(y=>y.value='');b[0].focus();go(k);}else if(x.value)b[Math.min(e,3)].focus();});
+  x.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!x.value&&i>0){e.preventDefault();b[i-1].value='';b[i-1].focus();}if(e.key==='Enter'){e.preventDefault();}});
+  x.addEventListener('focus',()=>x.select());});
+ setTimeout(()=>b[0].focus(),50);}
+</script>
 <script>
 const API='https://script.google.com/macros/s/AKfycbw6TwetDmQaXA-znQ2kQ5L51T61LYM0ix2CAWOfN_XrVPBtu8HwMXkIUW_bBYbrfzhk/exec';
 const $=id=>document.getElementById(id);
@@ -130,7 +144,7 @@ function act(o,busyEl){
 function who(){return U.m?{k:KEY}:{c:U.c,n:U.n,t:U.t};}
 function need(k){
  $('app').hidden=true;$('need').hidden=false;say('');
- if(k==='key'){$('need').innerHTML='<label for="tk"><b>원장님 열쇠 번호</b>(현황판과 같은 번호)를 넣으면 점검할 수 있어요.</label><br><br><input id="tk" type="password" style="min-height:44px;border:2px solid var(--line);border-radius:10px;padding:6px 10px;font-size:16px"> <button type="button" id="tkGo" style="min-height:44px;border-radius:10px;border:0;background:var(--yel);font-weight:800;padding:0 14px">열기</button>';$('tkGo').onclick=()=>{KEY=$('tk').value.trim();if(KEY)start();};return;}
+ if(k==='key'){$('need').innerHTML='<b>원장님 열쇠 번호</b>(현황판과 같은 숫자 4자리)를 넣으면 점검할 수 있어요.<div id="k4box" style="display:flex;flex-direction:column;align-items:center"></div>';k4($('k4box'),k=>{KEY=k;start();});return;}
  if(k==='soon'){$('need').innerHTML='<b style="font-size:18px">🏋 2027년 1월 시작 예정</b><br><br>패치 오픈 짐은 2027년 1월에 문을 열어요.<br>신청이 열리면 원장님이 알려 드릴게요!<br><br><a href="index.html">◀ 쉐도잉 미션으로</a>';return;}
  $('need').innerHTML='오픈 짐은 쉐도잉 미션 계정으로 신청해요.<br><br><a href="index.html">로그인하러 가기 ▶</a>';
 }
