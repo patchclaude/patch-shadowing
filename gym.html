@@ -38,10 +38,6 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .slot button.cx{background:var(--bg);color:var(--bad);border:2px solid var(--bad)}
 .slot button.wt{background:var(--bg);color:var(--ink);border:2px solid var(--ink)}
 .slot button:disabled{background:var(--line);color:var(--sub);border:0}
-.reg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.reg button{min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 14px "Noto Sans KR",sans-serif;line-height:1.3}
-.reg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.reg button[aria-pressed=true]::after{content:" ✓"}
 .sub{color:var(--sub);font-size:14px}
 .msg{min-height:24px;margin:8px 0;font-weight:700;font-size:15px}
 .msg.err{color:var(--bad)}.msg.good{color:var(--ok)}
@@ -76,9 +72,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px}
  <span class="step">날짜와 타임을 골라 주세요</span>
  <div id="days"></div>
 
- <span class="step">매주 정기 신청</span>
- <p class="sub" style="margin:0 0 8px">매주 같은 타임에 오면 습관이 돼요. 켜 두면 열리는 날짜마다 자동으로 신청돼요. 못 오는 날은 위에서 그날만 취소하면 돼요.</p>
- <div class="reg" id="reg"></div>
+
 </div>
 
 <p class="foot">PATCH YOUR ENGLISH · CHANGE YOUR STORY</p>
@@ -104,7 +98,7 @@ function rules(cfg){
 function render(){
  const cfg=D.cfg;rules(cfg);
  const mine=D.slots.filter(s=>s.me);
- $('mine').innerHTML=mine.length?mine.map(s=>(s.me==='신청'?'<b>✓</b> ':'⏳ ')+md(s.d)+' '+esc(s.t)+(s.me==='대기'?' · 대기 '+s.pos+'번':'')+(s.reg?' · 정기':'')).join('<br>'):'<span class="sub">아직 신청한 날이 없어요.</span>';
+ $('mine').innerHTML=mine.length?mine.map(s=>(s.me==='신청'?'<b>✓</b> ':'⏳ ')+md(s.d)+' '+esc(s.t)+(s.me==='대기'?' · 대기 '+s.pos+'번':'')).join('<br>'):'<span class="sub">아직 신청한 날이 없어요.</span>';
  if(!D.slots.length){
   const open=addDay(cfg.start,-cfg.ahead);
   $('days').innerHTML='<div class="box">'+(D.today<cfg.start?'오픈 짐은 <b>'+md(cfg.start).replace(/ \(.\)/,'')+'</b> 주부터 시작해요.<br>신청은 <b>'+md(open)+'</b>부터 열려요.':'지금은 열린 날짜가 없어요.')+'</div>';
@@ -116,14 +110,13 @@ function render(){
     const seats='<span class="seats" aria-hidden="true">'+Array.from({length:cfg.cap},(_,i)=>'<i class="'+(i<s.n?'f':'')+'"></i>').join('')+'</span>';
     let st=seats+s.n+'/'+cfg.cap+'명'+(s.w?' · 대기 '+s.w+'명':'');let btn;
     const lab=md(s.d)+' '+s.t;
-    if(s.me==='신청'){st='✓ 신청 완료'+(s.reg?' (정기)':'')+' · '+s.n+'/'+cfg.cap+'명';btn=s.closed?'<button disabled>확정</button>':'<button class="cx" data-x="'+s.d+'|'+s.s+'" aria-label="'+esc(lab)+' 신청 취소">취소</button>';}
+    if(s.me==='신청'){st='✓ 신청 완료'+' · '+s.n+'/'+cfg.cap+'명';btn=s.closed?'<button disabled>확정</button>':'<button class="cx" data-x="'+s.d+'|'+s.s+'" aria-label="'+esc(lab)+' 신청 취소">취소</button>';}
     else if(s.me==='대기'){st='⏳ 대기 '+s.pos+'번 · 자리가 나면 자동 신청';btn=s.closed?'<button disabled>마감</button>':'<button class="cx" data-x="'+s.d+'|'+s.s+'" aria-label="'+esc(lab)+' 대기 취소">대기 취소</button>';}
     else if(s.closed)btn='<button disabled>마감</button>';
     else if(s.n>=cfg.cap)btn='<button class="wt" data-b="'+s.d+'|'+s.s+'" aria-label="'+esc(lab)+' 대기 신청">대기 신청</button>';
     else btn='<button data-b="'+s.d+'|'+s.s+'" aria-label="'+esc(lab)+' 신청">신청하기</button>';
     return '<div class="slot'+(s.me==='신청'?' on':s.me==='대기'?' wait':'')+'"><div><span class="tm">'+esc(s.t)+'</span><span class="st">'+st+'</span></div>'+btn+'</div>';}).join('')+'</div>';}).join('');
  }
- $('reg').innerHTML=cfg.slots.map(s=>'<button type="button" data-r="'+s.id+'" aria-pressed="'+(D.reg.indexOf(s.id)>=0)+'">매주 '+DOW[s.dow]+'<br>'+esc(s.t)+'</button>').join('');
 }
 function act(o,busyEl){
  if(busyEl)busyEl.classList.add('busy');say('잠깐만요…');
@@ -140,7 +133,6 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.b){const p=b.dataset.b.split('|');act({a:'gymBook',d:p[0],s:p[1]},b);}
  else if(b.dataset.x){const p=b.dataset.x.split('|');act({a:'gymCancel',d:p[0],s:p[1]},b);}
- else if(b.dataset.r){act({a:'gymReg',s:b.dataset.r,on:b.getAttribute('aria-pressed')!=='true'},b);}
 });
 if(!U||!U.t)need('login');
 else if(U.m)need('master');
