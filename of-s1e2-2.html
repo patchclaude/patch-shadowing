@@ -59,9 +59,13 @@ h1 b{background:var(--yel);color:#231815;padding:0 6px;border-radius:4px}
 .rep{font-size:14px;color:var(--blu);font-weight:700;margin-left:auto}
 .ctl{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px;margin-top:10px}
 button{font:inherit;color:inherit;cursor:pointer}
-.big{height:56px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:16px}
+.big{height:56px;border-radius:14px;line-height:1.15;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:16px}
 .big.main{background:var(--blu);border-color:var(--blu);color:#fff;font-size:18px}
 .big:disabled{opacity:.4;cursor:not-allowed}
+.hk{display:block;font:600 11px/1.2 system-ui,sans-serif;opacity:.72;margin-top:3px;letter-spacing:.02em}
+.hk b{display:inline-block;min-width:16px;padding:0 4px;border:1px solid currentColor;border-radius:4px;font-weight:800}
+.mt{display:flex;flex-direction:column;align-items:center}
+@media (hover:none) and (pointer:coarse){.hk{display:none}}
 .panel{margin-top:10px;border-radius:14px;padding:14px;background:var(--card)}
 .panel[hidden]{display:none}
 .dict{font:600 18px/2.1 Montserrat,"Noto Sans KR",sans-serif;margin:0}
@@ -168,9 +172,9 @@ body{padding-bottom:64px}
 <div class="stat"><span class="who" id="who"></span><span id="pos"></span><span class="rep" id="rep" aria-live="polite"></span></div>
 
 <div class="ctl">
-  <button class="big" id="prev" type="button" aria-label="이전 문장">◀ 이전</button>
-  <button class="big main" id="play" type="button">▶ 듣기</button>
-  <button class="big" id="next" type="button" aria-label="다음 문장">다음 ▶</button>
+  <button class="big" id="prev" type="button" aria-label="이전 문장">◀ 이전<span class="hk" aria-hidden="true"><b>A</b></span></button>
+  <button class="big main" id="play" type="button"><span id="playT">▶ 듣기</span><span class="hk" aria-hidden="true"><b>S</b> · 멈춤 <b>Space</b></span></button>
+  <button class="big" id="next" type="button" aria-label="다음 문장">다음 ▶<span class="hk" aria-hidden="true"><b>D</b></span></button>
 </div>
 
 <div class="panel" id="pd">
@@ -181,11 +185,11 @@ body{padding-bottom:64px}
 
 <div class="panel" id="pm" hidden>
   <div class="ladder" id="ladder" role="group" aria-label="미믹킹 단계"></div>
-  <button class="mic" id="mic" type="button"><i class="lvl" id="lvl"></i><span class="dot"></span><span id="micT">도전! (녹음)</span></button>
+  <button class="mic" id="mic" type="button"><i class="lvl" id="lvl"></i><span class="dot"></span><span class="mt"><span id="micT">도전! (녹음)</span><span class="hk" aria-hidden="true"><b>F</b></span></span></button>
   <div class="meter"><span>마이크</span><div class="bar"><i id="mbar"></i></div><b id="mtx">녹음하면 움직여요</b></div>
   <div class="mhelp" id="mhelp" hidden role="alert"></div>
   <p class="mtip" id="mtip">🎭 캐릭터처럼! 말의 <b>높낮이·어조·호흡</b>(쉬는 곳)까지 최대한 똑같이 따라 해요. 처음엔 영어 자막을 보며 읽어도 좋아요.</p>
-  <button class="tog" id="entog" type="button" aria-pressed="false">영어 자막 보기</button>
+  <button class="tog" id="entog" type="button" aria-pressed="false">영어 자막 보기<span class="hk" aria-hidden="true"><b>E</b></span></button>
   <div class="res" id="res" aria-live="polite">
     <div class="sc"><span class="num" id="num"></span><span class="msg" id="msg"></span></div>
     <p class="words" id="words"></p>
@@ -355,7 +359,7 @@ function show(){const s=S[st.i];
  $('c0').textContent=cnt(0)+'/'+S.length;$('c1').textContent=mimOpen()?(MS()+1)+'단계 '+cnt(1)+'/'+S.length:'🔒';
  $('tab0').setAttribute('aria-selected',String(st.step===0));$('tab1').setAttribute('aria-selected',String(st.step===1));$('tab1').disabled=!mimOpen();
  document.querySelectorAll('#dots button').forEach((b,i)=>{b.classList.toggle('ok',done(st.step,i));b.classList.toggle('cur',i===st.i);b.disabled=!canGo(i);});
- $('play').textContent=playing?'■ 멈춤':'▶ 듣기';
+ $('playT').textContent=playing?'■ 멈춤':'▶ 듣기';
  $('prev').disabled=st.i===0;$('next').disabled=!(st.i<S.length-1&&(MASTER||done(st.step,st.i)));
  $('pd').hidden=st.step!==0;$('pm').hidden=st.step!==1;
  $('entog').setAttribute('aria-pressed',String(st.en));$('entog').hidden=LV[MS()].msub!=='none';
