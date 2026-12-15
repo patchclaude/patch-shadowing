@@ -118,6 +118,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 .box h2{font-size:21px;margin:0 0 6px}
 .box p{margin:0 0 14px;color:var(--sub);font-size:14px}
 .lvl-pick{display:grid;gap:8px}
+.ladder{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.ladder button{position:relative;overflow:hidden;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:6px 4px 9px;text-align:center;min-height:52px;font:inherit;color:inherit}
+.ladder button b{display:block;font-size:15px}
+.ladder button em{display:block;font-style:normal;font-size:11px;font-weight:700;color:var(--blu)}
+.ladder button span{display:block;font-size:11px;color:var(--sub);line-height:1.3}
+.ladder button i{position:absolute;left:0;bottom:0;height:5px;background:var(--blu)}
+.ladder button[aria-pressed=true]{border-color:var(--blu);background:var(--card)}
+.ladder button:disabled{opacity:.5}
+.ladder button:focus-visible{outline:3px solid var(--pnk);outline-offset:2px}
+.mtip{margin:8px 2px 0;font-size:14px;line-height:1.5;color:var(--sub)}
+.mtip b{color:var(--ink,inherit)}
 .lvl-pick button{border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 14px;text-align:left;min-height:64px}
 .lvl-pick button b{display:block;font-size:18px}
 .lvl-pick button span{font-size:13px;color:var(--sub)}
@@ -147,8 +158,8 @@ body{padding-bottom:64px}
 <header><h1><a class="home" href="./" aria-label="회차 목록으로">◀</a> <b>PATCH</b> 쉐도잉 미션<span class="ep">미드 모던패밀리 S1E6_2</span></h1><button class="lvbtn" id="lvbtn" type="button" aria-label="레벨 바꾸기"></button></header>
 
 <div class="tabs" role="tablist">
-  <button type="button" role="tab" id="tab0">1 딕테이션<small id="c0"></small></button>
-  <button type="button" role="tab" id="tab1">2 미믹킹<small id="c1"></small></button>
+  <button type="button" role="tab" id="tab0">딕테이션<small id="c0"></small></button>
+  <button type="button" role="tab" id="tab1">미믹킹<small id="c1"></small></button>
 </div>
 <div class="dots" id="dots"></div>
 
@@ -169,9 +180,11 @@ body{padding-bottom:64px}
 </div>
 
 <div class="panel" id="pm" hidden>
+  <div class="ladder" id="ladder" role="group" aria-label="미믹킹 단계"></div>
   <button class="mic" id="mic" type="button"><i class="lvl" id="lvl"></i><span class="dot"></span><span id="micT">도전! (녹음)</span></button>
   <div class="meter"><span>마이크</span><div class="bar"><i id="mbar"></i></div><b id="mtx">녹음하면 움직여요</b></div>
   <div class="mhelp" id="mhelp" hidden role="alert"></div>
+  <p class="mtip" id="mtip">🎭 캐릭터처럼! 말의 <b>높낮이·어조·호흡</b>(쉬는 곳)까지 최대한 똑같이 따라 해요. 처음엔 영어 자막을 보며 읽어도 좋아요.</p>
   <button class="tog" id="entog" type="button" aria-pressed="false">영어 자막 보기</button>
   <div class="res" id="res" aria-live="polite">
     <div class="sc"><span class="num" id="num"></span><span class="msg" id="msg"></span></div>
@@ -185,7 +198,7 @@ body{padding-bottom:64px}
 
 <div class="row"><div class="lab">속도 (내 레벨보다 느리게는 안 돼요)</div><div class="seg" id="spd"></div></div>
 
-<p class="note">1단계 딕테이션: 듣고 빈칸을 채워요. 모르겠으면 ‘답 보기’. 24문장을 다 채우면 2단계 미믹킹이 열려요. 2단계 미믹킹: 듣고 ‘도전’을 눌러 따라 말해요. 80% 이상이면 통과! 녹음은 크롬(안드로이드·PC)이나 사파리(아이폰)에서 해 주세요. 카카오톡 안에서 열렸다면 ‘다른 브라우저로 열기’를 눌러 주세요.</p>
+<p class="note">딕테이션: 듣고 빈칸을 채워요. 모르겠으면 ‘답 보기’. 24문장을 다 채우면 미믹킹이 열려요. 미믹킹: 듣고 ‘도전’을 눌러 따라 말해요. 미믹킹은 1단계(0.5배·영어+한국어 자막) · 2단계(0.75배·영어 자막) · 3단계(1배·자막 없음)가 있고, 내 레벨 단계(초급 1 · 초중급 2 · 중급 3)를 통과하면 회차 완료예요. 막히면 ‘영어 자막 보기’를 켜도 돼요. 80% 이상이면 통과! 녹음은 크롬(안드로이드·PC)이나 사파리(아이폰)에서 해 주세요. 카카오톡 안에서 열렸다면 ‘다른 브라우저로 열기’를 눌러 주세요.</p>
 </div>
 
 <div class="ovl" id="lvo" role="dialog" aria-modal="true" aria-labelledby="lvt">
@@ -194,10 +207,11 @@ body{padding-bottom:64px}
     <h2 id="lvt">당신의 실력을 골라 주세요</h2>
     <p>고르면 바로 시작해요. 레벨마다 빈칸 수, 자막, 속도가 달라요. 진행 기록은 레벨별로 따로 저장돼요.</p>
     <div class="lvl-pick" id="lvpick">
-      <button type="button" data-v="0"><b>초급</b><span>딕테이션: 빈칸 50% · 한국어 자막 · 0.5배 / 미믹킹: 0.5배 · 영어+한국어 자막</span></button>
-      <button type="button" data-v="1"><b>초중급</b><span>딕테이션: 빈칸 70% · 한국어 자막 · 0.75배 / 미믹킹: 0.75배 · 영어 자막</span></button>
-      <button type="button" data-v="2"><b>중급</b><span>딕테이션: 전부 빈칸 · 자막 없음 · 1배 / 미믹킹: 1배 · 자막 없음</span></button>
+      <button type="button" data-v="0"><b>초급</b><span>딕테이션: 빈칸 50% · 한국어 자막 · 0.5배</span></button>
+      <button type="button" data-v="1"><b>초중급</b><span>딕테이션: 빈칸 70% · 한국어 자막 · 0.75배</span></button>
+      <button type="button" data-v="2"><b>중급</b><span>딕테이션: 전부 빈칸 · 자막 없음 · 1배</span></button>
     </div>
+    <p class="mtip" style="text-align:center">딕테이션은 내 레벨로 한 번! 미믹킹은 초급 1단계 · 초중급 2단계 · 중급 3단계가 ‘내 단계’예요. 그 위는 보너스!</p>
   </div>
 </div>
 
@@ -230,7 +244,8 @@ body{padding-bottom:64px}
     <h2 id="ct">모던패밀리 S1E6_2 미션 클리어!</h2>
     <p id="cd"></p>
     <button class="big main" id="cclose" type="button">확인</button>
-    <button class="big" id="creset" type="button">이 레벨 처음부터 다시</button>
+    <button class="big main" id="cnext" type="button" hidden>다음 단계 도전 ▶</button>
+    <button class="big" id="creset" type="button">이 단계 처음부터 다시</button>
   </div>
 </div>
 
@@ -272,14 +287,15 @@ if(!U||!U.t){location.replace('./');throw new Error('login');}
 const MASTER=!!U.m; /* 수업용 마스터: 기록 저장·전송 안 함, 들어올 때마다 새로 시작, 모든 문장·미믹킹 열림 */
 const K='patch-mission-'+EP+':'+U.c+'|'+U.n;
 document.querySelector('header .ep').textContent+=' · '+U.n;
-let st={lv:-1,step:0,i:0,spd:0,en:false,p:{}};
+let st={lv:-1,ms:null,step:0,i:0,spd:0,en:false,p:{}};
 if(!MASTER){try{Object.assign(st,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}}
 if(!st.p||typeof st.p!=='object')st.p={};
 const save=()=>{if(MASTER)return;st.u=Date.now();try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}sched();};
 let EVQ=[],syncT=null;
 function ev(k,v){try{const dd=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});st.days=st.days||[];if(st.days[st.days.length-1]!==dd){st.days.push(dd);if(st.days.length>400)st.days.shift();}}catch(_){}EVQ.push({time:new Date().toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,16),lv:L().n,step:st.step===0?'딕테이션':'미믹킹',i:st.i,k:k,v:v});sched();}
-function summ(){const g=prog(),sum=o=>Object.values(o||{}).reduce((a,b)=>a+Number(b||0),0),bs=Object.values(g.best||{});
- return {lv:L().n,n:S.length,d:g.d.length,m:g.m.length,avg:bs.length?Math.round(bs.reduce((a,b)=>a+b,0)/bs.length):'',rv:sum(g.rv),wr:sum(g.wr),tries:sum(g.tr)};}
+function summ(){const g=null,sum=o=>Object.values(o||{}).reduce((a,b)=>a+Number(b||0),0),bs=Object.values(B(MYS()).best||{});
+ const gd=B(st.lv),gm=B(MYS());
+ return {lv:L().n,ms:MS()+1,n:S.length,d:gd.d.length,m:gm.m.length,avg:bs.length?Math.round(bs.reduce((a,b)=>a+b,0)/bs.length):'',rv:sum(gd.rv),wr:sum(gd.wr),tries:sum(gm.tr)};}
 function body(){return JSON.stringify({a:'save',c:U.c,n:U.n,t:U.t,ep:EP,sum:summ(),st:st,ev:EVQ.splice(0)});}
 function sched(){clearTimeout(syncT);syncT=setTimeout(flush,1500);}
 function flush(){clearTimeout(syncT);if(st.lv<0||MASTER)return;const b=body();fetch(API,{method:'POST',body:b}).then(r=>r.json()).then(j=>{if(!j.ok&&j.err==='login'){localStorage.removeItem('patch-user');location.replace('./');}}).catch(()=>{});}
@@ -291,13 +307,22 @@ if(!MASTER)fetch(API,{method:'POST',body:JSON.stringify({a:'load',c:U.c,n:U.n,t:
 let P=null,ready=false,curVid=null,playing=false,tick=null,rec=null,recOn=false,AC=null,meter=null,noMeter=false;
 const esc=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML;};
 const L=()=>LV[Math.max(0,st.lv)];
-function prog(){const k=String(st.lv);if(!st.p[k])st.p[k]={d:[],dv:{},m:[],best:{},clearedAt:''};const g=st.p[k];g.rv=g.rv||{};g.wr=g.wr||{};g.tr=g.tr||{};g.rw=g.rw||{};g.mw=g.mw||{};return g;}
-const done=(step,i)=>(step===0?prog().d:prog().m).includes(i);
-const cnt=step=>(step===0?prog().d:prog().m).length;
+const MSD=['0.5배 · 영어+한국어 자막','0.75배 · 영어 자막','1배 · 자막 없음'];
+function B(l){const k=String(Math.max(0,l));if(!st.p[k])st.p[k]={d:[],dv:{},m:[],best:{},clearedAt:''};const g=st.p[k];g.d=g.d||[];g.dv=g.dv||{};g.m=g.m||[];g.best=g.best||{};g.rv=g.rv||{};g.wr=g.wr||{};g.tr=g.tr||{};g.rw=g.rw||{};g.mw=g.mw||{};return g;}
+/* 딕테이션은 내 레벨(st.lv) 칸, 미믹킹은 단계(st.ms: 0=1단계 0.5배 영+한, 1=2단계 0.75배 영어, 2=3단계 1배 자막 없음) 칸에 기록 */
+/* 내 단계 = 내 레벨(초급 1단계, 초중급 2단계, 중급 3단계)에서 시작·그 단계 통과 = 회차 완료. 아래 단계는 연습용으로 열림, 위 단계는 보너스(앞 단계 통과 후) */
+const MYS=()=>Math.max(0,st.lv);
+const MS=()=>Math.min(2,Math.max(0,st.ms==null?MYS():st.ms));
+function prog(){return B(st.step===1?MS():st.lv);}
+const done=(step,i)=>(step===0?B(st.lv).d:B(MS()).m).includes(i);
+const cnt=step=>(step===0?B(st.lv).d:B(MS()).m).length;
 const firstOpen=step=>{for(let i=0;i<S.length;i++)if(!done(step,i))return i;return S.length-1;};
 const canGo=i=>i>=0&&i<S.length&&(MASTER||done(st.step,i)||i<=firstOpen(st.step));
-const mimOpen=()=>MASTER||cnt(0)===S.length;
-const minSpd=()=>st.step===0?L().dspd:L().mspd;
+const stClear=k=>{const g=st.p[String(k)];return !!(g&&g.m&&g.m.length===S.length);};
+/* 딕테이션은 한 번만: 어느 레벨이든 딕테이션을 다 했거나 미믹킹 기록이 있으면 미믹킹 열림 */
+const mimOpen=()=>MASTER||Object.values(st.p||{}).some(g=>g&&((g.d||[]).length===S.length||(g.m||[]).length>0));
+const stOpen=k=>MASTER||k<=MYS()||stClear(k-1);
+const minSpd=()=>st.step===0?L().dspd:LV[MS()].mspd;
 const spd=()=>Math.max(st.spd||0,minSpd());
 
 /* ---------- 소리 ---------- */
@@ -314,7 +339,7 @@ $('dots').innerHTML=S.map((s,i)=>'<button type="button" data-i="'+i+'" aria-labe
 
 function subHTML(){const s=S[st.i];let mode;
  if(st.step===0)mode=done(0,st.i)?'both':L().dsub;
- else{mode=L().msub;if(st.en)mode=mode==='both'||mode==='ko'?'both':'en';}
+ else{mode=LV[MS()].msub;if(st.en)mode=mode==='both'||mode==='ko'?'both':'en';}
  const en=mode==='both'||mode==='en',ko=mode==='both'||mode==='ko';
  return (en?'<span>'+esc(s[4])+'</span>':'')+(ko?'<span class="k">'+esc(s[5])+'</span>':'');}
 function show(){const s=S[st.i];
@@ -322,13 +347,14 @@ function show(){const s=S[st.i];
  $('lvbtn').textContent=L().n+' ▾';
  $('who').textContent=s[3];$('pos').textContent=(st.i+1)+' / '+S.length+(done(st.step,st.i)?' · 완료 ✓':'');
  $('sub').innerHTML=subHTML();
- $('c0').textContent=cnt(0)+'/'+S.length;$('c1').textContent=mimOpen()?cnt(1)+'/'+S.length:'🔒';
+ $('c0').textContent=cnt(0)+'/'+S.length;$('c1').textContent=mimOpen()?(MS()+1)+'단계 '+cnt(1)+'/'+S.length:'🔒';
  $('tab0').setAttribute('aria-selected',String(st.step===0));$('tab1').setAttribute('aria-selected',String(st.step===1));$('tab1').disabled=!mimOpen();
  document.querySelectorAll('#dots button').forEach((b,i)=>{b.classList.toggle('ok',done(st.step,i));b.classList.toggle('cur',i===st.i);b.disabled=!canGo(i);});
  $('play').textContent=playing?'■ 멈춤':'▶ 듣기';
  $('prev').disabled=st.i===0;$('next').disabled=!(st.i<S.length-1&&(MASTER||done(st.step,st.i)));
  $('pd').hidden=st.step!==0;$('pm').hidden=st.step!==1;
- $('entog').setAttribute('aria-pressed',String(st.en));$('entog').hidden=L().msub==='both';
+ $('entog').setAttribute('aria-pressed',String(st.en));$('entog').hidden=LV[MS()].msub!=='none';
+ $('ladder').innerHTML=LV.map((v,k)=>{const n=(B(k).m||[]).length,op=stOpen(k),cl=n===S.length;return '<button type="button" data-k="'+k+'" aria-pressed="'+(k===MS())+'"'+(op?'':' disabled')+'><b>'+(op?'':'🔒 ')+(k+1)+'단계'+(cl?' ✓':'')+'</b><em>'+(k<MYS()?'연습':k===MYS()?'내 단계':'보너스')+'</em><span>'+MSD[k]+'</span><i style="width:'+Math.round(100*n/S.length)+'%"></i></button>';}).join('');
  $('keys').innerHTML=st.step===0?'키보드: 빈칸에서 <b>Enter</b> 확인 · <b>Shift+Enter</b> 다시 듣기 · 빈칸 밖에서 <b>A</b> 이전 · <b>S</b> 듣기 · <b>D</b> 다음':'키보드: <b>A</b> 이전 · <b>S</b> 듣기 · <b>D</b> 다음 · <b>F</b> 도전(녹음) · <b>E</b> 영어 자막 · <b>R</b> 내 목소리 비교 · <b>Space</b> 멈춤 (한글 상태에서도 돼요)';
  speedSeg();}
 function repText(t){$('rep').textContent=t;}
@@ -437,7 +463,9 @@ $('cBoth').onclick=cmpBoth;
 /* ---------- 미믹킹 녹음 ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function micLabel(t){$('micT').textContent=t;}
-function stopRec(){if(rec&&recOn){try{rec.stop();}catch(e){}}}
+let recWant=false,recEnd=0,recTick=null;
+function stopRec(){recWant=false;clearInterval(recTick);if(rec){try{rec.stop();}catch(e){}}}
+const recSecs=s=>Math.max(5,Math.ceil((s[2]-s[1])/spd()*1.5));
 function micHelp(code){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const h=$('mhelp');h.hidden=false;
  const crios=/CriOS/.test(navigator.userAgent);
@@ -446,25 +474,36 @@ function micHelp(code){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(
  :'<b>마이크를 허용해 주세요</b><ol><li>주소창 왼쪽 자물쇠(또는 설정) 아이콘 → 권한 → 마이크 <b style="display:inline">허용</b></li><li>휴대폰 설정 → 앱 → Chrome → 권한 → 마이크 허용</li><li>새로고침 후 다시 ‘도전’</li></ol><small>오류: '+code+'</small>';}
 function challenge(){
  if(st.step!==1)return;
- if(recOn){stopRec();return;}
+ if(recOn||recWant){stopRec();return;}
  if(!SR){micLabel('이 브라우저는 녹음이 안 돼요');repText('크롬이나 사파리로 열어 주세요');return;}
  ac();if(playing)stop();$('veil').hidden=true;
- const s=S[st.i];let best={pct:-1,hit:[]},bestSaid='',gotAny=false,errAudio=false;
- rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.maxAlternatives=5;rec.continuous=false;
- rec.onstart=()=>{recOn=true;$('mhelp').hidden=true;$('mic').classList.add('on');micLabel('듣는 중… 말해 보세요 (누르면 끝)');hideRes();meterStart();};
- rec.onresult=e=>{let fin=[''],inter='';
-  for(let k=0;k<e.results.length;k++){const R=e.results[k];
-   if(R.isFinal){const alts=[];for(let a=0;a<R.length;a++)alts.push(R[a].transcript);fin=fin.flatMap(f=>alts.map(x=>(f+' '+x).trim()));}
-   else inter+=R[0].transcript;}
-  for(const f of fin){const said=(f+' '+inter).trim();if(!said)continue;gotAny=true;const r=score(s[4],said);if(r.pct>best.pct){best=r;bestSaid=said;}}
-  $('heard').textContent='들린 말: '+bestSaid;};
- rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){repText('마이크·음성 인식 허용이 필요해요');micHelp(e.error);}else if(e.error==='no-speech')repText('소리가 안 들렸어요');else if(e.error==='audio-capture'){errAudio=true;repText('마이크를 못 썼어요');}else if(e.error==='network')repText('인터넷 연결을 확인해 주세요');else repText('녹음 오류: '+e.error);};
- rec.onend=()=>{recOn=false;meterStop();$('mic').classList.remove('on');micLabel('다시 도전! (녹음)');
+ const s=S[st.i];let best={pct:-1,hit:[]},bestSaid='',gotAny=false,errAudio=false,fatal=false,acc=[''],sess=[''],noSpeech=false,mOn=false;
+ /* 녹음 시간 = 이 문장 영상 길이(지금 속도) × 1.5, 최소 5초. 브라우저가 말이 멈췄다고 일찍 끝내도 시간이 남으면 이어서 들음 */
+ recWant=true;recEnd=Date.now()+recSecs(s)*1000;hideRes();
+ const label=()=>{const left=Math.max(0,Math.ceil((recEnd-Date.now())/1000));micLabel('듣는 중… '+left+'초 (누르면 끝)');if(left<=0)stopRec();};
+ clearInterval(recTick);recTick=setInterval(label,250);
+ const finish=()=>{recWant=false;clearInterval(recTick);meterStop();$('mic').classList.remove('on');micLabel('다시 도전! (녹음)');
   if(errAudio&&!noMeter){noMeter=true;$('mtx').textContent='이 기기에선 게이지 없이 녹음해요';repText('한 번 더 눌러 주세요');return;}
-  if(!gotAny)return;showRes(s[4],bestSaid,best);const pg=prog();pg.best[st.i]=Math.max(pg.best[st.i]||0,best.pct);pg.tr[st.i]=(pg.tr[st.i]||0)+1;if(best.pct<PASS){const TW=words(s[4]);pg.mw[st.i]=TW.filter((w,k)=>!best.hit[k]).slice(0,10);}ev('도전',best.pct);if(best.pct>=PASS&&!done(1,st.i))ev('통과',best.pct);
+  if(!gotAny){if(noSpeech&&!fatal)repText('소리가 안 들렸어요');return;}
+  showRes(s[4],bestSaid,best);const pg=prog();pg.best[st.i]=Math.max(pg.best[st.i]||0,best.pct);pg.tr[st.i]=(pg.tr[st.i]||0)+1;if(best.pct<PASS){const TW=words(s[4]);pg.mw[st.i]=TW.filter((w,k)=>!best.hit[k]).slice(0,10);}ev('도전',best.pct);if(best.pct>=PASS&&!done(1,st.i))ev('통과',best.pct);
   if(best.pct>=PASS){sPass();if(!done(1,st.i)){pg.m.push(st.i);repText('통과!');if(pg.m.length===S.length&&!pg.clearedAt)pg.clearedAt=new Date().toLocaleString('ko-KR');save();show();if(pg.m.length===S.length)setTimeout(openClear,700);}else{save();show();}}
   else{save();show();}};
- try{rec.start();}catch(e){repText('녹음을 시작하지 못했어요');}
+ const session=()=>{
+  rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.maxAlternatives=5;rec.continuous=false;sess=acc.slice();
+  rec.onstart=()=>{recOn=true;$('mhelp').hidden=true;$('mic').classList.add('on');label();if(!mOn){mOn=true;meterStart();}};
+  rec.onresult=e=>{let fin=acc.slice(),inter='';
+   for(let k=0;k<e.results.length;k++){const R=e.results[k];
+    if(R.isFinal){const alts=[];for(let a=0;a<R.length;a++)alts.push(R[a].transcript);fin=fin.flatMap(f=>alts.map(x=>(f+' '+x).trim())).slice(0,40);}
+    else inter+=R[0].transcript;}
+   sess=fin;
+   for(const f of fin){const said=(f+' '+inter).trim();if(!said)continue;gotAny=true;const r=score(s[4],said);if(r.pct>best.pct){best=r;bestSaid=said;}}
+   $('heard').textContent='들린 말: '+bestSaid;};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){fatal=true;repText('마이크·음성 인식 허용이 필요해요');micHelp(e.error);}else if(e.error==='no-speech')noSpeech=true;else if(e.error==='aborted'){}else if(e.error==='audio-capture'){fatal=true;errAudio=true;repText('마이크를 못 썼어요');}else if(e.error==='network'){fatal=true;repText('인터넷 연결을 확인해 주세요');}else{fatal=true;repText('녹음 오류: '+e.error);}};
+  rec.onend=()=>{recOn=false;acc=sess;
+   if(recWant&&!fatal&&best.pct<PASS&&Date.now()<recEnd-400){try{session();return;}catch(e){}}
+   finish();};
+  rec.start();};
+ try{session();}catch(e){recWant=false;clearInterval(recTick);repText('녹음을 시작하지 못했어요');}
 }
 /* ---------- 오류 보고 (기록 탭에 '오류보고' 이벤트로 저장) ---------- */
 let rptKind='',lastHeard='';
@@ -479,11 +518,16 @@ $('rptSend').onclick=()=>{const m=$('rptM').value.trim();if(!rptKind&&!m){$('rpt
  const v='['+(rptKind||'기타')+'] '+($('rptSent').checked?'(이 문장) ':'(앱) ')+m+(st.step===1&&heard?' | 들린 말: '+heard:'')+' | 레벨 '+L().n+' · '+(st.step===0?'딕테이션':'미믹킹')+' · '+navigator.userAgent.replace(/^Mozilla\/5\.0 /,'').slice(0,80);
  const lv=st.lv;if(st.lv<0)st.lv=0;ev('오류보고',v.slice(0,700));flush();st.lv=lv;
  $('rptMsg').textContent='보냈어요. 고마워요! 확인하고 고칠게요';$('rptSend').disabled=true;setTimeout(closeRpt,1500);};
-function openClear(){sClear();$('cd').textContent=L().n+' · '+S.length+'문장 딕테이션과 미믹킹을 모두 통과했어요'+(prog().clearedAt?' · '+prog().clearedAt:'');$('clear').classList.add('show');$('cclose').focus();}
+const CT0=$('ct').textContent;
+function openClear(){sClear();const k=MS(),my=MYS(),g=B(k),nx=k<LV.length-1;
+ if(k===my){$('ct').textContent=CT0;$('cd').textContent='내 단계(미믹킹 '+(k+1)+'단계)를 모두 통과해서 이 회차를 끝냈어요!'+(nx?' 더 해 보고 싶으면 보너스 '+(k+2)+'단계에 도전해 봐요. 언제든 다시 와서 해도 돼요.':'')+(g.clearedAt?' · '+g.clearedAt:'');}
+ else if(k<my){$('ct').textContent='연습 '+(k+1)+'단계 클리어!';$('cd').textContent='이제 내 단계로 올라가 봐요.';}
+ else{$('ct').textContent='보너스 '+(k+1)+'단계 클리어! 대단해요';$('cd').textContent=S.length+'문장을 '+MSD[k].replace(/ · /g,', ')+' 조건으로 모두 통과했어요.'+(nx?' 다음 보너스에도 도전해 볼까요?':'');}
+ $('cnext').hidden=!nx;if(nx)$('cnext').textContent=(k+1<my?'연습 ':k+1===my?'내 단계 ':'보너스 ')+(k+2)+'단계 도전하기 ▶';$('cclose').classList.toggle('main',!nx);$('clear').classList.add('show');(nx?$('cnext'):$('cclose')).focus();}
 
 /* ---------- 레벨 ---------- */
 function openLv(){document.querySelectorAll('#lvpick button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.v)===st.lv)));$('lvo').classList.add('show');(document.querySelector('#lvpick button[aria-pressed=true]')||document.querySelector('#lvpick button')).focus();}
-$('lvpick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ac();st.lv=Number(b.dataset.v);st.spd=0;st.en=false;if(st.step===1&&!mimOpen())st.step=0;st.i=firstOpen(st.step);save();$('lvo').classList.remove('show');hideRes();stop();buildDict();if(ready)start();});
+$('lvpick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ac();st.lv=Number(b.dataset.v);st.ms=null;st.spd=0;st.en=false;if(st.step===1&&!mimOpen())st.step=0;st.i=firstOpen(st.step);save();$('lvo').classList.remove('show');hideRes();stop();buildDict();if(ready)start();});
 $('lvbtn').addEventListener('click',openLv);
 
 /* ---------- 이벤트 ---------- */
@@ -497,7 +541,10 @@ $('tab0').addEventListener('click',()=>setStep(0));
 $('tab1').addEventListener('click',()=>setStep(1));
 $('dots').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)go(Number(b.dataset.i));});
 $('cclose').addEventListener('click',()=>$('clear').classList.remove('show'));
-$('creset').addEventListener('click',()=>{delete st.p[String(st.lv)];st.step=0;st.i=0;save();$('clear').classList.remove('show');hideRes();stop();buildDict();});
+function setStage(k){if(k<0||k>=LV.length||!stOpen(k))return;ac();st.ms=k;st.spd=0;st.en=false;st.step=1;st.i=firstOpen(1);save();hideRes();stop();show();if(ready)start();}
+$('ladder').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;setStage(Number(b.dataset.k));});
+$('cnext').addEventListener('click',()=>{if(MS()>=LV.length-1||!stClear(MS()))return;ac();st.ms=MS()+1;st.spd=0;st.en=false;st.step=1;st.i=firstOpen(1);save();$('clear').classList.remove('show');hideRes();stop();buildDict();if(ready)start();});
+$('creset').addEventListener('click',()=>{const g=B(MS());g.m=[];g.best={};g.tr={};g.mw={};g.clearedAt='';st.step=1;st.i=0;save();$('clear').classList.remove('show');hideRes();stop();buildDict();});
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
  if(e.key==='Escape'){if($('rpt').classList.contains('show')){closeRpt();return;}$('clear').classList.remove('show');if(st.lv>=0)$('lvo').classList.remove('show');if(document.activeElement&&document.activeElement.tagName==='INPUT')document.activeElement.blur();return;}
  if($('lvo').classList.contains('show')||$('clear').classList.contains('show')||$('rpt').classList.contains('show'))return;
@@ -513,7 +560,8 @@ document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.rep
 try{window.focus();}catch(e){}
 if(st.step===1&&!mimOpen())st.step=0;if(!canGo(st.i))st.i=firstOpen(st.step);
 (function(){const h=new URLSearchParams(location.hash.slice(1));const lv=Number(h.get('lv'));
- if(h.has('lv')&&lv>=0&&lv<LV.length){st.lv=lv;st.spd=0;st.en=false;st.step=Number(h.get('step'))===1?1:0;if(st.step===1&&!mimOpen())st.step=0;
+ if(h.has('lv')&&lv>=0&&lv<LV.length){st.spd=0;st.en=false;st.step=Number(h.get('step'))===1?1:0;
+  if(st.step===1){const k=h.has('ms')?Number(h.get('ms')):lv;if(st.lv<0)st.lv=0;if(k>=0&&k<LV.length&&stOpen(k))st.ms=k;}else st.lv=lv;if(st.step===1&&!mimOpen())st.step=0;
   const i=Number(h.get('i'));st.i=(h.has('i')&&canGo(i))?i:firstOpen(st.step);save();try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
   show();buildDict();repText((st.i+1)+'번 문장부터 다시 해 봐요');}
  else{show();buildDict();openLv();}})();if(!SR)micLabel('이 브라우저는 녹음이 안 돼요');
