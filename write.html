@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>글쓰기 미션 (시범)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+/* 글쓰기 미션: 드라마 회차·HOBBIT 토픽이 같이 쓰는 화면. 질문 하나 = 다섯 칸(생각 → 1차 글 → AI 검토 3개 → 2차 글·소리 내기 → 제출) */
+:root{--bg:#fff;--ink:#231815;--sub:#6b625c;--line:#e6e1dc;--card:#fffbe0;--ok:#0b8a4a;--bad:#c4314b;--yel:#FFE200;--blu:#00A1E9;--pnk:#F4AFC3;--pur:#7a5bc0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:560px;margin:0 auto;padding:12px 14px 60px}
+header{display:flex;align-items:center;gap:10px;padding:4px 2px 10px}
+header a.back{display:grid;place-items:center;width:40px;height:40px;border:2px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;font-size:18px}
+h1{font:800 19px/1.1 Montserrat,"Noto Sans KR",sans-serif;margin:0}
+h1 b{background:var(--yel);padding:0 6px;border-radius:4px}
+.ep{font-size:12px;color:var(--sub);display:block;margin-top:3px;font-weight:500}
+.trial{background:#231815;color:#fff;border-radius:12px;padding:8px 12px;font-size:13px;margin-bottom:10px}
+.trial b{color:var(--yel)}
+.hero{background:var(--blu);color:#fff;border-radius:18px;padding:16px 16px 14px;margin-bottom:12px}
+.hero .k{font:800 11px Montserrat,sans-serif;letter-spacing:.14em;opacity:.9}
+.hero .t{font:900 22px/1.25 "Noto Sans KR",sans-serif;margin:4px 0 6px}
+.hero .bar{height:8px;background:rgba(255,255,255,.35);border-radius:9px;overflow:hidden;margin-top:8px}
+.hero .bar i{display:block;height:100%;background:var(--yel);width:0}
+.hero small{font-size:13px;opacity:.95}
+.q{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:16px;padding:12px;margin-bottom:8px;font:inherit;color:inherit;cursor:pointer}
+.q:hover{border-color:var(--blu)}
+.q .n{flex:none;background:#231815;color:#fff;border-radius:9px;font:800 13px Montserrat,sans-serif;padding:3px 8px;margin-top:2px}
+.q .tx{font-size:14.5px;line-height:1.5}
+.q .dots{display:flex;gap:5px;margin-top:7px}
+.dots span{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 11px Montserrat,sans-serif;background:#eee;color:#999}
+.dots span.on{color:#231815}
+.dots span.d1{background:var(--yel)}.dots span.d2{background:var(--blu);color:#fff}.dots span.d3{background:var(--pnk)}.dots span.d4{background:#231815;color:#fff}.dots span.d5{background:var(--ok);color:#fff}
+.q .go{margin-left:auto;flex:none;color:var(--blu);font-weight:700;font-size:13px;align-self:center}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:4px 0 12px}
+.steps button{min-height:42px;border-radius:12px;border:2px solid transparent;font:800 15px Montserrat,sans-serif;background:#eee;color:#999;cursor:pointer}
+.steps button.done{color:#231815}
+.steps button.s1.done{background:var(--yel)}.steps button.s2.done{background:var(--blu);color:#fff}.steps button.s3.done{background:var(--pnk)}.steps button.s4.done{background:#231815;color:#fff}.steps button.s5.done{background:var(--ok);color:#fff}
+.steps button[aria-current=true]{border-color:#231815;background:#fff;color:#231815}
+.qbox{background:var(--card);border-radius:14px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.qbox b{font-family:Montserrat,sans-serif}
+h2{font-size:18px;margin:4px 0 2px}
+.hint{font-size:13.5px;color:var(--sub);margin:0 0 10px}
+textarea,input[type=text]{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font:15px/1.6 "Noto Sans KR",sans-serif;color:var(--ink);background:#fff}
+textarea:focus,input:focus{outline:none;border-color:var(--blu)}
+textarea{min-height:150px;resize:vertical}
+.cnt{font-size:12.5px;color:var(--sub);text-align:right;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.chips button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;font:600 13px Montserrat,"Noto Sans KR",sans-serif;cursor:pointer}
+.chips button.used{background:#e3f4ff;border-color:var(--blu)}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:50px;border-radius:14px;border:2px solid #231815;background:#231815;color:#fff;font:700 16px "Noto Sans KR",sans-serif;margin:8px 0;cursor:pointer;text-decoration:none}
+.btn.line{background:#fff;color:#231815}
+.btn.yel{background:var(--yel);border-color:var(--yel);color:#231815}
+.btn.pnk{background:var(--pnk);border-color:var(--pnk);color:#231815}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.fix{background:#fff1f5;border-radius:12px;padding:10px;margin-bottom:8px}
+.fix .h{font:800 13px Montserrat,sans-serif;margin-bottom:4px}
+.fix input{margin-bottom:6px;font-size:14px;padding:8px 10px}
+.fix label{font-size:12px;color:var(--sub);display:block}
+.reads{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.reads button{min-height:46px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:700;cursor:pointer}
+.reads button.on{background:#231815;color:#fff;border-color:#231815}
+.hl{border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.7;min-height:60px;white-space:pre-wrap}
+.hl mark{background:#d9f0ff;border-radius:4px;padding:0 2px;font-weight:700}
+.msg{font-size:14px;margin:6px 0;color:var(--bad);min-height:1em}
+.msg.ok{color:var(--ok)}
+.card{border:2px solid #231815;border-radius:14px;padding:12px;margin-top:10px}
+.card .tag{display:inline-block;background:var(--card);border-radius:999px;padding:3px 10px;margin:3px 4px 0 0;font:700 13px Montserrat,"Noto Sans KR",sans-serif}
+audio{width:100%;margin-top:6px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nav{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:6px}
+.sum dt{font-weight:700;font-size:13px;color:var(--sub);margin-top:8px}
+.sum dd{margin:2px 0 0;white-space:pre-wrap;font-size:14.5px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><a class="back" href="./" aria-label="첫 화면으로">◀</a><div><h1><b>PATCH</b> 글쓰기 미션</h1><span class="ep" id="epname"></span></div></header>
+<div class="trial"><b>시범 화면</b> · 원장님 검토용이에요. 학생 앱에는 아직 안 보이고, 쓴 글은 이 기기에만 저장돼요.</div>
+
+<section id="home">
+ <div class="hero"><div class="k" id="hk"></div><div class="t" id="ht"></div><small id="hs"></small><div class="bar"><i id="hbar"></i></div><small id="hp"></small></div>
+ <p class="hint">질문 하나를 골라 다섯 칸을 채워요. 다 하면 다른 질문도 써 봐요.</p>
+ <div id="qlist"></div>
+</section>
+
+<section id="work" hidden>
+ <div class="steps" id="steps"></div>
+ <div class="qbox" id="qbox"></div>
+
+ <div data-s="1">
+  <h2>① 생각 정리 (한국어 OK)</h2>
+  <p class="hint">질문에 대한 내 이야기를 한국어로 편하게 적어요. 문장이 아니어도 돼요. 떠오르는 장면, 사람, 기분을 짧게!</p>
+  <textarea id="t1" placeholder="예) 힘들 때 나는 먼저 혼자 정리하는 편. 그래도 언니한테는 꼭 말함. 카톡으로 '잠깐 통화돼?' 하고 시작..."></textarea>
+  <div class="cnt" id="c1"></div>
+ </div>
+
+ <div data-s="2" hidden>
+  <h2>② 1차 글쓰기 (English)</h2>
+  <p class="hint">①을 보고 영어로 4~6문장 써요. 틀려도 괜찮아요. 아래 오늘의 표현을 누르면 글에 들어가요.</p>
+  <div class="chips" id="chips2"></div>
+  <textarea id="t2" placeholder="When something bad happens, I usually ..."></textarea>
+  <div class="cnt" id="c2"></div>
+ </div>
+
+ <div data-s="3" hidden>
+  <h2>③ AI 검토 → 고칠 점 3개</h2>
+  <p class="hint">버튼을 누르면 질문과 내 글이 교정 부탁 문장과 함께 복사돼요. ChatGPT에 붙여 넣고, 고쳐 준 것 중 가장 중요한 3개만 적어요.</p>
+  <button class="btn" id="copy">📋 교정 부탁 + 내 글 복사</button>
+  <div class="row2"><a class="btn line" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT 열기 ↗</a><a class="btn line" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini 열기 ↗</a></div>
+  <p class="msg ok" id="copyMsg"></p>
+  <div id="fixes"></div>
+ </div>
+
+ <div data-s="4" hidden>
+  <h2>④ 2차 글쓰기 + 소리 내어 읽기</h2>
+  <p class="hint">고칠 점을 반영해 다시 써요(1차 글을 불러왔어요). 파란 칸 = 오늘의 표현을 쓴 곳.</p>
+  <div class="chips" id="chips4"></div>
+  <textarea id="t4"></textarea>
+  <div class="cnt" id="c4"></div>
+  <div class="hl" id="hl4"></div>
+  <p class="hint" style="margin-top:10px">배우처럼 소리 내어 3번 읽고, 마지막 한 번은 녹음해서 들어 봐요.</p>
+  <div class="reads" id="reads"><button data-r="0">읽기 1</button><button data-r="1">읽기 2</button><button data-r="2">읽기 3</button></div>
+  <button class="btn pnk" id="rec">● 녹음하기</button>
+  <audio id="aud" controls hidden></audio>
+  <p class="msg" id="recMsg"></p>
+ </div>
+
+ <div data-s="5" hidden>
+  <h2>⑤ 제출 + 수업 말하기 카드</h2>
+  <p class="hint">한 번 훑어보고 제출해요. 수업 때는 아래 키워드만 보고 1분 동안 말해요.</p>
+  <dl class="sum" id="sum"></dl>
+  <div class="card"><b>🎤 말하기 카드 키워드</b><div id="keys"></div><p class="hint" style="margin:8px 0 0">2차 글에서 직접 골라도 돼요. 키워드를 누르면 지워져요.</p>
+   <div class="row2" style="margin-top:6px"><input type="text" id="kin" placeholder="키워드 추가"><button class="btn line" id="kadd" style="margin:0;min-height:44px">추가</button></div></div>
+  <button class="btn yel" id="submit">원장님께 제출</button>
+  <p class="msg" id="subMsg"></p>
+ </div>
+
+ <div class="nav"><button class="btn line" id="prev">◀ 이전</button><button class="btn" id="next">다음 ▶</button></div>
+ <button class="btn line" id="toHome">질문 목록으로</button>
+</section>
+</div>
+
+<script>
+// ===== 회차·토픽 데이터: 드라마 회차와 HOBBIT 토픽이 같은 틀을 씀 =====
+const W={
+ 'fr-s1e1-1':{kind:'드라마',show:'미드 프렌즈',ep:'S1E1_1',title:'결혼식에서 도망쳐 나온 레이첼',
+  qs:["Rachel ran straight to Monica the moment things fell apart. When something like that happens to you, do you go find someone, or do you sort it out on your own? If you do reach out, who do you usually turn to, and how do you bring it up?",
+      "Monica wasn't even invited to the wedding, but she still let Rachel in. If a friend you had drifted apart from suddenly showed up and asked for help, what would you do? Would it be an issue for you?",
+      "Have you ever asked yourself Rachel's question — \"Why am I doing this, and who am I doing this for?\" — at an important moment in your life? What was the situation, and what answer did you find? Did that answer end up changing your decision, or did you go through with it anyway?"],
+  keys:['all of a sudden','turned on by','freak out',"that's when it hit me",'look familiar','get out of there','drift apart','kind of hoping','be an issue']}
+};
+const EP=(new URLSearchParams(location.search).get('ep'))||'fr-s1e1-1';
+const D=W[EP]||W['fr-s1e1-1'];
+const K='patch-write-'+EP;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let st={};try{st=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+st.q=st.q||{};
+const save=()=>localStorage.setItem(K,JSON.stringify(st));
+let cur=0,step=1;
+const Q=i=>(st.q[i]=st.q[i]||{t1:'',t2:'',fix:[{a:'',b:'',c:''},{a:'',b:'',c:''},{a:'',b:'',c:''}],t4:'',reads:[0,0,0],keys:null,sent:''});
+const words=s=>(s.trim().match(/[A-Za-z']+/g)||[]).length;
+const sents=s=>(s.trim().match(/[^.!?]+[.!?]+/g)||[]).length;
+function done(q,s){if(s===1)return q.t1.trim().length>=10;if(s===2)return words(q.t2)>=20;if(s===3)return q.fix.filter(f=>f.a.trim()&&f.b.trim()).length>=3;
+ if(s===4)return words(q.t4)>=20&&q.reads.every(Boolean);if(s===5)return !!q.sent;return false;}
+function nDone(q){let n=0;for(let s=1;s<=5;s++)if(done(q,s))n++;return n;}
+function home(){$('home').hidden=false;$('work').hidden=true;
+ $('epname').textContent=D.show+' '+D.ep+' · '+D.title;
+ $('hk').textContent=(D.kind==='드라마'?'DRAMA WRITING':'TOPIC')+' · '+D.ep;$('ht').textContent=D.title;$('hs').textContent='질문 '+D.qs.length+'개 중 하나 이상 써요';
+ let tot=0;D.qs.forEach((_,i)=>tot+=nDone(Q(i)));$('hbar').style.width=(tot/(D.qs.length*5)*100)+'%';$('hp').textContent=' '+tot+' / '+(D.qs.length*5)+' 칸 완료';
+ $('qlist').innerHTML=D.qs.map((q,i)=>{const x=Q(i);const dots=[1,2,3,4,5].map(s=>'<span class="'+(done(x,s)?'on d'+s:'')+'">'+(done(x,s)?'✓':s)+'</span>').join('');
+  const n=nDone(x);return '<button class="q" data-i="'+i+'"><span class="n">Q'+(i+1)+'</span><span><span class="tx">'+esc(q)+'</span><span class="dots">'+dots+'</span></span><span class="go">'+(x.sent?'제출함':n?'이어서 ›':'시작 ›')+'</span></button>';}).join('');
+ document.querySelectorAll('.q').forEach(b=>b.onclick=()=>open(+b.dataset.i));}
+function open(i){cur=i;const q=Q(i);step=1;for(let s=1;s<=5;s++){if(!done(q,s)){step=s;break;}if(s===5)step=5;}
+ $('home').hidden=true;$('work').hidden=false;
+ $('qbox').innerHTML='<b>Q'+(i+1)+'</b> '+esc(D.qs[i]);
+ $('t1').value=q.t1;$('t2').value=q.t2;$('t4').value=q.t4;
+ chips('chips2','t2');chips('chips4','t4');fixes();show();window.scrollTo(0,0);}
+function chips(id,ta){const t=$(ta).value.toLowerCase();$(id).innerHTML=D.keys.map(k=>'<button data-k="'+esc(k)+'" class="'+(t.includes(k.toLowerCase())?'used':'')+'">'+esc(k)+'</button>').join('');
+ $(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{const el=$(ta);const p=el.selectionStart??el.value.length;const ins=(p&&!/\s$/.test(el.value.slice(0,p))?' ':'')+b.dataset.k+' ';
+  el.value=el.value.slice(0,p)+ins+el.value.slice(p);el.focus();el.selectionStart=el.selectionEnd=p+ins.length;el.dispatchEvent(new Event('input'));});}
+function fixes(){const q=Q(cur);$('fixes').innerHTML=q.fix.map((f,j)=>'<div class="fix"><div class="h">고칠 점 '+(j+1)+'</div><label>내 문장</label><input type="text" data-j="'+j+'" data-f="a" value="'+esc(f.a)+'"><label>고친 문장</label><input type="text" data-j="'+j+'" data-f="b" value="'+esc(f.b)+'"><label>이유 (한국어 한 줄)</label><input type="text" data-j="'+j+'" data-f="c" value="'+esc(f.c)+'"></div>').join('');
+ $('fixes').querySelectorAll('input').forEach(el=>el.oninput=()=>{Q(cur).fix[+el.dataset.j][el.dataset.f]=el.value;save();steps();});}
+function steps(){const q=Q(cur);$('steps').innerHTML=[1,2,3,4,5].map(s=>'<button class="s'+s+(done(q,s)?' done':'')+'" '+(s===step?'aria-current="true"':'')+' data-s="'+s+'">'+(done(q,s)&&s!==step?'✓':s)+'</button>').join('');
+ $('steps').querySelectorAll('button').forEach(b=>b.onclick=()=>{step=+b.dataset.s;show();});}
+function counts(){const q=Q(cur);$('c1').textContent=q.t1.trim().length+'자';
+ $('c2').textContent=words(q.t2)+' words · '+sents(q.t2)+'문장'+(words(q.t2)<20?' (20단어 이상이면 다음 칸이 채워져요)':' ✓');
+ $('c4').textContent=words(q.t4)+' words · '+sents(q.t4)+'문장';
+ let h=esc(q.t4);D.keys.slice().sort((a,b)=>b.length-a.length).forEach(k=>{const re=new RegExp('('+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/'/g,"['’]")+')','gi');h=h.replace(re,'<mark>$1</mark>');});
+ $('hl4').innerHTML=h||'<span style="color:#aaa">2차 글이 여기 보여요</span>';}
+function show(){document.querySelectorAll('#work [data-s]').forEach(d=>d.hidden=+d.dataset.s!==step);
+ const q=Q(cur);if(step===4&&!q.t4&&q.t2){q.t4=q.t2;$('t4').value=q.t4;save();}
+ if(step===5)summary();
+ $('reads').querySelectorAll('button').forEach(b=>b.classList.toggle('on',!!q.reads[+b.dataset.r]));
+ $('prev').disabled=step===1;$('next').textContent=step===5?'질문 목록 ▶':'다음 ▶';steps();counts();}
+function summary(){const q=Q(cur);
+ if(!q.keys){const t=q.t4.toLowerCase();q.keys=D.keys.filter(k=>t.includes(k.toLowerCase())).slice(0,4);save();}
+ $('sum').innerHTML='<dt>2차 글</dt><dd>'+esc(q.t4||'(아직 없음)')+'</dd><dt>고칠 점</dt><dd>'+q.fix.filter(f=>f.a||f.b).map((f,j)=>(j+1)+') '+esc(f.a)+' → '+esc(f.b)+(f.c?' ('+esc(f.c)+')':'')).join('\n')+'</dd><dt>소리 내어 읽기</dt><dd>'+q.reads.filter(Boolean).length+' / 3번</dd>';
+ $('keys').innerHTML=(q.keys.length?q.keys:[]).map((k,j)=>'<span class="tag" data-j="'+j+'" role="button">'+esc(k)+' ✕</span>').join('')||'<span class="hint">키워드를 2~5개 넣어요</span>';
+ $('keys').querySelectorAll('.tag').forEach(t=>t.onclick=()=>{q.keys.splice(+t.dataset.j,1);save();summary();});
+ $('submit').textContent=q.sent?'다시 제출 (지난 제출 '+q.sent+')':'원장님께 제출';}
+['t1','t2','t4'].forEach(id=>$(id).addEventListener('input',()=>{Q(cur)[id]=$(id).value;save();counts();steps();if(id==='t2')chips('chips2','t2');if(id==='t4')chips('chips4','t4');}));
+$('prev').onclick=()=>{if(step>1){step--;show();window.scrollTo(0,0);}};
+$('next').onclick=()=>{if(step<5){step++;show();window.scrollTo(0,0);}else home();};
+$('toHome').onclick=home;
+$('reads').querySelectorAll('button').forEach(b=>b.onclick=()=>{const q=Q(cur);q.reads[+b.dataset.r]=q.reads[+b.dataset.r]?0:1;save();show();});
+$('copy').onclick=async()=>{const q=Q(cur);
+ const p='너는 영어 글쓰기 코치야. 아래는 한국인 초급 학습자가 드라마 수업 숙제로 쓴 영어 글이야.\n'+
+ '1) 가장 중요한 고칠 점 3개만 골라 줘. 형식: [내 문장] → [고친 문장] → 이유(한국어 한 줄)\n'+
+ '2) 글 전체를 다시 써 주지 마. 내 문장을 최대한 살려 줘.\n'+
+ '3) 마지막에 이 글에 넣으면 좋은 자연스러운 표현 1개만 추천해 줘(가능하면 오늘의 표현 중에서).\n\n'+
+ '오늘의 표현: '+D.keys.join(', ')+'\n질문: '+D.qs[cur]+'\n\n내 생각(한국어): '+q.t1+'\n\n내 영어 글:\n'+q.t2;
+ try{await navigator.clipboard.writeText(p);$('copyMsg').textContent='복사됐어요! ChatGPT 입력창에 붙여 넣으세요.';}
+ catch(e){const ta=document.createElement('textarea');ta.value=p;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');$('copyMsg').textContent='복사됐어요! ChatGPT 입력창에 붙여 넣으세요.';}catch(x){$('copyMsg').textContent='복사가 안 됐어요. 길게 눌러 직접 복사해 주세요.';}ta.remove();}};
+let mr=null,chunks=[];
+$('rec').onclick=async()=>{if(mr&&mr.state==='recording'){mr.stop();return;}
+ try{const s=await navigator.mediaDevices.getUserMedia({audio:true});mr=new MediaRecorder(s);chunks=[];
+  mr.ondataavailable=e=>chunks.push(e.data);mr.onstop=()=>{s.getTracks().forEach(t=>t.stop());const b=new Blob(chunks,{type:mr.mimeType||'audio/webm'});$('aud').src=URL.createObjectURL(b);$('aud').hidden=false;$('rec').textContent='● 다시 녹음하기';$('recMsg').className='msg ok';$('recMsg').textContent='녹음됐어요. 들어 보고 어색한 곳을 한 번 더 읽어 봐요.';};
+  mr.start();$('rec').textContent='■ 녹음 끝내기';$('recMsg').className='msg';$('recMsg').textContent='녹음 중… 2차 글을 소리 내어 읽어요.';}
+ catch(e){$('recMsg').className='msg';$('recMsg').textContent='마이크를 쓸 수 없어요. 브라우저 마이크 허용을 확인해 주세요.';}};
+$('kadd').onclick=()=>{const v=$('kin').value.trim();if(!v)return;const q=Q(cur);q.keys=q.keys||[];if(q.keys.length<6)q.keys.push(v);$('kin').value='';save();summary();};
+$('submit').onclick=()=>{const q=Q(cur);const miss=[1,2,3,4].filter(s=>!done(q,s));
+ if(miss.length){$('subMsg').className='msg';$('subMsg').textContent=miss.map(s=>'①②③④'[s-1]).join(' ')+' 칸을 먼저 채워 주세요.';return;}
+ const d=new Date();q.sent=(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');save();
+ $('subMsg').className='msg ok';$('subMsg').textContent='제출했어요! (시범 화면이라 이 기기에만 저장돼요. 실제 앱에서는 원장님 현황판으로 가요.)';steps();summary();};
+home();
+</script>
+</body>
+</html>
