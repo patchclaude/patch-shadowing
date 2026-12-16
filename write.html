@@ -6,7 +6,7 @@
 <title>글쓰기 미션 (시범)</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
 <style>
-/* 글쓰기 미션: 드라마 회차·HOBBIT 토픽이 같이 쓰는 화면. 질문 하나 = 다섯 칸(생각 → 1차 글 → AI 검토 3개 → 2차 글·소리 내기 → 제출) */
+/* 글쓰기 미션: 드라마 회차·HOBBIT 토픽이 같이 쓰는 화면. 질문 하나 = 네 칸(한국어 생각 → 1차 영어 → Claude 검토·질문 → 2차 영어·녹음·제출) */
 :root{--bg:#fff;--ink:#231815;--sub:#6b625c;--line:#e6e1dc;--card:#fffbe0;--ok:#0b8a4a;--bad:#c4314b;--yel:#FFE200;--blu:#00A1E9;--pnk:#F4AFC3;--pur:#7a5bc0}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -33,10 +33,12 @@ h1 b{background:var(--yel);padding:0 6px;border-radius:4px}
 .dots span.on{color:#231815}
 .dots span.d1{background:var(--yel)}.dots span.d2{background:var(--blu);color:#fff}.dots span.d3{background:var(--pnk)}.dots span.d4{background:#231815;color:#fff}.dots span.d5{background:var(--ok);color:#fff}
 .q .go{margin-left:auto;flex:none;color:var(--blu);font-weight:700;font-size:13px;align-self:center}
-.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:4px 0 12px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 12px}
 .steps button{min-height:42px;border-radius:12px;border:2px solid transparent;font:800 15px Montserrat,sans-serif;background:#eee;color:#999;cursor:pointer}
 .steps button.done{color:#231815}
 .steps button.s1.done{background:var(--yel)}.steps button.s2.done{background:var(--blu);color:#fff}.steps button.s3.done{background:var(--pnk)}.steps button.s4.done{background:#231815;color:#fff}.steps button.s5.done{background:var(--ok);color:#fff}
+.steps button small{display:block;font:700 11px "Noto Sans KR",sans-serif;margin-top:-2px}
+.steps button.s4.done{background:var(--ok);color:#fff}
 .steps button[aria-current=true]{border-color:#231815;background:#fff;color:#231815}
 .qbox{background:var(--card);border-radius:14px;padding:10px 12px;font-size:14px;margin-bottom:12px}
 .qbox b{font-family:Montserrat,sans-serif}
@@ -72,6 +74,27 @@ audio{width:100%;margin-top:6px}
 .nav{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:6px}
 .sum dt{font-weight:700;font-size:13px;color:var(--sub);margin-top:8px}
 .sum dd{margin:2px 0 0;white-space:pre-wrap;font-size:14.5px}
+.ko{border:1.5px dashed var(--line);border-radius:12px;padding:6px 10px;margin-bottom:8px;font-size:14px}
+.ko summary{cursor:pointer;color:var(--sub);font-weight:700}
+.ko div{white-space:pre-wrap;margin-top:6px}
+.lg{padding:0 3px;border-radius:4px;font-weight:700}
+.del,.fl del{background:#ffe1e6;color:#b0103a;text-decoration:line-through;text-decoration-thickness:2px}
+.ins,.fl ins{background:#d8f6e3;color:#0b6b39;text-decoration:none;font-weight:700}
+.fl{border-radius:14px;padding:10px 12px;margin-bottom:8px;background:#fff;border:2px solid var(--line)}
+.fl .n{font:800 12px Montserrat,sans-serif;color:var(--sub)}
+.fl .s{font-size:15.5px;line-height:1.75;margin:2px 0}
+.fl .why{font-size:13.5px;color:#4a4038;background:#fffbe0;border-radius:8px;padding:5px 8px;margin-top:4px}
+.fl.ok{border-color:#bfe8cf}.fl.ok .s{color:#0b6b39}
+.over{background:#231815;color:#fff;border-radius:14px;padding:12px 14px;margin:10px 0;font-size:14.5px}
+.over b{color:var(--yel)}
+.ch{font-size:16px;margin:16px 0 6px}
+.bub{max-width:88%;padding:8px 12px;border-radius:14px;margin:6px 0;font-size:14.5px;white-space:pre-wrap}
+.bub.me{margin-left:auto;background:var(--blu);color:#fff;border-bottom-right-radius:4px}
+.bub.ai{background:#f3efe9;border-bottom-left-radius:4px}
+.ask2{grid-template-columns:1fr auto;align-items:end}
+.ask2 textarea{min-height:52px}
+.ask2 .btn{margin:0;width:auto;padding:0 16px}
+.demo{font-size:12px;color:#fff;background:#7a5bc0;border-radius:999px;padding:2px 9px;margin-left:6px;vertical-align:middle}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -82,7 +105,7 @@ audio{width:100%;margin-top:6px}
 
 <section id="home">
  <div class="hero"><div class="k" id="hk"></div><div class="t" id="ht"></div><small id="hs"></small><div class="bar"><i id="hbar"></i></div><small id="hp"></small></div>
- <p class="hint">질문 하나를 골라 다섯 칸을 채워요. 다 하면 다른 질문도 써 봐요.</p>
+ <p class="hint">질문 하나를 골라 네 칸(생각 → 1차 영어 → Claude 검토 → 2차 영어)을 채워요. 다 하면 다른 질문도 써 봐요.</p>
  <div id="qlist"></div>
 </section>
 
@@ -91,49 +114,43 @@ audio{width:100%;margin-top:6px}
  <div class="qbox" id="qbox"></div>
 
  <div data-s="1">
-  <h2>① 생각 정리 (한국어 OK)</h2>
-  <p class="hint">질문에 대한 내 이야기를 한국어로 편하게 적어요. 문장이 아니어도 돼요. 떠오르는 장면, 사람, 기분을 짧게!</p>
-  <textarea id="t1" placeholder="예) 힘들 때 나는 먼저 혼자 정리하는 편. 그래도 언니한테는 꼭 말함. 카톡으로 '잠깐 통화돼?' 하고 시작..."></textarea>
+  <h2>① 한국어로 내 생각 쓰기</h2>
+  <p class="hint">영어로 옮길 걸 걱정하지 말고, 친구한테 말하듯 <b>진짜 내 생각과 경험</b>을 솔직하게 써요. 쉽게 쓰려고 줄이지 않아도 돼요.</p>
+  <button class="btn line" id="exBtn" style="min-height:40px;font-size:14px">🧪 시범용 예시 글 넣기 (①·② 한 번에)</button>
+  <textarea id="t1" placeholder="예) 솔직히 나는 힘든 일이 생기면 바로 누구한테 털어놓는 편은 아니야. 일단 혼자 정리해 보고, 그래도 안 되면 언니한테 전화해서..."></textarea>
   <div class="cnt" id="c1"></div>
  </div>
 
  <div data-s="2" hidden>
-  <h2>② 1차 글쓰기 (English)</h2>
-  <p class="hint">①을 보고 영어로 4~6문장 써요. 틀려도 괜찮아요. 아래 오늘의 표현을 누르면 글에 들어가요.</p>
-  <div class="chips" id="chips2"></div>
-  <textarea id="t2" placeholder="When something bad happens, I usually ..."></textarea>
+  <h2>② 1차 영어 글쓰기</h2>
+  <p class="hint">①의 한국어 글을 보고 <b>내가 할 수 있는 최대한</b>으로 영작해요. 모르는 단어는 한국어 그대로 적어도 괜찮아요. 예) I felt 서운하다.</p>
+  <details class="ko"><summary>내 한국어 글 보기</summary><div id="ko2"></div></details>
+  <textarea id="t2" placeholder="Honestly, when something bad happens, I don't ..."></textarea>
   <div class="cnt" id="c2"></div>
  </div>
 
  <div data-s="3" hidden>
-  <h2>③ AI 검토 → 고칠 점 3개</h2>
-  <p class="hint">버튼을 누르면 질문과 내 글이 교정 부탁 문장과 함께 복사돼요. ChatGPT에 붙여 넣고, 고쳐 준 것 중 가장 중요한 3개만 적어요.</p>
-  <button class="btn" id="copy">📋 교정 부탁 + 내 글 복사</button>
-  <div class="row2"><a class="btn line" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT 열기 ↗</a><a class="btn line" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini 열기 ↗</a></div>
-  <p class="msg ok" id="copyMsg"></p>
-  <div id="fixes"></div>
+  <h2>③ Claude 검토</h2>
+  <p class="hint">내 영어 글 전체를 문장마다 고쳐 줘요. <span class="lg del">빨간 줄</span> = 내가 쓴 부분, <span class="lg ins">초록</span> = 고친 부분.</p>
+  <button class="btn" id="ask">✨ Claude에게 검토 받기</button>
+  <p class="msg" id="askMsg"></p>
+  <div id="fb"></div>
+  <div id="chatBox" hidden>
+   <h3 class="ch">💬 궁금한 건 계속 물어보세요</h3>
+   <div id="chat"></div>
+   <div class="row2 ask2"><textarea id="qin" placeholder="예) 왜 came이 아니라 had come이에요?"></textarea><button class="btn" id="qsend">보내기</button></div>
+  </div>
  </div>
 
  <div data-s="4" hidden>
-  <h2>④ 2차 글쓰기 + 소리 내어 읽기</h2>
-  <p class="hint">고칠 점을 반영해 다시 써요(1차 글을 불러왔어요). 파란 칸 = 오늘의 표현을 쓴 곳.</p>
-  <div class="chips" id="chips4"></div>
+  <h2>④ 2차 글쓰기</h2>
+  <p class="hint">Claude가 고쳐 준 걸 그냥 베끼지 말고, 이해한 만큼 <b>내 손으로</b> 다시 써요. 다 쓰면 배우처럼 소리 내어 한 번 읽고 녹음해 들어 봐요.</p>
+  <details class="ko"><summary>Claude가 고친 글 보기</summary><div id="fix4"></div></details>
   <textarea id="t4"></textarea>
   <div class="cnt" id="c4"></div>
-  <div class="hl" id="hl4"></div>
-  <p class="hint" style="margin-top:10px">배우처럼 소리 내어 3번 읽고, 마지막 한 번은 녹음해서 들어 봐요.</p>
-  <div class="reads" id="reads"><button data-r="0">읽기 1</button><button data-r="1">읽기 2</button><button data-r="2">읽기 3</button></div>
-  <button class="btn pnk" id="rec">● 녹음하기</button>
+  <button class="btn pnk" id="rec">● 소리 내어 읽고 녹음하기</button>
   <audio id="aud" controls hidden></audio>
   <p class="msg" id="recMsg"></p>
- </div>
-
- <div data-s="5" hidden>
-  <h2>⑤ 제출 + 수업 말하기 카드</h2>
-  <p class="hint">한 번 훑어보고 제출해요. 수업 때는 아래 키워드만 보고 1분 동안 말해요.</p>
-  <dl class="sum" id="sum"></dl>
-  <div class="card"><b>🎤 말하기 카드 키워드</b><div id="keys"></div><p class="hint" style="margin:8px 0 0">2차 글에서 직접 골라도 돼요. 키워드를 누르면 지워져요.</p>
-   <div class="row2" style="margin-top:6px"><input type="text" id="kin" placeholder="키워드 추가"><button class="btn line" id="kadd" style="margin:0;min-height:44px">추가</button></div></div>
   <button class="btn yel" id="submit">원장님께 제출</button>
   <p class="msg" id="subMsg"></p>
  </div>
@@ -149,83 +166,121 @@ const W={
  'fr-s1e1-1':{kind:'드라마',show:'미드 프렌즈',ep:'S1E1_1',title:'결혼식에서 도망쳐 나온 레이첼',
   qs:["Rachel ran straight to Monica the moment things fell apart. When something like that happens to you, do you go find someone, or do you sort it out on your own? If you do reach out, who do you usually turn to, and how do you bring it up?",
       "Monica wasn't even invited to the wedding, but she still let Rachel in. If a friend you had drifted apart from suddenly showed up and asked for help, what would you do? Would it be an issue for you?",
-      "Have you ever asked yourself Rachel's question — \"Why am I doing this, and who am I doing this for?\" — at an important moment in your life? What was the situation, and what answer did you find? Did that answer end up changing your decision, or did you go through with it anyway?"],
-  keys:['all of a sudden','turned on by','freak out',"that's when it hit me",'look familiar','get out of there','drift apart','kind of hoping','be an issue']}
+      "Have you ever asked yourself Rachel's question — \"Why am I doing this, and who am I doing this for?\" — at an important moment in your life? What was the situation, and what answer did you find? Did that answer end up changing your decision, or did you go through with it anyway?"]}
 };
+// 서버(Claude) 주소: 비어 있으면 '예시 답'으로 보여 주는 시범 모드
+const AI_URL='';
 const EP=(new URLSearchParams(location.search).get('ep'))||'fr-s1e1-1';
 const D=W[EP]||W['fr-s1e1-1'];
-const K='patch-write-'+EP;
+const K='patch-write2-'+EP;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let st={};try{st=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
 st.q=st.q||{};
 const save=()=>localStorage.setItem(K,JSON.stringify(st));
-let cur=0,step=1;
-const Q=i=>(st.q[i]=st.q[i]||{t1:'',t2:'',fix:[{a:'',b:'',c:''},{a:'',b:'',c:''},{a:'',b:'',c:''}],t4:'',reads:[0,0,0],keys:null,sent:''});
+let cur=0,step=1;const NS=4;
+const Q=i=>(st.q[i]=st.q[i]||{t1:'',t2:'',fb:null,chat:[],t4:'',sent:''});
 const words=s=>(s.trim().match(/[A-Za-z']+/g)||[]).length;
-const sents=s=>(s.trim().match(/[^.!?]+[.!?]+/g)||[]).length;
-function done(q,s){if(s===1)return q.t1.trim().length>=10;if(s===2)return words(q.t2)>=20;if(s===3)return q.fix.filter(f=>f.a.trim()&&f.b.trim()).length>=3;
- if(s===4)return words(q.t4)>=20&&q.reads.every(Boolean);if(s===5)return !!q.sent;return false;}
-function nDone(q){let n=0;for(let s=1;s<=5;s++)if(done(q,s))n++;return n;}
+const splitS=s=>(s.replace(/\s+/g,' ').trim().match(/[^.!?]+[.!?]+["”']?|[^.!?]+$/g)||[]).map(x=>x.trim()).filter(Boolean);
+function done(q,s){if(s===1)return q.t1.trim().length>=10;if(s===2)return words(q.t2)>=15;if(s===3)return !!q.fb;if(s===4)return !!q.sent;return false;}
+function nDone(q){let n=0;for(let s=1;s<=NS;s++)if(done(q,s))n++;return n;}
+
+// ----- 시범용 예시 (Q1) -----
+const EX={t1:"솔직히 나는 힘든 일이 생기면 바로 누구한테 털어놓는 편은 아니야. 일단 혼자 며칠 생각해 보고, 그래도 답답하면 제일 친한 친구 지은이한테 전화해. 근데 바로 본론을 못 꺼내고 '뭐해?' 하면서 아무렇지 않은 척하다가 결국 울면서 다 말해. 지은이는 내 얘기를 끝까지 들어 줘서 진짜 고마워.",
+ t2:"Honestly, when I have hard thing, I don't tell to someone right away. First I think alone for few days, and if I still feel 답답하다, I call my best friend Jieun. But I can't say the main story directly. I ask \"what are you doing?\" and pretend nothing happen, and finally I tell everything with crying. I am thankful because Jieun listen my story until the end.",
+ fb:{lines:[
+  {o:"Honestly, when I have hard thing, I don't tell to someone right away.",f:"Honestly, when something hard happens, I don't tell anyone right away.",n:"'힘든 일이 생기면'은 something hard happens가 자연스러워요. tell 뒤에는 to 없이 바로 사람이 와요(tell anyone)."},
+  {o:"First I think alone for few days, and if I still feel 답답하다, I call my best friend Jieun.",f:"First, I think it over alone for a few days, and if I still feel frustrated, I call my best friend, Jieun.",n:"며칠 = a few days (few만 쓰면 '거의 없는'). 답답하다 = frustrated. think it over = 곰곰이 생각하다."},
+  {o:"But I can't say the main story directly.",f:"But I can't get to the point right away.",n:"'본론을 꺼내다'는 get to the point라고 해요."},
+  {o:"I ask \"what are you doing?\" and pretend nothing happen, and finally I tell everything with crying.",f:"I ask, \"What are you doing?\" and pretend nothing happened, but in the end I tell her everything in tears.",n:"이미 일어난 일이라 happened. '결국'은 in the end, '울면서'는 in tears가 자연스러워요."},
+  {o:"I am thankful because Jieun listen my story until the end.",f:"I'm really thankful that Jieun always listens to me until the end.",n:"listen 뒤에는 꼭 to. Jieun은 한 사람이라 listens."}],
+  overall:"진짜 내 이야기라서 읽는 사람이 바로 공감돼요! 시제(happen → happened)와 전치사(listen to, tell + 사람)만 조심하면 훨씬 자연스러워져요. 새로 배운 get to the point, in tears를 2차 글에 꼭 써 봐요."}};
+const DEMO_A=[
+ [/few/i,"a few days는 '며칠(조금 있음)', few days는 '며칠도 안 됨(거의 없음)'이라는 느낌이에요. 그래서 '며칠 생각해 본다'는 a few days가 맞아요."],
+ [/point|본론/i,"get to the point는 '본론으로 들어가다'예요. 예) Let me get to the point. (본론부터 말할게.)"],
+ [/tears|울/i,"in tears는 '눈물을 흘리며'예요. with crying은 영어에서 거의 안 써요. 예) She told me everything in tears."],
+ [/listen|to/i,"listen은 혼자서는 '듣다(귀 기울이다)'라서, 무엇을 듣는지 말할 때는 꼭 to가 필요해요. listen to me, listen to music."]];
+
+// ----- Claude 부르기 (서버 연결 전에는 예시 답) -----
+async function aiFix(q,i){
+ if(AI_URL){const r=await fetch(AI_URL,{method:'POST',body:JSON.stringify({a:'wfix',ep:EP,q:D.qs[i],ko:q.t1,en:q.t2})});const j=await r.json();if(!j.ok)throw new Error(j.err||'오류');return j.fb;}
+ await new Promise(r=>setTimeout(r,900));
+ if(q.t2.trim()===EX.t2.trim())return Object.assign({demo:1},EX.fb);
+ return {demo:1,lines:splitS(q.t2).map(o=>({o,f:o,n:''})),overall:"(시범 화면이라 아직 진짜 교정은 안 돼요. Claude를 연결하면 이 자리에 문장마다 고친 글과 이유가 나와요. '예시 글 넣기'로 넣은 글에서는 교정 모습을 미리 볼 수 있어요.)"};}
+async function aiAsk(q,i,msg){
+ if(AI_URL){const r=await fetch(AI_URL,{method:'POST',body:JSON.stringify({a:'wask',ep:EP,q:D.qs[i],en:q.t2,fb:q.fb,chat:q.chat,msg})});const j=await r.json();if(!j.ok)throw new Error(j.err||'오류');return j.a;}
+ await new Promise(r=>setTimeout(r,700));
+ for(const [re,a] of DEMO_A)if(re.test(msg))return '(예시 답) '+a;
+ return "(예시 답) Claude를 연결하면 이 질문에 맞춰 바로 답해 줘요. 지금은 시범 화면이라 정해진 몇 가지 질문(few, get to the point, in tears, listen to)만 답할 수 있어요.";}
+
+// ----- 단어 단위로 바뀐 곳 표시 -----
+function diff(a,b){const A=a.split(/\s+/).filter(Boolean),B=b.split(/\s+/).filter(Boolean);const n=A.length,m=B.length;
+ const L=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+ for(let x=n-1;x>=0;x--)for(let y=m-1;y>=0;y--)L[x][y]=A[x]===B[y]?L[x+1][y+1]+1:Math.max(L[x+1][y],L[x][y+1]);
+ const out=[];let x=0,y=0,dl=[],ins=[];const flush=()=>{if(dl.length)out.push('<del>'+esc(dl.join(' '))+'</del>');if(ins.length)out.push('<ins>'+esc(ins.join(' '))+'</ins>');dl=[];ins=[];};
+ while(x<n||y<m){if(x<n&&y<m&&A[x]===B[y]){flush();out.push(esc(A[x]));x++;y++;}
+  else if(y<m&&(x>=n||L[x][y+1]>=L[x+1][y])){ins.push(B[y]);y++;}else{dl.push(A[x]);x++;}}
+ flush();return out.join(' ');}
+function renderFb(){const q=Q(cur);const f=q.fb;
+ if(!f){$('fb').innerHTML='';$('chatBox').hidden=true;$('ask').textContent='✨ Claude에게 검토 받기';return;}
+ $('ask').textContent='↻ 다시 검토 받기 (1차 글을 고쳤다면)';
+ $('fb').innerHTML=(f.demo?'<p class="hint">검토 결과 <span class="demo">예시 답</span></p>':'')+f.lines.map((l,j)=>{const same=l.o.trim()===l.f.trim();
+  return '<div class="fl'+(same?' ok':'')+'"><div class="n">문장 '+(j+1)+(same?' · 좋아요 ✓':'')+'</div><div class="s">'+(same?esc(l.o):diff(l.o,l.f))+'</div>'+(l.n?'<div class="why">💡 '+esc(l.n)+'</div>':'')+'</div>';}).join('')+
+  '<div class="over"><b>Claude 한마디</b><br>'+esc(f.overall||'')+'</div>';
+ $('chatBox').hidden=false;
+ $('chat').innerHTML=q.chat.map(c=>'<div class="bub '+(c.r==='me'?'me':'ai')+'">'+esc(c.t)+'</div>').join('');}
+function fixedText(q){return q.fb?q.fb.lines.map(l=>l.f).join(' '):'';}
+
 function home(){$('home').hidden=false;$('work').hidden=true;
  $('epname').textContent=D.show+' '+D.ep+' · '+D.title;
  $('hk').textContent=(D.kind==='드라마'?'DRAMA WRITING':'TOPIC')+' · '+D.ep;$('ht').textContent=D.title;$('hs').textContent='질문 '+D.qs.length+'개 중 하나 이상 써요';
- let tot=0;D.qs.forEach((_,i)=>tot+=nDone(Q(i)));$('hbar').style.width=(tot/(D.qs.length*5)*100)+'%';$('hp').textContent=' '+tot+' / '+(D.qs.length*5)+' 칸 완료';
- $('qlist').innerHTML=D.qs.map((q,i)=>{const x=Q(i);const dots=[1,2,3,4,5].map(s=>'<span class="'+(done(x,s)?'on d'+s:'')+'">'+(done(x,s)?'✓':s)+'</span>').join('');
+ let tot=0;D.qs.forEach((_,i)=>tot+=nDone(Q(i)));$('hbar').style.width=(tot/(D.qs.length*NS)*100)+'%';$('hp').textContent=' '+tot+' / '+(D.qs.length*NS)+' 칸 완료';
+ $('qlist').innerHTML=D.qs.map((q,i)=>{const x=Q(i);const dots=[1,2,3,4].map(s=>'<span class="'+(done(x,s)?'on d'+(s===4?5:s):'')+'">'+(done(x,s)?'✓':s)+'</span>').join('');
   const n=nDone(x);return '<button class="q" data-i="'+i+'"><span class="n">Q'+(i+1)+'</span><span><span class="tx">'+esc(q)+'</span><span class="dots">'+dots+'</span></span><span class="go">'+(x.sent?'제출함':n?'이어서 ›':'시작 ›')+'</span></button>';}).join('');
- document.querySelectorAll('.q').forEach(b=>b.onclick=()=>open(+b.dataset.i));}
-function open(i){cur=i;const q=Q(i);step=1;for(let s=1;s<=5;s++){if(!done(q,s)){step=s;break;}if(s===5)step=5;}
+ document.querySelectorAll('.q').forEach(b=>b.onclick=()=>open(+b.dataset.i));window.scrollTo(0,0);}
+function open(i){cur=i;const q=Q(i);step=NS;for(let s=1;s<=NS;s++)if(!done(q,s)){step=s;break;}
  $('home').hidden=true;$('work').hidden=false;
  $('qbox').innerHTML='<b>Q'+(i+1)+'</b> '+esc(D.qs[i]);
- $('t1').value=q.t1;$('t2').value=q.t2;$('t4').value=q.t4;
- chips('chips2','t2');chips('chips4','t4');fixes();show();window.scrollTo(0,0);}
-function chips(id,ta){const t=$(ta).value.toLowerCase();$(id).innerHTML=D.keys.map(k=>'<button data-k="'+esc(k)+'" class="'+(t.includes(k.toLowerCase())?'used':'')+'">'+esc(k)+'</button>').join('');
- $(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{const el=$(ta);const p=el.selectionStart??el.value.length;const ins=(p&&!/\s$/.test(el.value.slice(0,p))?' ':'')+b.dataset.k+' ';
-  el.value=el.value.slice(0,p)+ins+el.value.slice(p);el.focus();el.selectionStart=el.selectionEnd=p+ins.length;el.dispatchEvent(new Event('input'));});}
-function fixes(){const q=Q(cur);$('fixes').innerHTML=q.fix.map((f,j)=>'<div class="fix"><div class="h">고칠 점 '+(j+1)+'</div><label>내 문장</label><input type="text" data-j="'+j+'" data-f="a" value="'+esc(f.a)+'"><label>고친 문장</label><input type="text" data-j="'+j+'" data-f="b" value="'+esc(f.b)+'"><label>이유 (한국어 한 줄)</label><input type="text" data-j="'+j+'" data-f="c" value="'+esc(f.c)+'"></div>').join('');
- $('fixes').querySelectorAll('input').forEach(el=>el.oninput=()=>{Q(cur).fix[+el.dataset.j][el.dataset.f]=el.value;save();steps();});}
-function steps(){const q=Q(cur);$('steps').innerHTML=[1,2,3,4,5].map(s=>'<button class="s'+s+(done(q,s)?' done':'')+'" '+(s===step?'aria-current="true"':'')+' data-s="'+s+'">'+(done(q,s)&&s!==step?'✓':s)+'</button>').join('');
+ $('t1').value=q.t1;$('t2').value=q.t2;$('t4').value=q.t4;$('askMsg').textContent='';$('subMsg').textContent='';
+ $('exBtn').hidden=i!==0;renderFb();show();window.scrollTo(0,0);}
+function steps(){const q=Q(cur);const lab=['생각','1차','검토','2차'];
+ $('steps').innerHTML=[1,2,3,4].map(s=>'<button class="s'+s+(done(q,s)?' done':'')+'" '+(s===step?'aria-current="true"':'')+' data-s="'+s+'">'+(done(q,s)&&s!==step?'✓':s)+'<small>'+lab[s-1]+'</small></button>').join('');
  $('steps').querySelectorAll('button').forEach(b=>b.onclick=()=>{step=+b.dataset.s;show();});}
 function counts(){const q=Q(cur);$('c1').textContent=q.t1.trim().length+'자';
- $('c2').textContent=words(q.t2)+' words · '+sents(q.t2)+'문장'+(words(q.t2)<20?' (20단어 이상이면 다음 칸이 채워져요)':' ✓');
- $('c4').textContent=words(q.t4)+' words · '+sents(q.t4)+'문장';
- let h=esc(q.t4);D.keys.slice().sort((a,b)=>b.length-a.length).forEach(k=>{const re=new RegExp('('+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/'/g,"['’]")+')','gi');h=h.replace(re,'<mark>$1</mark>');});
- $('hl4').innerHTML=h||'<span style="color:#aaa">2차 글이 여기 보여요</span>';}
+ $('c2').textContent=words(q.t2)+' words · '+splitS(q.t2).length+'문장'+(words(q.t2)<15?' (15단어 이상 쓰면 검토를 받을 수 있어요)':' ✓');
+ $('c4').textContent=words(q.t4)+' words · '+splitS(q.t4).length+'문장';}
 function show(){document.querySelectorAll('#work [data-s]').forEach(d=>d.hidden=+d.dataset.s!==step);
- const q=Q(cur);if(step===4&&!q.t4&&q.t2){q.t4=q.t2;$('t4').value=q.t4;save();}
- if(step===5)summary();
- $('reads').querySelectorAll('button').forEach(b=>b.classList.toggle('on',!!q.reads[+b.dataset.r]));
- $('prev').disabled=step===1;$('next').textContent=step===5?'질문 목록 ▶':'다음 ▶';steps();counts();}
-function summary(){const q=Q(cur);
- if(!q.keys){const t=q.t4.toLowerCase();q.keys=D.keys.filter(k=>t.includes(k.toLowerCase())).slice(0,4);save();}
- $('sum').innerHTML='<dt>2차 글</dt><dd>'+esc(q.t4||'(아직 없음)')+'</dd><dt>고칠 점</dt><dd>'+q.fix.filter(f=>f.a||f.b).map((f,j)=>(j+1)+') '+esc(f.a)+' → '+esc(f.b)+(f.c?' ('+esc(f.c)+')':'')).join('\n')+'</dd><dt>소리 내어 읽기</dt><dd>'+q.reads.filter(Boolean).length+' / 3번</dd>';
- $('keys').innerHTML=(q.keys.length?q.keys:[]).map((k,j)=>'<span class="tag" data-j="'+j+'" role="button">'+esc(k)+' ✕</span>').join('')||'<span class="hint">키워드를 2~5개 넣어요</span>';
- $('keys').querySelectorAll('.tag').forEach(t=>t.onclick=()=>{q.keys.splice(+t.dataset.j,1);save();summary();});
- $('submit').textContent=q.sent?'다시 제출 (지난 제출 '+q.sent+')':'원장님께 제출';}
-['t1','t2','t4'].forEach(id=>$(id).addEventListener('input',()=>{Q(cur)[id]=$(id).value;save();counts();steps();if(id==='t2')chips('chips2','t2');if(id==='t4')chips('chips4','t4');}));
+ const q=Q(cur);
+ if(step===2)$('ko2').textContent=q.t1||'(아직 ①을 안 썼어요)';
+ if(step===4){$('fix4').textContent=fixedText(q)||'(아직 ③ 검토를 안 받았어요)';$('submit').textContent=q.sent?'다시 제출 (지난 제출 '+q.sent+')':'원장님께 제출';}
+ $('prev').disabled=step===1;$('next').textContent=step===NS?'질문 목록 ▶':'다음 ▶';steps();counts();}
+['t1','t2','t4'].forEach(id=>$(id).addEventListener('input',()=>{Q(cur)[id]=$(id).value;save();counts();steps();}));
 $('prev').onclick=()=>{if(step>1){step--;show();window.scrollTo(0,0);}};
-$('next').onclick=()=>{if(step<5){step++;show();window.scrollTo(0,0);}else home();};
+$('next').onclick=()=>{if(step<NS){step++;show();window.scrollTo(0,0);}else home();};
 $('toHome').onclick=home;
-$('reads').querySelectorAll('button').forEach(b=>b.onclick=()=>{const q=Q(cur);q.reads[+b.dataset.r]=q.reads[+b.dataset.r]?0:1;save();show();});
-$('copy').onclick=async()=>{const q=Q(cur);
- const p='너는 영어 글쓰기 코치야. 아래는 한국인 초급 학습자가 드라마 수업 숙제로 쓴 영어 글이야.\n'+
- '1) 가장 중요한 고칠 점 3개만 골라 줘. 형식: [내 문장] → [고친 문장] → 이유(한국어 한 줄)\n'+
- '2) 글 전체를 다시 써 주지 마. 내 문장을 최대한 살려 줘.\n'+
- '3) 마지막에 이 글에 넣으면 좋은 자연스러운 표현 1개만 추천해 줘(가능하면 오늘의 표현 중에서).\n\n'+
- '오늘의 표현: '+D.keys.join(', ')+'\n질문: '+D.qs[cur]+'\n\n내 생각(한국어): '+q.t1+'\n\n내 영어 글:\n'+q.t2;
- try{await navigator.clipboard.writeText(p);$('copyMsg').textContent='복사됐어요! ChatGPT 입력창에 붙여 넣으세요.';}
- catch(e){const ta=document.createElement('textarea');ta.value=p;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');$('copyMsg').textContent='복사됐어요! ChatGPT 입력창에 붙여 넣으세요.';}catch(x){$('copyMsg').textContent='복사가 안 됐어요. 길게 눌러 직접 복사해 주세요.';}ta.remove();}};
+$('ask').onclick=async()=>{const q=Q(cur);
+ if(words(q.t2)<15){$('askMsg').className='msg';$('askMsg').textContent='② 1차 영어 글을 15단어 이상 써 주세요.';return;}
+ $('ask').disabled=true;$('askMsg').className='msg ok';$('askMsg').textContent='Claude가 한 줄 한 줄 읽고 있어요…';
+ try{q.fb=await aiFix(q,cur);q.chat=[];save();$('askMsg').textContent='';renderFb();steps();}
+ catch(e){$('askMsg').className='msg';$('askMsg').textContent='검토를 못 받았어요: '+e.message;}
+ $('ask').disabled=false;};
+$('qsend').onclick=async()=>{const q=Q(cur);const m=$('qin').value.trim();if(!m)return;
+ q.chat.push({r:'me',t:m});$('qin').value='';save();renderFb();$('qsend').disabled=true;
+ $('chat').insertAdjacentHTML('beforeend','<div class="bub ai" id="typing">…</div>');
+ try{const a=await aiAsk(q,cur,m);q.chat.push({r:'ai',t:a});}catch(e){q.chat.push({r:'ai',t:'답을 못 받았어요: '+e.message});}
+ save();renderFb();$('qsend').disabled=false;};
+$('qin').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('qsend').click();}});
+$('exBtn').onclick=()=>{const q=Q(cur);q.t1=EX.t1;q.t2=EX.t2;save();$('t1').value=q.t1;$('t2').value=q.t2;counts();steps();};
 let mr=null,chunks=[];
 $('rec').onclick=async()=>{if(mr&&mr.state==='recording'){mr.stop();return;}
  try{const s=await navigator.mediaDevices.getUserMedia({audio:true});mr=new MediaRecorder(s);chunks=[];
   mr.ondataavailable=e=>chunks.push(e.data);mr.onstop=()=>{s.getTracks().forEach(t=>t.stop());const b=new Blob(chunks,{type:mr.mimeType||'audio/webm'});$('aud').src=URL.createObjectURL(b);$('aud').hidden=false;$('rec').textContent='● 다시 녹음하기';$('recMsg').className='msg ok';$('recMsg').textContent='녹음됐어요. 들어 보고 어색한 곳을 한 번 더 읽어 봐요.';};
   mr.start();$('rec').textContent='■ 녹음 끝내기';$('recMsg').className='msg';$('recMsg').textContent='녹음 중… 2차 글을 소리 내어 읽어요.';}
  catch(e){$('recMsg').className='msg';$('recMsg').textContent='마이크를 쓸 수 없어요. 브라우저 마이크 허용을 확인해 주세요.';}};
-$('kadd').onclick=()=>{const v=$('kin').value.trim();if(!v)return;const q=Q(cur);q.keys=q.keys||[];if(q.keys.length<6)q.keys.push(v);$('kin').value='';save();summary();};
-$('submit').onclick=()=>{const q=Q(cur);const miss=[1,2,3,4].filter(s=>!done(q,s));
- if(miss.length){$('subMsg').className='msg';$('subMsg').textContent=miss.map(s=>'①②③④'[s-1]).join(' ')+' 칸을 먼저 채워 주세요.';return;}
+$('submit').onclick=()=>{const q=Q(cur);const miss=[1,2,3].filter(s=>!done(q,s));
+ if(miss.length||words(q.t4)<15){$('subMsg').className='msg';$('subMsg').textContent=(miss.length?miss.map(s=>'①②③'[s-1]).join(' ')+' 칸을 먼저 채워 주세요.':'2차 글을 15단어 이상 써 주세요.');return;}
  const d=new Date();q.sent=(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');save();
- $('subMsg').className='msg ok';$('subMsg').textContent='제출했어요! (시범 화면이라 이 기기에만 저장돼요. 실제 앱에서는 원장님 현황판으로 가요.)';steps();summary();};
+ $('subMsg').className='msg ok';$('subMsg').textContent='제출했어요! (시범 화면이라 이 기기에만 저장돼요. 실제 앱에서는 원장님 현황판으로 가요.)';show();};
 home();
 </script>
 </body>
