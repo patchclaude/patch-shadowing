@@ -138,6 +138,18 @@ button{font:inherit;color:inherit;cursor:pointer}
 .path.rec{border-color:var(--yel);box-shadow:0 0 0 2px var(--pnk)}
 #cnext.glow{background:linear-gradient(110deg,var(--yel),var(--pnk),var(--yel));background-size:220% 100%;color:#231815;border-color:var(--yel);animation:lglow 1.6s ease-in-out infinite;box-shadow:0 0 18px 2px var(--pnk)}
 @media (prefers-reduced-motion:reduce){.ladder button.glow,#cnext.glow{animation:none}}
+.guide{border:2px solid #00A1E9;border-radius:14px;background:var(--card);margin:0 0 14px;text-align:left}
+.guide summary{cursor:pointer;list-style:none;padding:10px 14px;font-weight:800;font-size:16px;display:flex;align-items:center;gap:8px}
+.guide summary::-webkit-details-marker{display:none}
+.guide summary::after{content:'펼치기 ▾';margin-left:auto;font-size:12px;font-weight:700;color:var(--sub)}
+.guide[open] summary::after{content:'접기 ▴'}
+.guide .gl{list-style:none;margin:0;padding:0 14px}
+.guide .gl li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.55}
+.guide .gl li b{flex:none;background:#00A1E9;color:#fff;border-radius:999px;padding:1px 10px;font-size:13px;white-space:nowrap;margin-top:2px}
+.guide .gt{list-style:none;margin:0;padding:8px 14px 12px;border-top:1px solid var(--line)}
+.guide .gt li{font-size:14px;line-height:1.55;padding:3px 0 3px 20px;position:relative}
+.guide .gt li::before{content:'★';position:absolute;left:0;color:#00A1E9}
+#lvo .box{max-height:calc(100dvh - 40px);overflow-y:auto}.ovl .guide{margin:10px 0 0}.ovl .guide summary{font-size:14px;padding:8px 12px}.ovl .guide .gl li,.ovl .guide .gt li{font-size:13.5px}
 .lvl-pick button span.mm{display:block;margin-top:3px;color:var(--blu);font-weight:700}
 .ladder button:focus-visible{outline:3px solid var(--pnk);outline-offset:2px}
 .mtip{margin:8px 2px 0;font-size:14px;line-height:1.5;color:var(--sub)}
@@ -249,7 +261,7 @@ addEventListener('pageshow',()=>{const d=document.getElementById('pbusy');if(d)d
       <button type="button" data-v="1"><b>초중급</b><span>딕테이션: 빈칸 70% · 한국어 자막 · 0.75배</span><span class="mm">미믹킹: 2단계 (+ 3단계 도전 권고 ⭐)</span></button>
       <button type="button" data-v="2"><b>중급</b><span>딕테이션: 전부 빈칸 · 자막 없음 · 1배</span><span class="mm">미믹킹: 2단계 → 3단계 둘 다 해야 클리어</span></button>
     </div>
-    <p class="mtip" style="text-align:center">딕테이션은 내 레벨로 한 번! 미믹킹은 초급 1단계, 초중급 2단계, 중급은 2단계 후 3단계까지 해야 미션 클리어예요.</p>
+    <details class="guide"><summary>📖 이렇게 공부해요</summary><ol class="gl"><li><b>Step 1.</b><span>진도에 맞는 컨텐츠를 열고, 본인 수준에 맞는 난이도를 선택합니다. (반과 일치하는 수준 선택을 권고하나, 개인적으로 더 편한 난이도를 골라주세요)</span></li><li><b>Step 2.</b><span>딕테이션을 진행합니다.</span></li><li><b>Step 3.</b><span>미믹킹을 진행합니다. 초중급 반은 중급 난이도까지 클리어 해보는 것을 권고합니다!</span></li></ol><ul class="gt"><li>미믹킹은 가능하신 분들은 짧게라도 '매일 매일' 도전 해보시면 더 큰 효과를 보실 수 있습니다!</li><li>OTT를 통해 해당 드라마를 함께 시청하며 공부하시면, 좀 더 즐겁게 학습이 가능합니다.</li></ul></details>
   </div>
 </div>
 
