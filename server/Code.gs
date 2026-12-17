@@ -102,7 +102,7 @@ const API={
 const GYM={live:false,  // false = 학생에게는 '2027년 1월 시작 예정'만 보임(원장님 master 점검만 가능). 열 때 true + index.html GYM_LIVE도 true
   start:'2027-01-04',free:'2027-01-17',cap:6,ahead:14,cut:'22:00',
   off:['2027-01-01'],  // 쉬는 날(공휴일·휴강) 'yyyy-MM-dd'
-  slots:[{id:'T1',dow:2,t:'18:00-19:20'},{id:'T2',dow:2,t:'20:00-21:20'},{id:'F1',dow:5,t:'09:00-10:20'},{id:'F2',dow:5,t:'11:00-12:20'}]};
+  slots:[{id:'T1',dow:2,t:'18:00-19:20'},{id:'T2',dow:2,t:'20:00-21:20'},{id:'F1',dow:5,t:'10:00-12:00'}]};
 const GYM_H={'짐 신청':['날짜','타임','시간','반','이름','상태','신청 시각','비고','바뀐 시각']};
 function gymSh_(n){const ss=ss_();let sh=ss.getSheetByName(n);if(!sh){sh=ss.insertSheet(n);sh.appendRow(GYM_H[n]);sh.setFrozenRows(1);
   sh.getRange(1,1,1,GYM_H[n].length).setFontWeight('bold').setBackground('#FFE200');sh.getRange('A:A').setNumberFormat('@');}return sh;}
