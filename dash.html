@@ -18,6 +18,14 @@ h3{font-size:16px;margin:18px 0 6px}
 .sub{color:var(--sub);font-size:14px}
 .kpi{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
 .kpi div{background:var(--card);border-radius:12px;padding:10px 14px;min-width:120px}
+.kpi div[data-go]{cursor:pointer;border:2px solid transparent;transition:border-color .15s,transform .1s}
+.kpi div[data-go]:hover,.kpi div[data-go]:focus-visible{border-color:var(--blu,#00A1E9);outline:0}
+.kpi div[data-go]:active{transform:scale(.97)}
+.kpi div[data-go] small{display:block;font-size:11px;font-weight:700;opacity:.7}
+.kpi div.hot{background:#FFE200;color:#231815}
+.flash{animation:secflash 1.6s ease-out}
+@keyframes secflash{0%,40%{background:#FFE200;color:#231815;box-shadow:0 0 0 8px #FFE200}100%{background:transparent;box-shadow:0 0 0 8px transparent}}
+h2[id]{scroll-margin-top:12px;border-radius:8px}
 .kpi b{display:block;font:800 24px Montserrat,sans-serif}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
@@ -77,11 +85,11 @@ tr.rest td{background:light-dark(#fff4f6,#2a1418)}
  <div class="kpi" id="kpi"></div>
  <h2>패치 오픈 짐 신청 현황 <span class="sub">타임별 신청자 · 정원·마감 규칙은 서버 GYM에서</span></h2><div id="gym"><p class="none">불러오는 중…</p></div>
  <h2>학생 오류 보고 <span class="sub">학생이 문장마다 보낸 문제(최근 두 달)</span></h2><div class="scroll" id="reps"></div>
- <h2>주간 리포트 <span class="sub">원장님만 보는 화면이에요</span></h2>
+ <h2 id="hWeek">주간 리포트 <span class="sub">원장님만 보는 화면이에요</span></h2>
  <p class="wknav"><button type="button" id="wkPrev">◀ 지난주</button> <b id="wkRange"></b> <button type="button" id="wkNext">다음 주 ▶</button> <span class="sub">노란 점 = 그날 공부함 · 받아쓰기/미믹킹 = 그 주에 새로 끝낸 문장 수</span></p>
  <div id="week"></div>
- <h2>승인 기다리는 학생</h2><div id="wait"></div>
- <h2>반별 진도</h2><div id="classes"></div>
+ <h2 id="hWait">승인 기다리는 학생</h2><div id="wait"></div>
+ <h2 id="hCls">반별 진도</h2><div id="classes"></div>
  <h2>많이 막히는 문장</h2><p class="sub">답 보기를 누른 횟수와 미믹킹에서 80점 못 넘은 횟수를 더해 많은 순서예요.</p><div class="scroll" id="weak"></div>
 </div>
 </div>
@@ -150,7 +158,8 @@ async function load(){$('kmsg').textContent='불러오는 중…';let j;try{j=aw
  const week=new Date(Date.now()-7*864e5).toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,10);
  const act7=new Set(P.filter(p=>p.last.slice(0,10)>=week).map(p=>p.c+'|'+p.n)).size;
  const clr=P.filter(p=>{const [a,b]=frac(p.m);return b&&a>=b;}).length;
- $('kpi').innerHTML='<div>승인된 학생<b>'+appr.length+'</b></div><div>승인 대기<b>'+S.filter(s=>s.s==='대기').length+'</b></div><div>최근 7일 학습<b>'+act7+'</b></div><div>회차 클리어<b>'+clr+'</b></div>';
+ {const nw=S.filter(s=>s.s==='대기').length,kp=(go,t,n,hot)=>'<div data-go="'+go+'" role="button" tabindex="0"'+(hot?' class="hot"':'')+' aria-label="'+t+' '+n+', 누르면 그 목록으로 가요">'+t+'<b>'+n+'</b><small>눌러서 보기 ▾</small></div>';
+ $('kpi').innerHTML=kp('hCls','승인된 학생',appr.length)+kp('hWait','승인 대기',nw,nw>0)+kp('hWeek','최근 7일 학습',act7)+kp('hCls','회차 클리어',clr);}
  const W=S.filter(s=>s.s==='대기');
  $('wait').innerHTML=W.length?'<div class="scroll"><table><tr><th>반</th><th>이름</th><th>가입 신청</th><th></th></tr>'+W.map(s=>'<tr><td>'+esc(s.c)+'</td><td><b>'+esc(s.n)+'</b></td><td class="num">'+esc(s.j)+'</td><td>'+mvBox(s)+' <button class="y" data-ap="승인" data-c="'+esc(s.c)+'" data-n="'+esc(s.n)+'">승인</button> <button class="n" data-ap="거절" data-c="'+esc(s.c)+'" data-n="'+esc(s.n)+'">거절</button></td></tr>').join('')+'</table></div>':'<p class="none">없어요.</p>';
  const byC={};S.forEach(s=>{(byC[s.c]=byC[s.c]||[]).push(s);});
@@ -194,6 +203,10 @@ k4($('k4box'),k=>{$('key').value=k;KEY=k;load();});
 $('reload').onclick=async()=>{const b=$('reload');const t0=b.textContent;b.disabled=true;b.classList.add('busy');b.textContent='불러오는 중…';try{await load();}finally{b.classList.remove('busy');b.disabled=false;b.textContent=t0;toast('✓ 새로 불러왔어요',true);}};
 $('wkPrev').onclick=()=>{wkEnd=dAdd(wkEnd,-7);renderWeek();};$('wkNext').onclick=()=>{wkEnd=dAdd(wkEnd,7);const t=kd(new Date());if(wkEnd>t)wkEnd=t;renderWeek();};
 if(KEY){load();}
+/* 맨 위 요약 칸을 누르면 그 목록으로 이동 */
+(function(){const go=e=>{const d=e.target.closest&&e.target.closest('#kpi [data-go]');if(!d)return;if(e.type==='keydown'){if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();}
+ const h=document.getElementById(d.dataset.go);if(!h)return;h.scrollIntoView({behavior:'smooth',block:'start'});h.classList.remove('flash');void h.offsetWidth;h.classList.add('flash');};
+ document.addEventListener('click',go);document.addEventListener('keydown',go);})();
 </script>
 </body>
 </html>

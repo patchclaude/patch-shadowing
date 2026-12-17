@@ -130,6 +130,27 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ladder button i{position:absolute;left:0;bottom:0;height:5px;background:var(--blu)}
 .ladder button[aria-pressed=true]{border-color:var(--blu);background:var(--card)}
 .ladder button:disabled{opacity:.5}
+.ladder button.must em{color:var(--bad)}
+.ladder button.glow{border-color:var(--yel);background:linear-gradient(120deg,var(--card),var(--bg),var(--card));background-size:220% 100%;animation:lglow 1.6s ease-in-out infinite;box-shadow:0 0 0 3px var(--yel),0 0 16px 2px var(--pnk)}
+.ladder button.glow em{color:var(--bad)}
+@keyframes lglow{0%,100%{background-position:0 0;transform:scale(1)}50%{background-position:100% 0;transform:scale(1.04)}}
+.path{margin:0 0 10px;padding:9px 12px;border-radius:12px;border:2px solid var(--blu);background:var(--bg);font-size:14.5px;font-weight:700;line-height:1.5}
+.path.rec{border-color:var(--yel);box-shadow:0 0 0 2px var(--pnk)}
+#cnext.glow{background:linear-gradient(110deg,var(--yel),var(--pnk),var(--yel));background-size:220% 100%;color:#231815;border-color:var(--yel);animation:lglow 1.6s ease-in-out infinite;box-shadow:0 0 18px 2px var(--pnk)}
+@media (prefers-reduced-motion:reduce){.ladder button.glow,#cnext.glow{animation:none}}
+.guide{border:2px solid #00A1E9;border-radius:14px;background:var(--card);margin:0 0 14px;text-align:left}
+.guide summary{cursor:pointer;list-style:none;padding:10px 14px;font-weight:800;font-size:16px;display:flex;align-items:center;gap:8px}
+.guide summary::-webkit-details-marker{display:none}
+.guide summary::after{content:'펼치기 ▾';margin-left:auto;font-size:12px;font-weight:700;color:var(--sub)}
+.guide[open] summary::after{content:'접기 ▴'}
+.guide .gl{list-style:none;margin:0;padding:0 14px}
+.guide .gl li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.55}
+.guide .gl li b{flex:none;background:#00A1E9;color:#fff;border-radius:999px;padding:1px 10px;font-size:13px;white-space:nowrap;margin-top:2px}
+.guide .gt{list-style:none;margin:0;padding:8px 14px 12px;border-top:1px solid var(--line)}
+.guide .gt li{font-size:14px;line-height:1.55;padding:3px 0 3px 20px;position:relative}
+.guide .gt li::before{content:'★';position:absolute;left:0;color:#00A1E9}
+#lvo .box{max-height:calc(100dvh - 40px);overflow-y:auto}.ovl .guide{margin:10px 0 0}.ovl .guide summary{font-size:14px;padding:8px 12px}.ovl .guide .gl li,.ovl .guide .gt li{font-size:13.5px}
+.lvl-pick button span.mm{display:block;margin-top:3px;color:var(--blu);font-weight:700}
 .ladder button:focus-visible{outline:3px solid var(--pnk);outline-offset:2px}
 .mtip{margin:8px 2px 0;font-size:14px;line-height:1.5;color:var(--sub)}
 .mtip b{color:var(--ink,inherit)}
@@ -209,10 +230,11 @@ addEventListener('pageshow',()=>{const d=document.getElementById('pbusy');if(d)d
 
 <div class="panel" id="pm" hidden>
   <div class="ladder" id="ladder" role="group" aria-label="미믹킹 단계"></div>
+  <p class="path" id="path" hidden></p>
   <button class="mic" id="mic" type="button"><i class="lvl" id="lvl"></i><span class="dot"></span><span class="mt"><span id="micT">도전! (녹음)</span><span class="hk" aria-hidden="true"><b>F</b></span></span></button>
   <div class="meter"><span>마이크</span><div class="bar"><i id="mbar"></i></div><b id="mtx">녹음하면 움직여요</b></div>
   <div class="mhelp" id="mhelp" hidden role="alert"></div>
-  <p class="mtip" id="mtip">🎭 캐릭터처럼! 말의 <b>높낮이·어조·호흡</b>(쉬는 곳)까지 최대한 똑같이 따라 해요. 처음엔 영어 자막을 보며 읽어도 좋아요.</p>
+  <p class="mtip" id="mtip">🎭 캐릭터처럼! 배우의 <b>속도·톤·느낌</b>, 말의 높낮이와 쉬는 곳까지 최대한 똑같이 따라 해요.</p>
   <button class="tog" id="entog" type="button" aria-pressed="false">영어 자막 보기<span class="hk" aria-hidden="true"><b>E</b></span></button>
   <div class="res" id="res" aria-live="polite">
     <div class="sc"><span class="num" id="num"></span><span class="msg" id="msg"></span></div>
@@ -226,7 +248,7 @@ addEventListener('pageshow',()=>{const d=document.getElementById('pbusy');if(d)d
 
 <div class="row"><div class="lab">속도 (내 레벨보다 느리게는 안 돼요)</div><div class="seg" id="spd"></div></div>
 
-<p class="note">딕테이션: 듣고 빈칸을 채워요. 모르겠으면 ‘답 보기’. 11문장을 다 채우면 미믹킹이 열려요. 미믹킹: 듣고 ‘도전’을 눌러 따라 말해요. 미믹킹은 1단계(0.5배·영어+한국어 자막) · 2단계(0.75배·영어 자막) · 3단계(1배·자막 없음)가 있고, 내 레벨 단계(초급 1 · 초중급 2 · 중급 3)를 통과하면 회차 완료예요. 막히면 ‘영어 자막 보기’를 켜도 돼요. 80% 이상이면 통과! 녹음은 크롬(안드로이드·PC)이나 사파리(아이폰)에서 해 주세요. 카카오톡 안에서 열렸다면 ‘다른 브라우저로 열기’를 눌러 주세요.</p>
+<p class="note">딕테이션: 듣고 빈칸을 채워요. 모르겠으면 ‘답 보기’. 11문장을 다 채우면 미믹킹이 열려요. 미믹킹: 듣고 ‘도전’을 눌러 따라 말해요. 미믹킹은 1단계(0.5배·영어+한국어 자막) · 2단계(0.75배·영어 자막) · 3단계(1배·자막 없음)가 있고, 초급은 1단계, 초중급은 2단계를 통과하면 미션 클리어예요(초중급은 3단계 도전을 권해요). 중급은 2단계 후 3단계까지 해야 미션 클리어예요. 80% 이상이면 통과! 녹음은 크롬(안드로이드·PC)이나 사파리(아이폰)에서 해 주세요. 카카오톡 안에서 열렸다면 ‘다른 브라우저로 열기’를 눌러 주세요.</p>
 </div>
 
 <div class="ovl" id="lvo" role="dialog" aria-modal="true" aria-labelledby="lvt">
@@ -235,11 +257,11 @@ addEventListener('pageshow',()=>{const d=document.getElementById('pbusy');if(d)d
     <h2 id="lvt">당신의 실력을 골라 주세요</h2>
     <p>고르면 바로 시작해요. 레벨마다 빈칸 수, 자막, 속도가 달라요. 진행 기록은 레벨별로 따로 저장돼요.</p>
     <div class="lvl-pick" id="lvpick">
-      <button type="button" data-v="0"><b>초급</b><span>딕테이션: 빈칸 50% · 한국어 자막 · 0.5배</span></button>
-      <button type="button" data-v="1"><b>초중급</b><span>딕테이션: 빈칸 70% · 한국어 자막 · 0.75배</span></button>
-      <button type="button" data-v="2"><b>중급</b><span>딕테이션: 전부 빈칸 · 자막 없음 · 1배</span></button>
+      <button type="button" data-v="0"><b>초급</b><span>딕테이션: 빈칸 50% · 한국어 자막 · 0.5배</span><span class="mm">미믹킹: 1단계</span></button>
+      <button type="button" data-v="1"><b>초중급</b><span>딕테이션: 빈칸 70% · 한국어 자막 · 0.75배</span><span class="mm">미믹킹: 2단계 (+ 3단계 도전 권고 ⭐)</span></button>
+      <button type="button" data-v="2"><b>중급</b><span>딕테이션: 전부 빈칸 · 자막 없음 · 1배</span><span class="mm">미믹킹: 2단계 → 3단계 둘 다 해야 클리어</span></button>
     </div>
-    <p class="mtip" style="text-align:center">딕테이션은 내 레벨로 한 번! 미믹킹은 초급 1단계 · 초중급 2단계 · 중급 3단계가 ‘내 단계’예요. 그 위는 보너스!</p>
+    <details class="guide"><summary>📖 이렇게 공부해요</summary><ol class="gl"><li><b>Step 1.</b><span>진도에 맞는 컨텐츠를 열고, 본인 수준에 맞는 난이도를 선택합니다. (반과 일치하는 수준 선택을 권고하나, 개인적으로 더 편한 난이도를 골라주세요)</span></li><li><b>Step 2.</b><span>딕테이션을 진행합니다.</span></li><li><b>Step 3.</b><span>미믹킹을 진행합니다. 초중급 반은 중급 난이도까지 클리어 해보는 것을 권고합니다!</span></li></ol><ul class="gt"><li>미믹킹은 가능하신 분들은 짧게라도 '매일 매일' 도전 해보시면 더 큰 효과를 보실 수 있습니다!</li><li>OTT를 통해 해당 드라마를 함께 시청하며 공부하시면, 좀 더 즐겁게 학습이 가능합니다.</li></ul></details>
   </div>
 </div>
 
@@ -308,9 +330,9 @@ if(!st.p||typeof st.p!=='object')st.p={};
 const save=()=>{if(MASTER)return;st.u=Date.now();try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}sched();};
 let EVQ=[],syncT=null;
 function ev(k,v){try{const dd=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});st.days=st.days||[];if(st.days[st.days.length-1]!==dd){st.days.push(dd);if(st.days.length>400)st.days.shift();}}catch(_){}EVQ.push({time:new Date().toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,16),lv:L().n,step:st.step===0?'딕테이션':'미믹킹',i:st.i,k:k,v:v});sched();}
-function summ(){const g=null,sum=o=>Object.values(o||{}).reduce((a,b)=>a+Number(b||0),0),bs=Object.values(B(MYS()).best||{});
- const gd=B(st.lv),gm=B(MYS());
- return {lv:L().n,ms:MS()+1,n:S.length,d:gd.d.length,m:gm.m.length,avg:bs.length?Math.round(bs.reduce((a,b)=>a+b,0)/bs.length):'',rv:sum(gd.rv),wr:sum(gd.wr),tries:sum(gm.tr)};}
+function summ(){const g=null,sum=o=>Object.values(o||{}).reduce((a,b)=>a+Number(b||0),0),bs=Object.values(B(FIN()).best||{});
+ const gd=B(st.lv),gm=B(FIN());
+ return {lv:L().n,ms:MS()+1,n:S.length,d:gd.d.length,m:st.lv===2&&mlen(2)<S.length?Math.floor((mlen(1)+mlen(2))/2):gm.m.length,avg:bs.length?Math.round(bs.reduce((a,b)=>a+b,0)/bs.length):'',rv:sum(gd.rv),wr:sum(gd.wr),tries:sum(gm.tr)};}
 function body(){return JSON.stringify({a:'save',c:U.c,n:U.n,t:U.t,ep:EP,sum:summ(),st:st,ev:EVQ.splice(0)});}
 function sched(){clearTimeout(syncT);syncT=setTimeout(flush,1500);}
 function flush(){clearTimeout(syncT);if(st.lv<0||MASTER)return;const b=body();fetch(API,{method:'POST',body:b}).then(r=>r.json()).then(j=>{if(!j.ok&&j.err==='login'){localStorage.removeItem('patch-user');location.replace('./');}}).catch(()=>{});}
@@ -326,8 +348,12 @@ const MSD=['0.5배 · 영어+한국어 자막','0.75배 · 영어 자막','1배 
 function B(l){const k=String(Math.max(0,l));if(!st.p[k])st.p[k]={d:[],dv:{},m:[],best:{},clearedAt:''};const g=st.p[k];g.d=g.d||[];g.dv=g.dv||{};g.m=g.m||[];g.best=g.best||{};g.rv=g.rv||{};g.wr=g.wr||{};g.tr=g.tr||{};g.rw=g.rw||{};g.mw=g.mw||{};return g;}
 /* 딕테이션은 내 레벨(st.lv) 칸, 미믹킹은 단계(st.ms: 0=1단계 0.5배 영+한, 1=2단계 0.75배 영어, 2=3단계 1배 자막 없음) 칸에 기록 */
 /* 내 단계 = 내 레벨(초급 1단계, 초중급 2단계, 중급 3단계)에서 시작·그 단계 통과 = 회차 완료. 아래 단계는 연습용으로 열림, 위 단계는 보너스(앞 단계 통과 후) */
-const MYS=()=>Math.max(0,st.lv);
-const MS=()=>Math.min(2,Math.max(0,st.ms==null?MYS():st.ms));
+/* 2026-12-17 원장님: 중급은 2단계(영어 자막)부터 시작해 3단계(자막 없음)까지 해야 미션 클리어. 초중급은 2단계 = 클리어, 3단계는 도전 권고 */
+const FIN=()=>Math.max(0,st.lv);            /* 이 단계를 통과하면 미션 클리어 */
+const MYS=()=>Math.min(1,Math.max(0,st.lv)); /* 시작 단계: 초급 1단계, 초중급·중급 2단계 */
+const mlen=k=>{const g=st.p[String(k)];return g&&g.m?g.m.length:0;};
+const MS=()=>Math.min(2,Math.max(0,st.ms==null?(st.lv===2&&mlen(2)>0&&mlen(1)<S.length?2:MYS()):st.ms));
+const REC3=()=>st.lv===1&&mlen(1)===S.length&&mlen(2)<S.length; /* 초중급이 2단계를 끝냄 → 3단계 권고 */
 function prog(){return B(st.step===1?MS():st.lv);}
 const done=(step,i)=>(step===0?B(st.lv).d:B(MS()).m).includes(i);
 const cnt=step=>(step===0?B(st.lv).d:B(MS()).m).length;
@@ -336,7 +362,7 @@ const canGo=i=>i>=0&&i<S.length&&(MASTER||done(st.step,i)||i<=firstOpen(st.step)
 const stClear=k=>{const g=st.p[String(k)];return !!(g&&g.m&&g.m.length===S.length);};
 /* 딕테이션은 한 번만: 어느 레벨이든 딕테이션을 다 했거나 미믹킹 기록이 있으면 미믹킹 열림 */
 const mimOpen=()=>MASTER||Object.values(st.p||{}).some(g=>g&&((g.d||[]).length===S.length||(g.m||[]).length>0));
-const stOpen=k=>MASTER||k<=MYS()||stClear(k-1);
+const stOpen=k=>MASTER||k<=MYS()||stClear(k-1)||mlen(k)>0;
 const minSpd=()=>st.step===0?L().dspd:LV[MS()].mspd;
 const spd=()=>Math.max(st.spd||0,minSpd());
 
@@ -369,7 +395,9 @@ function show(){const s=S[st.i];
  $('prev').disabled=st.i===0;$('next').disabled=!(st.i<S.length-1&&(MASTER||done(st.step,st.i)));
  $('pd').hidden=st.step!==0;$('pm').hidden=st.step!==1;
  $('entog').setAttribute('aria-pressed',String(st.en));$('entog').hidden=LV[MS()].msub!=='none';
- $('ladder').innerHTML=LV.map((v,k)=>{const n=(B(k).m||[]).length,op=stOpen(k),cl=n===S.length;return '<button type="button" data-k="'+k+'" aria-pressed="'+(k===MS())+'"'+(op?'':' disabled')+'><b>'+(op?'':'🔒 ')+(k+1)+'단계'+(cl?' ✓':'')+'</b><em>'+(k<MYS()?'연습':k===MYS()?'내 단계':'보너스')+'</em><span>'+MSD[k]+'</span><i style="width:'+Math.round(100*n/S.length)+'%"></i></button>';}).join('');
+ $('ladder').innerHTML=LV.map((v,k)=>{const n=(B(k).m||[]).length,op=stOpen(k),cl=n===S.length;return '<button type="button" data-k="'+k+'" class="'+(k>=MYS()&&k<=FIN()?'must':'')+(k===2&&REC3()&&MS()!==2?' glow':'')+'" aria-pressed="'+(k===MS())+'"'+(op?'':' disabled')+'><b>'+(op?'':'🔒 ')+(k+1)+'단계'+(cl?' ✓':'')+'</b><em>'+(k<MYS()?'연습':k<=FIN()?(st.lv===2?(k===1?'필수 ①':'필수 ②'):'내 단계'):(st.lv===1?'⭐ 도전 권고':'보너스'))+'</em><span>'+MSD[k]+'</span><i style="width:'+Math.round(100*n/S.length)+'%"></i></button>';}).join('');
+ {const pt=$('path');if(st.lv===2){pt.hidden=false;pt.className='path';pt.textContent=stClear(2)?'✓ 3단계까지 끝냈어요. 미션 클리어!':stClear(1)?'2단계 ✓ → 이제 3단계(자막 없이)까지 끝내야 미션 클리어!':'중급은 2단계 → 3단계 순서로 둘 다 끝내야 미션 클리어!';}
+  else if(REC3()){pt.hidden=false;pt.className='path rec';pt.textContent='⭐ 미션 클리어! 의무는 아니지만 3단계(1배 · 자막 없이) 도전을 권해요.';}else pt.hidden=true;}
  $('keys').innerHTML=st.step===0?'키보드: 빈칸에서 <b>Enter</b> 확인 · <b>Shift+Enter</b> 다시 듣기 · 빈칸 밖에서 <b>A</b> 이전 · <b>S</b> 듣기 · <b>D</b> 다음':'키보드: <b>A</b> 이전 · <b>S</b> 듣기 · <b>D</b> 다음 · <b>F</b> 도전(녹음) · <b>E</b> 영어 자막 · <b>R</b> 내 목소리 비교 · <b>Space</b> 멈춤 (한글 상태에서도 돼요)';
  speedSeg();}
 function repText(t){$('rep').textContent=t;}
@@ -534,11 +562,12 @@ $('rptSend').onclick=()=>{const m=$('rptM').value.trim();if(!rptKind&&!m){$('rpt
  const lv=st.lv;if(st.lv<0)st.lv=0;ev('오류보고',v.slice(0,700));flush();st.lv=lv;
  $('rptMsg').textContent='보냈어요. 고마워요! 확인하고 고칠게요';$('rptSend').disabled=true;setTimeout(closeRpt,1500);};
 const CT0=$('ct').textContent;
-function openClear(){sClear();const k=MS(),my=MYS(),g=B(k),nx=k<LV.length-1;
- if(k===my){$('ct').textContent=CT0;$('cd').textContent='내 단계(미믹킹 '+(k+1)+'단계)를 모두 통과해서 이 회차를 끝냈어요!'+(nx?' 더 해 보고 싶으면 보너스 '+(k+2)+'단계에 도전해 봐요. 언제든 다시 와서 해도 돼요.':'')+(g.clearedAt?' · '+g.clearedAt:'');}
- else if(k<my){$('ct').textContent='연습 '+(k+1)+'단계 클리어!';$('cd').textContent='이제 내 단계로 올라가 봐요.';}
- else{$('ct').textContent='보너스 '+(k+1)+'단계 클리어! 대단해요';$('cd').textContent=S.length+'문장을 '+MSD[k].replace(/ · /g,', ')+' 조건으로 모두 통과했어요.'+(nx?' 다음 보너스에도 도전해 볼까요?':'');}
- $('cnext').hidden=!nx;if(nx)$('cnext').textContent=(k+1<my?'연습 ':k+1===my?'내 단계 ':'보너스 ')+(k+2)+'단계 도전하기 ▶';$('cclose').classList.toggle('main',!nx);$('clear').classList.add('show');(nx?$('cnext'):$('cclose')).focus();}
+function openClear(){sClear();const k=MS(),fin=FIN(),g=B(k),nx=k<LV.length-1,lv=st.lv;let nt='',glow=false;
+ if(k===fin){$('ct').textContent=CT0;$('cd').textContent=(lv===2?'2단계와 3단계를 모두 통과해서 이 회차를 끝냈어요!':'미믹킹 '+(k+1)+'단계를 모두 통과해서 이 회차를 끝냈어요!')+(lv===1?' ⭐ 의무는 아니지만, 자막 없이 1배로 하는 3단계 도전을 권해요!':nx?' 더 해 보고 싶으면 보너스 '+(k+2)+'단계에 도전해 봐요.':'')+(g.clearedAt?' · '+g.clearedAt:'');if(lv===1){nt='⭐ 3단계 도전하기 (권고) ▶';glow=true;}}
+ else if(lv===2&&k===1){$('ct').textContent='2단계 클리어! 아직 끝이 아니에요';$('cd').textContent='중급은 3단계(1배 · 자막 없이)까지 끝내야 미션 클리어예요. 바로 이어서 해요!';nt='3단계 시작하기 (필수) ▶';}
+ else if(k<MYS()){$('ct').textContent='연습 '+(k+1)+'단계 클리어!';$('cd').textContent='이제 내 단계로 올라가 봐요.';}
+ else{$('ct').textContent=(lv===1?'⭐ 도전 ':'보너스 ')+(k+1)+'단계 클리어! 대단해요';$('cd').textContent=S.length+'문장을 '+MSD[k].replace(/ · /g,', ')+' 조건으로 모두 통과했어요.'+(nx?' 다음 보너스에도 도전해 볼까요?':'');}
+ document.querySelector('#clear .stamp').textContent=k===fin?'MISSION CLEAR':'STAGE '+(k+1)+' CLEAR';$('cnext').hidden=!nx;$('cnext').classList.toggle('glow',glow);if(nx)$('cnext').textContent=nt||((k+1<MYS()?'연습 ':k+1<=fin?'내 단계 ':'보너스 ')+(k+2)+'단계 도전하기 ▶');$('cclose').classList.toggle('main',!nx);$('clear').classList.add('show');(nx?$('cnext'):$('cclose')).focus();}
 
 /* ---------- 레벨 ---------- */
 function openLv(){document.querySelectorAll('#lvpick button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.v)===st.lv)));$('lvo').classList.add('show');(document.querySelector('#lvpick button[aria-pressed=true]')||document.querySelector('#lvpick button')).focus();}
