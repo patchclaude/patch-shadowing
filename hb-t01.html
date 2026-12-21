@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>글쓰기 미션 · HOBBIT TOPIC 01</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#231815;--sub:#6b625c;--line:#e6e1dc;--yel:#FFE200;--blu:#00A1E9;--pnk:#F4AFC3;--ok:#0b8a4a;--bad:#c4314b;--soft:#f6f4f1}
+:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+button{color:var(--ink)}
+body{margin:0;background:#efece8;color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 60px;background:var(--bg);min-height:100vh}
+header{display:flex;align-items:center;gap:10px;padding:2px 2px 10px}
+header b{font:900 13px Montserrat,sans-serif;letter-spacing:.04em}
+header b i{font-style:normal;color:var(--blu)}
+header span{margin-left:auto;font-size:13px;color:var(--sub)}
+.demo{background:var(--ink);color:#fff;border-radius:12px;padding:8px 12px;font-size:13px;margin-bottom:12px}
+.demo b{color:var(--yel)}
+.hero{background:var(--blu);color:#fff;border-radius:18px;padding:16px;margin-bottom:12px}
+.hero .k{font:800 12px Montserrat,sans-serif;opacity:.9}
+.hero h1{font:900 32px/1.05 Montserrat,sans-serif;margin:4px 0}
+.hero .bar{height:8px;background:rgba(255,255,255,.35);border-radius:9px;overflow:hidden;margin-top:10px}
+.hero .bar i{display:block;height:100%;background:var(--yel)}
+.hero small{font-size:13px}
+.item{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:16px;padding:12px;margin-bottom:8px;font:inherit;color:inherit;cursor:pointer}
+.item:hover,.item:focus-visible{border-color:var(--blu);outline:none}
+.tag{flex:none;display:inline-block;border-radius:9px;font:800 13px Montserrat,sans-serif;padding:3px 9px;background:var(--ink);color:#fff}
+.tag.y{background:var(--yel);color:var(--ink)}
+.item .tx{font-size:15px;font-weight:700;line-height:1.45}
+.item .s{display:block;font-size:13px;color:var(--sub);font-weight:400}
+.item .go{margin-left:auto;flex:none;color:var(--blu);font-weight:700;font-size:13px}
+.dots{display:flex;gap:5px;margin-top:6px}
+.dots span{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 11px Montserrat,sans-serif;background:#eee;color:#999}
+.c1{background:var(--yel)!important;color:var(--ink)!important}.c2{background:var(--blu)!important;color:#fff!important}.c3{background:var(--pnk)!important;color:var(--ink)!important}.c4{background:var(--ink)!important;color:#fff!important}.c5{background:var(--ok)!important;color:#fff!important}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:4px 0 12px}
+.steps button{min-height:48px;border-radius:12px;border:2px solid transparent;font:800 15px Montserrat,sans-serif;background:#eee;color:#999;cursor:pointer;padding:2px}
+.steps button small{display:block;font:700 11px "Noto Sans KR",sans-serif}
+.steps button[aria-current=true]{border-color:var(--ink);background:#fff!important;color:var(--ink)!important}
+.qbox{background:#fffbe0;border-radius:14px;padding:10px 12px;font-size:14.5px;margin-bottom:12px}
+.qbox b{font-size:16px}
+.qbox ol{margin:4px 0 0;padding-left:20px}
+.qbox .en{color:var(--sub);font-size:13px}
+h2{font-size:19px;margin:6px 0 2px}
+.hint{font-size:14px;color:var(--sub);margin:0 0 10px}
+textarea,input[type=text]{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font:16px/1.6 "Noto Sans KR",sans-serif;color:var(--ink);background:#fff}
+textarea:focus,input:focus{outline:none;border-color:var(--blu)}
+textarea{min-height:170px;resize:vertical}
+textarea.long{min-height:260px}
+.cnt{font-size:13px;color:var(--sub);text-align:right;margin-top:3px}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:50px;border-radius:14px;border:2px solid var(--ink);background:var(--ink);color:#fff;font:700 16px "Noto Sans KR",sans-serif;margin:8px 0;cursor:pointer;text-decoration:none}
+.btn.line{background:#fff;color:var(--ink)}
+.btn.yel{background:var(--yel);border-color:var(--yel);color:var(--ink)}
+.btn.pnk{background:var(--pnk);border-color:var(--pnk);color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row2 .btn{margin:0}
+.msg{font-size:14px;margin:6px 0;color:var(--bad);min-height:1em}
+.msg.ok{color:var(--ok)}
+details{border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14px}
+summary{cursor:pointer;font-weight:700}
+pre{white-space:pre-wrap;font:13px/1.6 "Noto Sans KR",sans-serif;margin:8px 0 0;max-height:260px;overflow:auto}
+.ver{font-size:13px;color:var(--sub);margin:4px 0}
+.reads{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.reads button{min-height:46px;border-radius:12px;border:2px solid var(--line);background:#fff;font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.reads button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tail{border:2px solid var(--ink);border-radius:14px;padding:12px;margin:10px 0}
+.tail li{margin:4px 0}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.nav .btn{margin:0}
+.qz{border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.qz .top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.qz .no{font:800 13px Montserrat,sans-serif;color:var(--sub);width:22px}
+.qz .ko{font-size:14px;font-weight:700}
+.play{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--blu);color:#fff;font-size:16px;cursor:pointer}
+.qz .in{display:flex;gap:6px}
+.qz .in button{flex:none;min-width:84px;border-radius:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);font:700 14px "Noto Sans KR",sans-serif;cursor:pointer}
+.ans{font-size:14px;margin-top:6px}
+.ans .w{color:var(--bad);text-decoration:line-through}
+.ans b{color:var(--ok)}
+.say{width:100%;min-height:46px;margin-top:8px;border-radius:12px;border:2px solid var(--pnk);background:#fff1f5;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}.say small{font-weight:400;color:var(--sub)}.say.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.hear{font-size:13px;color:var(--bad);margin-top:4px}.hear.ok{color:var(--ok)}
+.qz.good{border-color:var(--ok);background:#f0faf4}
+.fr{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.fr span{background:var(--soft);border-radius:10px;padding:4px 10px;font-size:13.5px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><a href="./" aria-label="처음 화면으로" style="display:grid;place-items:center;width:40px;height:40px;border:2px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;font-size:18px">‹</a><b>PAT<i>C</i>H ENGLISH</b><span id="who"></span></header>
+
+<section id="home">
+ <div class="hero"><div class="k">TOPIC 01 · THIS WEEK</div><h1>Introduction</h1><small>나를 소개하기 · 질문 3개</small><div class="bar"><i id="hbar"></i></div><small id="hp"></small></div>
+ <button class="item" id="toQuiz"><span class="tag y">훈련</span><span><span class="tx">주제 핵심 단어·표현 훈련</span><span class="s">나를 소개할 때 쓰는 문장 20개 · 듣고 받아쓰기</span><span class="s" id="qzs"></span></span><span class="go">시작 ›</span></button>
+ <div id="qlist"></div>
+ 
+</section>
+
+<section id="quiz" hidden>
+ <h2>주제 핵심 단어·표현 훈련</h2><p class="hint" style="margin:0 0 4px"><b>TOPIC 01 나를 소개하기</b>에서 쓰는 단어·표현 20개를 문장으로 익혀요.</p>
+ <p class="hint">▶를 눌러 문장을 듣고, 들리는 대로 써 보세요. '정답 체크'로 정답과 해석을 확인한 뒤, <b>들은 그대로 소리 내어 말하기</b>까지 해야 한 문장이 끝나요. 단어가 아니라 문장을 통째로 외워요.<br><small>(말하면 음성 인식이 들은 말을 확인해요. 80% 넘게 맞으면 통과!)</small></p>
+ <div id="qzlist"></div>
+ <button class="btn line" id="qzBack">질문 목록으로</button>
+</section>
+
+<section id="work" hidden>
+ <div class="steps" id="steps"></div>
+ <div class="qbox" id="qbox"></div>
+
+ <div data-s="1">
+  <h2>① 한국어로 쓰기</h2>
+  <p class="hint">친구랑 대화하듯이 편하게 쭉 적어요. 영어로 바꿀 걸 생각하지 말고, <b>내 말투 그대로</b> 쓰는 게 핵심이에요.</p>
+  <textarea id="t1" class="long" placeholder="예) 음… 나를 한마디로 하면 '호기심 많은 사람'인 것 같아. 왜냐하면…"></textarea>
+  <div class="cnt" id="c1"></div>
+  
+ </div>
+
+ <div data-s="2" hidden>
+  <h2>② 영어로 쓰기</h2>
+  <p class="hint">시간을 충분히 갖고, 내 실력으로 ①을 영어로 옮겨요. 단어가 안 떠오르면 <b>비슷한 뜻의 쉬운 말</b>로 바꿔 보고, 그래도 모르겠으면 그 부분만 한국어로 써도 괜찮아요.</p>
+  <details><summary>내가 쓴 한국어 보기</summary><pre id="ko2"></pre></details>
+  <textarea id="t2" class="long" placeholder="여기에 내가 직접 영어로 써요."></textarea>
+  <div class="cnt" id="c2"></div>
+ </div>
+
+ <div data-s="3" hidden>
+  <h2>③ AI와 한 줄씩 교정</h2>
+  <p class="hint">버튼을 누르면 <b>부탁하는 말 + 한국어 글 + 영어 글</b>이 한 번에 복사돼요. AI 창에 붙여 넣으면, AI가 한 문장씩 봐 줘요. 한 문장이 끝나면 <b>"다음"</b>이라고 치세요. 어려우면 할 수 있는 데까지만 천천히!</p>
+  <button class="btn" id="copy">📋 부탁하는 말 + 내 글 복사</button>
+  <div class="row2"><a class="btn line" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT 열기 ↗</a><a class="btn line" href="https://claude.ai/new" target="_blank" rel="noopener">Claude 열기 ↗</a></div>
+  <p class="hint" style="margin-top:8px">모두의 AI 등 다른 AI 앱을 써도 돼요. 복사한 걸 붙여 넣기만 하면 같아요.</p>
+  <p class="msg" id="cpMsg"></p>
+  <details><summary>복사되는 내용 보기</summary><pre id="pv"></pre></details>
+  <h2 style="margin-top:14px">AI랑 얘기하면서 여기서 고쳐요</h2>
+  <p class="hint">②에서 쓴 영어가 그대로 들어와 있어요. 한 문장씩 고쳐 가면 돼요.</p>
+  <textarea id="t3" class="long"></textarea>
+  <div class="cnt" id="c3"></div>
+ </div>
+
+ <div data-s="4" hidden>
+  <h2>④ 다시 쓰기 + 소리 내기</h2>
+  <p class="hint">고친 글을 보지 말고 <b>영어로 바로 다시</b> 써 봐요. 막히면 위 글을 잠깐 보고, 다시 써요. 몇 번이든 반복해도 좋아요. 다 되면 입 밖으로 소리 내어 말해 보며 수업 준비!</p>
+  <details><summary>③에서 고친 글 보기</summary><pre id="fix4"></pre></details>
+  <div class="ver" id="ver"></div>
+  <textarea id="t4" class="long"></textarea>
+  <div class="cnt" id="c4"></div>
+  <button class="btn line" id="again">한 번 더 다시 쓰기 (지금 글 저장하고 새로)</button>
+  <div class="reads" id="reads"></div>
+  <button class="btn pnk" id="rec">● 소리 내어 말하고 녹음해서 들어 보기</button>
+  <audio id="aud" controls hidden style="width:100%"></audio>
+  <p class="msg" id="recMsg"></p>
+  <button class="btn yel" id="submit">이 질문 완료 ✓</button>
+  <p class="hint" style="margin-top:-2px">누르면 원장님 현황판에 '완료'만 표시돼요. 글은 원장님이 필요할 때 열어 봐요.</p>
+  <p class="msg" id="subMsg"></p>
+ </div>
+
+ <div data-s="5" hidden>
+  <h2>⑤ 말하기 (TALK PT)</h2>
+  <p class="hint">수업이나 오픈 짐에서 원장님과 얘기해요. 정답 맞히기가 아니라 <b>소통에 집중하며 즐겁게!</b></p>
+  <div class="tail"><b>원장님이 이어서 물어볼 수도 있어요</b><ul id="tails"></ul></div>
+ </div>
+
+ <div class="nav"><button class="btn line" id="prev">◀ 이전</button><button class="btn" id="next">다음 ▶</button></div>
+ <button class="btn line" id="toHome">질문 목록으로</button>
+</section>
+</div>
+
+<script>
+{
+const T={topic:'TOPIC 01 · Introduction',
+ ex:[['friendly','친근한','She is friendly and kind.'],['calm','차분한','He is calm and quiet.'],['creative','창의적인','She is creative and smart.'],['outgoing','외향적인','He is outgoing and fun.'],['honest','정직한','He is honest and fair.'],['responsible','책임감 있는','She is responsible and careful.'],['patient','인내심 있는','She is patient and calm.'],['passionate','열정적인','He is passionate and active.'],['an extrovert','외향적인 사람','I am an extrovert.'],['an introvert','내향적인 사람','He is an introvert.'],
+  ['enjoy + -ing','~하는 것을 즐기다','I enjoy reading books.'],['work as','~로 일하다','I work as a teacher.'],['spend time + -ing','~하며 시간을 보내다','She spends time drawing.'],['be interested in','~에 관심이 있다','He is interested in science.'],['grow up in','~에서 자라다','I grew up in a small town.'],['get along with','~와 잘 지내다','I get along with my classmates.'],['be good at + -ing','~을 잘하다','She is good at solving problems.'],['have trouble + -ing','~하는 데 어려움이 있다','I have trouble waking up early.'],['tend to','~하는 경향이 있다','She tends to overthink.'],['be known as','~로 알려져 있다','She is known as a kind person.']],
+ qs:[{ko:'간단하게 자기소개를 해 주세요.',en:'Can you introduce yourself simply?',sub:[['나를 잘 설명하는 단어 3개는?','What are three words that describe you best?'],['왜 그 단어들을 골랐나요?','Why did you choose those words?']],tail:['Which word describes you the best?','Do your friends agree with you?']},
+  {ko:'당신의 강점과 약점은 무엇인가요?',en:'What are your strengths and weaknesses?',sub:[['강점은 무엇이고, 어떻게 알게 되었나요?','What is your strength? How did you find out about it?'],['약점은 무엇이고, 어떻게 알게 되었나요?','What is your weakness? How did you realize it?']],tail:['Are you trying to fix your weakness?','When was your strength helpful?']},
+  {ko:'당신의 MBTI는 무엇인가요?',en:"What's your MBTI type?",sub:[['그 결과에 동의하나요? 내 삶의 예시로 설명해 주세요.','Do you agree with it? Give some examples from your life.'],['바꾸고 싶은 부분이 있나요? 왜요?',"Is there any part you'd like to change? Why?"]],tail:['What MBTI type do you get along with?','Do you think MBTI is true?']}],
+ fr:["I'd describe myself as ~","That's because ~","For example, ~","So, ~"]};
+const TR=["그녀는 친근하고 친절해요.", "그는 차분하고 조용해요.", "그녀는 창의적이고 똑똑해요.", "그는 외향적이고 재밌어요.", "그는 정직하고 공정해요.", "그녀는 책임감 있고 신중해요.", "그녀는 인내심 있고 차분해요.", "그는 열정적이고 활동적이에요.", "나는 외향적인 사람이에요.", "그는 내향적인 사람이에요.", "나는 책 읽는 것을 즐겨요.", "나는 선생님으로 일해요.", "그녀는 그림을 그리며 시간을 보내요.", "그는 과학에 관심이 있어요.", "나는 작은 마을에서 자랐어요.", "나는 반 친구들과 잘 지내요.", "그녀는 문제를 잘 해결해요.", "나는 일찍 일어나는 게 힘들어요.", "그녀는 생각을 너무 많이 하는 편이에요.", "그녀는 친절한 사람으로 알려져 있어요."];
+const API='https://script.google.com/macros/s/AKfycbw6TwetDmQaXA-znQ2kQ5L51T61LYM0ix2CAWOfN_XrVPBtu8HwMXkIUW_bBYbrfzhk/exec';
+const EP='hb-t01';let U=null;try{U=JSON.parse(localStorage.getItem('patch-user')||'null')}catch(e){}
+if(!U){location.replace('./');throw new Error('login');}
+const MASTER=!!U.m;
+const K='patch-write-'+EP+':'+U.c+'|'+U.n;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let st={};if(!MASTER)try{st=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+st.q=st.q||{};st.z=st.z||{};
+let syncT=null,EVQ=[];
+const ev=(k,v,i)=>{if(!MASTER)EVQ.push({time:new Date().toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}),lv:'글쓰기',step:'',i:i,k:k,v:v});};
+function summ(){const qs=T.qs.map((_,i)=>Q(i));return {lv:'글쓰기',n:qs.length,d:qs.filter(q=>words(q.t2)>=15).length,m:qs.filter(q=>q.sent).length,avg:'',rv:0,wr:0,tries:Object.values(st.z).filter(z=>z.ok&&z.said).length};}
+function flush(){clearTimeout(syncT);if(MASTER)return;fetch(API,{method:'POST',body:JSON.stringify({a:'save',c:U.c,n:U.n,t:U.t,ep:EP,sum:summ(),st:st,ev:EVQ.splice(0)})}).then(r=>r.json()).then(j=>{if(!j.ok&&j.err==='login'){localStorage.removeItem('patch-user');location.replace('./');}}).catch(()=>{});}
+const save=()=>{if(MASTER)return;st.u=Date.now();try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}clearTimeout(syncT);syncT=setTimeout(flush,1500);};
+addEventListener('pagehide',()=>{if(syncT)flush();});
+const NS=5,LAB=['한국어','영어','AI 교정','다시 쓰기','말하기'];
+const Q=i=>(st.q[i]=st.q[i]||{t1:'',t2:'',t3:'',t4:'',v:[],copied:0,r:[0,0,0],sent:''});
+const words=s=>(s.trim().match(/[A-Za-z']+/g)||[]).length;
+const sents=s=>(s.replace(/\s+/g,' ').trim().match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[]).length;
+function done(q,s){return s===1?q.t1.trim().length>=20:s===2?words(q.t2)>=15:s===3?!!q.copied&&q.t3.trim()!==q.t2.trim():s===4?!!q.sent:!!q.sent;}
+const nDone=q=>[1,2,3,4,5].filter(s=>done(q,s)).length;
+let cur=0,step=1;
+
+function prompt(q,i){const d=T.qs[i];return [
+'너는 다정한 영어 과외 선생님이야. 나는 영어 초급 학습자야.',
+'아래에 [질문], 내가 원래 하고 싶었던 말 [한국어 글], 그 한국어를 내 실력으로 옮긴 [내 영어 글]이 있어. 영어 글 속 한국어는 영어를 몰라서 그대로 둔 부분이야.',
+'',
+'이렇게 같이 고쳐 줘:',
+'1. 내 영어 글을 한 번에 딱 한 문장씩만 봐 줘.',
+'2. 한 문장마다 이 순서로 해 줘.',
+'   ① 이 문장에서 내가 하고 싶었던 한국어 뜻을 짧게 짚어 줘.',
+'   ② 내 영어 문장을 그대로 보여 줘.',
+'   ③ "이건 이렇게 말하면 더 자연스러워요"라고 더 나은 문장을 알려 주고, 내가 쓴 부분이 왜 어색한지 쉬운 한국어로 1~2줄로 설명해 줘. 잘 쓴 부분은 꼭 칭찬해 줘.',
+'3. 설명은 쉬운 한국어로, 문법 용어는 되도록 쓰지 마. 고친 영어도 쉬운 단어로, 내 문장을 최대한 살려서.',
+'4. 한 문장이 끝나면 멈추고 "고친 문장을 직접 다시 써 보거나, \'다음\'이라고 쳐 주세요"라고 말해 줘. 내가 다시 써 보면 확인해 주고, \'다음\'이라고 하면 다음 문장으로 넘어가.',
+'5. 내가 지쳐 보이면 "오늘은 여기까지 해도 충분해요"라고 말해 줘. 할 수 있는 데까지만 천천히 해도 돼.',
+'6. 마지막 문장까지 끝나면, 오늘 새로 배운 표현 3개만 정리해 줘.',
+'',
+'[질문] '+d.ko+' / '+d.en+' ('+d.sub.map(x=>x[1]).join(' ')+')',
+'','[한국어 글]',q.t1.trim(),'','[내 영어 글]',q.t2.trim(),'','그럼 첫 번째 문장부터 시작해 줘.'].join('\n');}
+
+function show(id){['home','quiz','work'].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0);}
+function home(){
+ let tot=0;T.qs.forEach((_,i)=>tot+=nDone(Q(i)));
+ $('hbar').style.width=(tot/(T.qs.length*NS)*100)+'%';$('hp').textContent=tot+' / '+(T.qs.length*NS)+' 단계 완료';
+ const ok=Object.values(st.z).filter(z=>z.ok).length,sd=Object.values(st.z).filter(z=>z.said).length;$('qzs').textContent='받아쓰기 '+ok+' / 20 · 말하기 '+sd+' / 20';
+ $('qlist').innerHTML=T.qs.map((d,i)=>{const q=Q(i),n=nDone(q);
+  return '<button class="item" data-i="'+i+'"><span class="tag">Q'+(i+1)+'</span><span><span class="tx">'+esc(d.ko)+'</span><span class="dots">'+[1,2,3,4,5].map(s=>'<span class="'+(done(q,s)?'c'+s:'')+'">'+(done(q,s)?'✓':s)+'</span>').join('')+'</span></span><span class="go">'+(q.sent?'완료':n?'이어서 ›':'시작 ›')+'</span></button>';}).join('');
+ document.querySelectorAll('#qlist .item').forEach(b=>b.onclick=()=>open(+b.dataset.i));show('home');}
+
+// ---- 듣기 퀴즈
+const norm=s=>s.toLowerCase().replace(/’/g,"'").replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ').trim();
+let au=null;
+function speak(i){try{if(au)au.pause();au=new Audio('aud/hb-t01/'+String(i).padStart(2,'0')+'.mp3');au.play().catch(()=>{});}catch(e){}}
+function quiz(){
+ $('qzlist').innerHTML=T.ex.map((e,i)=>{const z=st.z[i]||{};return '<div class="qz'+(z.ok?' good':'')+'" id="z'+i+'"><div class="top"><span class="no">'+String(i+1).padStart(2,'0')+'</span><button class="play" data-p="'+i+'" aria-label="듣기">▶</button><span class="ko">'+esc(e[1])+' <span style="font-weight:400;color:var(--sub)">· '+esc(e[0])+'</span></span></div><div class="in"><input type="text" id="zi'+i+'" autocomplete="off" placeholder="들리는 대로 써 보세요" value="'+esc(z.a||'')+'"><button data-c="'+i+'">정답 체크</button></div><div class="ans" id="za'+i+'"></div><button class="say" id="zs'+i+'" data-s="'+i+'" hidden></button></div>';}).join('');
+ T.ex.forEach((e,i)=>{if(st.z[i]&&st.z[i].chk)mark(i);});
+ document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>speak(+b.dataset.p));
+ document.querySelectorAll('.say').forEach(b=>b.onclick=()=>listen(+b.dataset.s));
+ document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const i=+b.dataset.c,a=$('zi'+i).value,old=st.z[i]||{};st.z[i]={a,chk:1,ok:norm(a)===norm(T.ex[i][2]),said:old.said};if(st.z[i].ok&&!old.ok)ev('완료','받아쓰기',i);else if(!st.z[i].ok)ev('틀림',a,i);save();mark(i);});
+ show('quiz');}
+function listen(i){const sb=$('zs'+i),SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const fail=m=>{sb.innerHTML='🎤 다시 말해 보기 <small>(필수)</small>';$('za'+i).insertAdjacentHTML('beforeend','<div class="hear">'+m+'</div>');};
+ [...$('z'+i).querySelectorAll('.hear')].forEach(x=>x.remove());
+ if(!SR){fail('이 브라우저에서는 음성 인식을 쓸 수 없어요. 크롬(Chrome)에서 열어 주세요.');return;}
+ let r;try{r=new SR();}catch(e){fail('마이크를 쓸 수 없어요.');return;}
+ r.lang='en-US';r.interimResults=false;r.maxAlternatives=3;let got=false;
+ sb.innerHTML='🎤 듣고 있어요… 지금 말하세요';
+ r.onresult=e=>{got=true;const want=norm(T.ex[i][2]).split(' ');let best=0,heard='';
+  for(const a of e.results[0]){const h=norm(a.transcript).split(' ');const sc=want.filter(w=>h.includes(w)).length/want.length;if(sc>best){best=sc;heard=a.transcript;}}
+  if(best>=.8){if(!st.z[i].said)ev('통과',Math.round(best*100),i);st.z[i].said=1;save();mark(i);$('za'+i).insertAdjacentHTML('beforeend','<div class="hear ok">들린 말: '+esc(heard)+' ('+Math.round(best*100)+'%) 통과!</div>');}
+  else fail('들린 말: '+esc(heard||'(잘 안 들렸어요)')+' ('+Math.round(best*100)+'%) · 80% 넘으면 통과! ▶로 다시 듣고 한 번 더.');};
+ r.onerror=e=>{got=true;fail(e.error==='not-allowed'||e.error==='service-not-allowed'?'마이크가 막혀 있어요. 주소창 왼쪽 아이콘에서 마이크를 허용해 주세요.':'잘 안 들렸어요. 다시 해 볼까요?');};
+ r.onend=()=>{if(!got)fail('아무 소리도 안 들렸어요. 다시 해 볼까요?');};
+ try{r.start();}catch(e){fail('마이크를 켤 수 없어요.');}}
+function mark(i){const z=st.z[i],ans=T.ex[i][2];$('z'+i).classList.toggle('good',!!(z.ok&&z.said));
+ const sb=$('zs'+i);sb.hidden=false;sb.className='say'+(z.said?' on':'');sb.innerHTML=z.said?'🎤 소리 내어 말하기 완료 ✓':'🎤 이제 들은 그대로 소리 내어 말해 보기 <small>(필수)</small>';
+ if(z.ok){$('za'+i).innerHTML='<b>정답! ✓</b> '+esc(ans)+'<br><span style="color:var(--sub)">해석: '+esc(TR[i])+'</span>';return;}
+ const want=norm(ans).split(' '),got=norm(z.a).split(' ');
+ $('za'+i).innerHTML='정답: '+ans.split(' ').map((w,k)=>got.includes(norm(w))?esc(w):'<b>'+esc(w)+'</b>').join(' ')+'<br><span style="color:var(--sub)">해석: '+esc(TR[i])+'</span><br><span style="color:var(--sub);font-size:13px">초록 단어를 다시 들어 보세요. 고쳐 쓰고 한 번 더 확인!</span>';}
+
+// ---- 질문 작업
+function open(i){cur=i;const q=Q(i),d=T.qs[i];step=1;for(let s=1;s<=NS;s++)if(!done(q,s)){step=s;break;}
+ $('qbox').innerHTML='<b>Q'+(i+1)+'. '+esc(d.ko)+'</b><div class="en">'+esc(d.en)+'</div><ol>'+d.sub.map(x=>'<li>'+esc(x[0])+' <span class="en">'+esc(x[1])+'</span></li>').join('')+'</ol>'+
+  '<div class="en" style="margin-top:6px">이렇게 말해도 좋아요 (선택)</div><div class="fr">'+T.fr.map(f=>'<span>'+esc(f)+'</span>').join('')+'</div>';
+ ['t1','t2','t3','t4'].forEach(k=>$(k).value=q[k]);['cpMsg','subMsg','recMsg'].forEach(k=>$(k).textContent='');
+ $('tails').innerHTML=d.tail.map(t=>'<li>'+esc(t)+'</li>').join('');show('work');render();}
+function render(){const q=Q(cur);
+ document.querySelectorAll('#work [data-s]').forEach(d=>d.hidden=+d.dataset.s!==step);
+ $('steps').innerHTML=[1,2,3,4,5].map(s=>'<button class="'+(done(q,s)?'c'+s:'')+'" data-s="'+s+'" '+(s===step?'aria-current="true"':'')+'>'+(done(q,s)&&s!==step?'✓':s)+'<small>'+LAB[s-1]+'</small></button>').join('');
+ $('steps').querySelectorAll('button').forEach(b=>b.onclick=()=>go(+b.dataset.s));
+ if(step===2)$('ko2').textContent=q.t1||'(아직 ①을 안 썼어요)';
+ if(step===3){if(!q.t3&&q.t2){q.t3=q.t2;$('t3').value=q.t3;save();}$('pv').textContent=prompt(q,cur);}
+ if(step===4){$('fix4').textContent=q.t3||'(③에서 고친 글이 여기 보여요)';$('ver').textContent=(q.v.length+2)+'차 글'+(q.v.length?' · 지난 글 '+q.v.length+'개 저장됨':'');
+  $('reads').innerHTML=q.r.map((r,k)=>'<button class="'+(r?'on':'')+'" data-r="'+k+'">'+(r?'읽기 '+(k+1)+' ✓':'소리 내어 '+(k+1))+'</button>').join('');
+  $('reads').querySelectorAll('button').forEach(b=>b.onclick=()=>{q.r[+b.dataset.r]^=1;save();render();});}
+ if(step===4)$('submit').textContent=q.sent?'완료함 ✓ ('+q.sent+')':'이 질문 완료 ✓';
+ $('prev').disabled=step===1;$('next').textContent=step===NS?'질문 목록 ▶':'다음 ▶';
+ $('c1').textContent=q.t1.trim().length+'자';
+ [2,3,4].forEach(n=>{const t=q['t'+n];$('c'+n).textContent=words(t)+' words · '+sents(t)+'문장';});}
+function go(s){step=s;render();window.scrollTo(0,0);}
+['t1','t2','t3','t4'].forEach(k=>$(k).addEventListener('input',()=>{Q(cur)[k]=$(k).value;save();render();}));
+$('prev').onclick=()=>step>1&&go(step-1);
+$('next').onclick=()=>step<NS?go(step+1):home();
+$('toHome').onclick=home;$('toQuiz').onclick=quiz;$('qzBack').onclick=home;
+$('copy').onclick=async()=>{const q=Q(cur);if(words(q.t2)<15){$('cpMsg').className='msg';$('cpMsg').textContent='② 영어 글을 15단어 이상 써 주세요.';return;}
+ const p=prompt(q,cur);let ok=false;try{await navigator.clipboard.writeText(p);ok=true;}catch(e){}
+ q.copied=1;save();render();$('cpMsg').className='msg'+(ok?' ok':'');$('cpMsg').textContent=ok?'복사했어요! AI 창을 열고 붙여 넣기 → 엔터.':'자동 복사가 막혔어요. 아래 "복사되는 내용 보기"를 길게 눌러 복사해 주세요.';};
+$('again').onclick=()=>{const q=Q(cur);if(!q.t4.trim())return;q.v.push(q.t4);q.t4='';$('t4').value='';q.r=[0,0,0];save();render();};
+let mr=null,chunks=[];
+$('rec').onclick=async()=>{if(mr&&mr.state==='recording'){mr.stop();return;}
+ try{const sm=await navigator.mediaDevices.getUserMedia({audio:true});mr=new MediaRecorder(sm);chunks=[];
+  mr.ondataavailable=e=>chunks.push(e.data);
+  mr.onstop=()=>{sm.getTracks().forEach(t=>t.stop());const b=new Blob(chunks,{type:mr.mimeType||'audio/webm'});$('aud').src=URL.createObjectURL(b);$('aud').hidden=false;$('rec').textContent='● 다시 녹음하기';$('recMsg').className='msg ok';$('recMsg').textContent='내 목소리를 들어 보세요. (녹음은 이 휴대폰에서만 들을 수 있어요)';};
+  mr.start();$('rec').textContent='■ 녹음 끝내기';$('recMsg').className='msg';$('recMsg').textContent='녹음 중… 다시 쓴 글을 소리 내어 말해 보세요.';}
+ catch(e){$('recMsg').className='msg';$('recMsg').textContent='마이크를 쓸 수 없어요. 주소창 왼쪽 아이콘에서 마이크를 허용해 주세요.';}};
+$('submit').onclick=()=>{const q=Q(cur);if(!done(q,1)||!done(q,2)||words(q.t4)<15||!q.r.every(Boolean)){$('subMsg').className='msg';$('subMsg').textContent='①, ② 글과 ④ 다시 쓴 글을 채우고, 소리 내어 3번 읽기까지 해 주세요.';return;}
+ ev('질문완료','Q'+(cur+1),cur);const d=new Date();q.sent=(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');save();render();$('subMsg').className='msg ok';$('subMsg').textContent='완료! 원장님 현황판에 표시돼요. 이제 ⑤ 수업 때 원장님과 즐겁게 얘기해요.';};
+$('who').textContent=MASTER?'수업용 master':U.c+' · '+U.n;
+home();
+if(!MASTER)fetch(API,{method:'POST',body:JSON.stringify({a:'load',c:U.c,n:U.n,t:U.t,ep:EP})}).then(r=>r.json()).then(j=>{
+ if(!j.ok){if(j.err==='login'){localStorage.removeItem('patch-user');location.replace('./');}return;}
+ const r=j.states&&j.states[EP];if(r&&(r.u||0)>(st.u||0)){st=r;st.q=st.q||{};st.z=st.z||{};try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}if(!$('home').hidden)home();}}).catch(()=>{});
+}
+</script>
+</body>
+</html>
