@@ -141,21 +141,23 @@ body{padding-bottom:64px}
 #rptM{width:100%;border:2px solid var(--line);border-radius:10px;padding:8px;font:15px "Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink)}
 .rmsg{min-height:20px;font-weight:700;font-size:14px;margin:6px 0 0}
 .rx{width:100%;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;margin-top:8px}
-/* 첫 화면 메뉴(12-22 원장님): 미믹킹 훈련 / 오픈 짐 신청 / 글쓰기 훈련 — 버튼처럼 작고, 마우스 올리면 떠오름 */
-.menu{display:grid;gap:10px;margin:4px 0 8px}
-.mc{--a:#FFE200;--at:#231815;display:flex;align-items:center;gap:12px;width:100%;text-align:left;text-decoration:none;color:inherit;border:2px solid var(--line);border-radius:16px;padding:12px 12px 12px 14px;background:var(--bg);font:inherit;box-shadow:0 3px 0 var(--line);transition:transform .15s,box-shadow .15s,border-color .15s}
-.mc.m2{--a:#1E4D3B;--at:#fff}.mc.m3{--a:#00A1E9;--at:#fff}
-.mc .ic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;line-height:1;background:var(--a)}
-.mc .tx{min-width:0;flex:1}.mc b{display:block;font:800 17px/1.3 "Noto Sans KR",sans-serif}
-.mc .d{display:block;font-size:13px;color:var(--sub);margin-top:1px}
-.mc .arw{flex:none;display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:7px 13px;font:800 13px "Noto Sans KR",sans-serif;background:var(--a);color:var(--at);transition:transform .15s}
-.mc:not(.lock):hover,.mc:not(.lock):focus-visible{transform:translateY(-3px);border-color:var(--a);box-shadow:0 7px 0 var(--a);outline:none!important;filter:none!important}
-.mc:not(.lock):hover .arw,.mc:not(.lock):focus-visible .arw{transform:translateX(3px)}
-.mc:not(.lock):active{transform:translateY(1px);box-shadow:0 1px 0 var(--a)}
-.mc.lock{cursor:not-allowed;background:var(--card);box-shadow:none}.mc.lock .ic{filter:grayscale(.5);opacity:.75}.mc.lock .arw{background:var(--line);color:var(--sub)}
+/* 첫 화면 메뉴(12-22 원장님): 휴대폰 앱 아이콘처럼 3개 — 미믹킹 훈련 / 오픈 짐 신청 / 글쓰기 훈련. 마우스 올리면 떠오름 */
+.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 10px}
+.mc{--a:#FFE200;position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;text-decoration:none;color:inherit;border:0;background:none;padding:6px 2px;font:inherit;border-radius:18px;transition:transform .15s}
+.mc.m2{--a:#1E4D3B}.mc.m3{--a:#00A1E9}
+.mc .ic{position:relative;width:min(86px,24vw);aspect-ratio:1;border-radius:24%;display:grid;place-items:center;font-size:min(40px,11vw);line-height:1;background:var(--a);box-shadow:0 4px 0 rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.12);transition:transform .15s,box-shadow .15s}
+.mc b{display:block;font:800 15px/1.25 "Noto Sans KR",sans-serif}
+.mc .tag{display:inline-block;font:800 11px "Noto Sans KR",sans-serif;border-radius:999px;padding:1px 8px;background:var(--line);color:var(--sub)}
+.mc .tag:empty{display:none}.mc .tag.hot{background:#FFE200;color:#231815}
+.mc .lk{position:absolute;right:-6px;top:-6px;width:28px;height:28px;border-radius:50%;background:var(--bg);border:2px solid var(--line);display:none;place-items:center;font-size:14px}
+.mc.lock .lk{display:grid}
+.mc:not(.lock):hover,.mc:not(.lock):focus-visible{transform:translateY(-4px);outline:none!important;filter:none!important}
+.mc:not(.lock):hover .ic,.mc:not(.lock):focus-visible .ic{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--a),0 10px 18px rgba(0,0,0,.2)}
+.mc:not(.lock):active .ic{transform:scale(.93)}
+.mc.lock{cursor:not-allowed}.mc.lock .ic{filter:grayscale(.7);opacity:.55;box-shadow:none}.mc.lock b{color:var(--sub)}
 .mc.lock:hover{outline:none!important;filter:none!important}
-.mc .tag{display:inline-block;font:800 11px "Noto Sans KR",sans-serif;border-radius:999px;padding:1px 8px;margin-left:4px;vertical-align:2px;background:var(--line);color:var(--sub)}
-.mc .tag.hot{background:#FFE200;color:#231815}
+.gnote{border:2px dashed var(--line);border-radius:14px;padding:10px 12px;font-size:13px;margin:4px 0 8px}
+.gnote b{font-size:14px}
 .gsch{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:6px 0 0;padding:0}
 .gsch li{font-size:12px;font-weight:700;border-radius:8px;padding:2px 7px;background:light-dark(#e7f1ec,#1d2b24);color:light-dark(#1E4D3B,#9fd9bd)}.gsch li.off{background:var(--line);color:var(--sub);font-weight:400}
 .home{border:0;background:none;color:var(--blue);font:700 15px "Noto Sans KR",sans-serif;padding:2px 0 8px}
@@ -216,10 +218,11 @@ addEventListener('pageshow',()=>{const d=document.getElementById('pbusy');if(d)d
 <section id="menu" hidden aria-label="무엇을 할까요?">
  <span class="step">무엇을 할까요?</span>
  <div class="menu">
-  <button type="button" class="mc m1" id="mnMim"><span class="ic" aria-hidden="true">🎬</span><span class="tx"><b>미믹킹 훈련</b><span class="d">드라마 받아쓰고 따라 말하기</span></span><span class="arw">시작 ▶</span></button>
-  <a class="mc m2" id="mnGym" href="gym.html"><span class="ic" aria-hidden="true">🏋️</span><span class="tx"><b>오픈 짐 신청 <span class="tag" id="mnGymTag"></span></b><span class="d" id="mnGymD">원장님과 1:1 PT 10분</span><ul class="gsch" id="mnGymS" hidden><li>12/29 화 18·20시</li><li class="off">1/1 쉼</li><li>1/5 화 18·20시</li><li>1/8 금 10시</li></ul></span><span class="arw">신청 ▶</span></a>
-  <a class="mc m3" id="mnWr" href="hb-t01.html"><span class="ic" aria-hidden="true">✍️</span><span class="tx"><b>글쓰기 훈련 <span class="tag" id="mnWrTag"></span></b><span class="d" id="mnWrD">HOBBIT TOPIC 01 나를 소개하기</span></span><span class="arw">시작 ▶</span></a>
+  <button type="button" class="mc m1" id="mnMim"><span class="ic" aria-hidden="true">🎬</span><b>미믹킹 훈련</b></button>
+  <a class="mc m2" id="mnGym" href="gym.html"><span class="ic" aria-hidden="true">🏋️<span class="lk">🔒</span></span><b>오픈 짐 신청</b><span class="tag" id="mnGymTag"></span></a>
+  <a class="mc m3" id="mnWr" href="hb-t01.html"><span class="ic" aria-hidden="true">✍️<span class="lk">🔒</span></span><b>글쓰기 훈련</b><span class="tag" id="mnWrTag"></span></a>
  </div>
+ <div class="gnote" id="mnGymS" hidden><b>🏋️ 오픈 짐</b> <span id="mnGymD"></span><ul class="gsch"><li>12/29 화 18·20시</li><li class="off">1/1 쉼</li><li>1/5 화 18·20시</li><li>1/8 금 10시</li></ul></div>
 </section>
 
 <section id="main" hidden>
@@ -382,11 +385,11 @@ const GYM_LIVE=Date.now()>=Date.parse(GYM_OPEN);
 function gymBtn(){const a=$('mnGym');if(!a)return;const open=GYM_LIVE||(U&&U.m),pre=Date.now()<Date.parse('2027-01-09T00:00:00+09:00');
  $('mnGymS').hidden=!pre;  // 첫 4개 날짜 미리 보기(1/8 지나면 숨김)
  if(open){a.href='gym.html';a.classList.remove('lock');a.removeAttribute('aria-disabled');$('mnGymTag').textContent=GYM_LIVE?'신청 중':'master 점검';$('mnGymTag').className='tag'+(GYM_LIVE?' hot':'');
-  $('mnGymD').textContent=U&&U.m&&!GYM_LIVE?'🔧 학생에게는 12/25(금) 저녁 6시 오픈':'원장님과 1:1 PT 10분';a.querySelector('.arw').textContent='신청 ▶';}
- else{a.removeAttribute('href');a.classList.add('lock');a.setAttribute('aria-disabled','true');$('mnGymTag').textContent='12/25 오픈';$('mnGymTag').className='tag hot';$('mnGymD').textContent='12/25(금) 저녁 6시에 신청이 열려요';a.querySelector('.arw').textContent='🔒';}}
+  $('mnGymD').textContent=U&&U.m&&!GYM_LIVE?'· 🔧 학생에게는 12/25(금) 저녁 6시 오픈':'· 이렇게 열려요';}
+ else{a.removeAttribute('href');a.classList.add('lock');a.setAttribute('aria-disabled','true');$('mnGymTag').textContent='12/25 오픈';$('mnGymTag').className='tag hot';$('mnGymD').textContent='· 12/25(금) 저녁 6시 신청 오픈';}}
 /* 글쓰기 훈련: 아직 만드는 중이라 master만 들어감 (원장님 12-22) */
-function wrBtn(){const a=$('mnWr');if(U&&U.m){a.href='hb-t01.html';a.classList.remove('lock');a.removeAttribute('aria-disabled');$('mnWrTag').textContent='master 점검';$('mnWrTag').className='tag';a.querySelector('.arw').textContent='시작 ▶';}
- else{a.removeAttribute('href');a.classList.add('lock');a.setAttribute('aria-disabled','true');$('mnWrTag').textContent='준비 중';$('mnWrTag').className='tag';$('mnWrD').textContent='곧 열려요!';a.querySelector('.arw').textContent='🔒';}}
+function wrBtn(){const a=$('mnWr');if(U&&U.m){a.href='hb-t01.html';a.classList.remove('lock');a.removeAttribute('aria-disabled');$('mnWrTag').textContent='master 점검';$('mnWrTag').className='tag';}
+ else{a.removeAttribute('href');a.classList.add('lock');a.setAttribute('aria-disabled','true');$('mnWrTag').textContent='준비 중';$('mnWrTag').className='tag';}}
 function showMenu(){try{sessionStorage.removeItem('patch-home');}catch(_){}$('main').hidden=true;$('menu').hidden=false;window.scrollTo(0,0);}
 function openMim(){try{sessionStorage.setItem('patch-home','mim');}catch(_){}$('menu').hidden=true;$('main').hidden=false;window.scrollTo(0,0);}
 $('mnMim').onclick=openMim;$('toMenu').onclick=showMenu;
