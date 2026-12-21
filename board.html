@@ -195,9 +195,12 @@ function events(){
  ex.filter(e=>e['종류']==='추가'&&e['새 날짜']>=W&&e['새 날짜']<=we).forEach(e=>out.push({k:'add',c:{id:'',반:e['제목'],학생:e['학생'],메모:e['메모'],TYPE:'',제목:''},d:e['새 날짜'],s:e['시작'],e:e['끝'],x:e}));
  // 다른 주에서 이번 주로 옮겨 온 수업
  ex.filter(e=>e['종류']==='이동'&&e['새 날짜']>=W&&e['새 날짜']<=we&&(e['날짜']<W||e['날짜']>we)).forEach(e=>{const c=D.classes.find(c=>c.id===e['반id']);if(c)out.push({k:'cls',c:c,d:e['새 날짜'],s:e['시작']||c['시작'],e:e['끝']||c['끝'],mv:e,orig:e['날짜'],off:offAt(c.id,e['새 날짜'])||offAt(c.id,e['날짜'])});});
- (D.gymCfg.slots||[]).forEach(sl=>{const d=dAdd(W,sl.dow-1);if(sl.dow<1||sl.dow>6)return;const p=sl.t.split('-');out.push({k:'gym',sl:sl,d:d,s:p[0],e:p[1],ppl:D.gym.filter(g=>g.d===d&&g.s===sl.id)});});
+ // 원장님 12-21: 오픈 짐은 12/29(화)부터, 1/1(금)은 쉼 → 시작 전 주엔 안 보이고 쉬는 날은 '쉼'으로 (서버가 start·off를 안 보내도 같은 값)
+ const gS=D.gymCfg.start||GYM_START,gOff=D.gymCfg.off||GYM_OFF;
+ (D.gymCfg.slots||[]).forEach(sl=>{const d=dAdd(W,sl.dow-1);if(sl.dow<1||sl.dow>6||d<gS)return;const p=sl.t.split('-');out.push({k:'gym',sl:sl,d:d,s:p[0],e:p[1],off:gOff.indexOf(d)>=0,ppl:D.gym.filter(g=>g.d===d&&g.s===sl.id)});});
  return out;
 }
+const GYM_START='2026-12-29',GYM_OFF=['2027-01-01'];  // 서버 GYM.start·off와 같게
 const GN=s=>{const i=((D&&D.gymCfg&&D.gymCfg.slots)||[]).findIndex(x=>x.id===s);return i<0?'':String(i+1);};
 const CK=[['#정리','정리','수업 정리 보냄'],['#출석','출석','출석·결제 현황 체크']];
 const ckOn=(id,d,k)=>D.att.some(a=>a['반id']===id&&a['날짜']===d&&a['학생']===k&&a['출석']==='O');
@@ -218,8 +221,9 @@ function render(){
   h+='<div class="day'+(d===today?' today':'')+(i===selDay?' sel':'')+'" style="height:'+((T1-T0)*pp)+'px">';
   list.forEach((e,ix)=>{const top=(e.a-T0)*pp,ht=Math.max((e.b-e.a)*pp-3,24),w=100/e.n;
    const pos='top:'+top+'px;height:'+ht+'px;left:calc('+(e.l*w)+'% + 3px);right:auto;width:calc('+w+'% - 6px)';
+   if(e.k==='gym'&&e.off){h+='<div class="ev gym closed" style="'+pos+'"><span class="tm">'+esc(e.s)+'-'+esc(e.e)+'</span><span class="nm">오픈 짐 '+GN(e.sl.id)+' · 쉬는 날</span><span class="sb">'+(e.d.slice(5)==='01-01'?'신정 · ':'')+'오픈 짐 없음</span></div>';return;}
    if(e.k==='gym'){const ins=e.ppl.filter(p=>p.st==='신청'),ws=e.ppl.filter(p=>p.st==='대기');
-    h+='<button type="button" class="ev gym" style="'+pos+'" data-g="'+d+'|'+e.sl.id+'"><span class="tm">'+esc(e.s)+'-'+esc(e.e)+'</span><span class="nm">오픈 짐 '+GN(e.sl.id)+' · '+ins.length+'/'+D.gymCfg.cap+(ws.length?' · 대기 '+ws.length:'')+'</span>'+(D.gymCfg.live?'':'<span class="sb">학생 신청 전 (점검 중)</span>')+'<span class="ch">'+ins.map(p=>'<i>'+esc(p.n)+'</i>').join('')+'</span></button>';return;}
+    h+='<button type="button" class="ev gym" style="'+pos+'" data-g="'+d+'|'+e.sl.id+'"><span class="tm">'+esc(e.s)+'-'+esc(e.e)+'</span><span class="nm">오픈 짐 '+GN(e.sl.id)+' · '+ins.length+'/'+D.gymCfg.cap+(ws.length?' · 대기 '+ws.length:'')+'</span>'+(D.gymCfg.live?'':'<span class="sb">신청 12/25 18시 오픈</span>')+'<span class="ch">'+ins.map(p=>'<i>'+esc(p.n)+'</i>').join('')+'</span></button>';return;}
    const c=e.c,att=D.att.filter(a=>a['반id']===c.id&&a['날짜']===d),note=e.k==='cls'?D.ex.find(x=>x['종류']==='내용'&&x['반id']===c.id&&x['날짜']===d):null,ex2=note?studs(note['학생']):[],ss=studs(c['학생']).concat(ex2.filter(n=>!studs(c['학생']).includes(n)));
    const chips=ss.map(n=>{const a=att.find(x=>x['학생']===n);const v=a?a['출석']:'';return '<i class="'+(v==='O'?'o':v==='X'?'x':v==='지각'?'l':'')+(fl(n)?' f':'')+'">'+(ex2.includes(n)?'+':'')+esc(n)+'</i>';}).join('');
    const memo=att.some(a=>a['메모'])||c['메모'];

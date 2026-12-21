@@ -354,7 +354,7 @@ $('backDr').onclick=()=>{curDr=null;try{sessionStorage.removeItem('patch-dr');}c
 const GYM_OPEN='2026-12-25T18:00:00+09:00';  // 이 시각(서울)부터 학생에게 자동으로 열림. 서버 GYM.open과 같은 시각
 const GYM_LIVE=Date.now()>=Date.parse(GYM_OPEN);
 function gymBtn(){const a=$('gymGo');if(!a)return;const open=GYM_LIVE||(U&&U.m);
- if(open){a.href='gym.html';a.classList.remove('lock');a.removeAttribute('aria-disabled');a.querySelector('small').textContent=U&&U.m&&!GYM_LIVE?'🔧 master 점검 모드 · 학생에게는 아직 잠겨 있어요':'화요일 저녁 · 금요일 오전 · 원장님과 1:1 PT 10분';a.querySelector('i').textContent='▶';}
+ if(open){a.href='gym.html';a.classList.remove('lock');a.removeAttribute('aria-disabled');a.querySelector('small').textContent=U&&U.m&&!GYM_LIVE?'🔧 master 점검 모드 · 학생에게는 아직 잠겨 있어요':(Date.now()<Date.parse('2027-01-02T00:00:00+09:00')?'첫 오픈 짐 12월 29일(화) · 1월 1일(금)은 쉬어요':'화요일 저녁 · 금요일 오전 · 원장님과 1:1 PT 10분');a.querySelector('i').textContent='▶';}
  else{a.removeAttribute('href');a.classList.add('lock');a.setAttribute('aria-disabled','true');a.querySelector('small').textContent='12월 25일(금) 저녁 6시부터 신청 · 12월 29일(화) 첫 오픈 짐!';a.querySelector('i').textContent='🔒';}}
 /* 책 QR: 첫 화면#ep=회차id → 로그인 상태면 그 회차로 바로 (잠긴 회차는 그 드라마 목록) */
 function goHashEp(){const m=location.hash.match(/ep=([\w-]+)/);if(!m)return false;const ep=m[1];try{history.replaceState(null,'',location.pathname+location.search);}catch(_){}
