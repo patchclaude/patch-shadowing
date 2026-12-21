@@ -141,6 +141,26 @@ body{padding-bottom:64px}
 #rptM{width:100%;border:2px solid var(--line);border-radius:10px;padding:8px;font:15px "Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink)}
 .rmsg{min-height:20px;font-weight:700;font-size:14px;margin:6px 0 0}
 .rx{width:100%;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;margin-top:8px}
+/* 첫 화면 메뉴(12-22 원장님): 휴대폰 앱 아이콘처럼 3개 — 미믹킹 훈련 / 오픈 짐 신청 / 글쓰기 훈련. 마우스 올리면 떠오름 */
+.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 10px}
+.mc{--a:#FFE200;position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;text-decoration:none;color:inherit;border:0;background:none;padding:6px 2px;font:inherit;border-radius:18px;transition:transform .15s}
+.mc.m2{--a:#1E4D3B}.mc.m3{--a:#00A1E9}
+.mc .ic{position:relative;width:min(86px,24vw);aspect-ratio:1;border-radius:24%;display:grid;place-items:center;font-size:min(40px,11vw);line-height:1;background:var(--a);box-shadow:0 4px 0 rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.12);transition:transform .15s,box-shadow .15s}
+.mc b{display:block;font:800 15px/1.25 "Noto Sans KR",sans-serif}
+.mc .tag{display:inline-block;font:800 11px "Noto Sans KR",sans-serif;border-radius:999px;padding:1px 8px;background:var(--line);color:var(--sub)}
+.mc .tag:empty{display:none}.mc .tag.hot{background:#FFE200;color:#231815}
+.mc .lk{position:absolute;right:-6px;top:-6px;width:28px;height:28px;border-radius:50%;background:var(--bg);border:2px solid var(--line);display:none;place-items:center;font-size:14px}
+.mc.lock .lk{display:grid}
+.mc:not(.lock):hover,.mc:not(.lock):focus-visible{transform:translateY(-4px);outline:none!important;filter:none!important}
+.mc:not(.lock):hover .ic,.mc:not(.lock):focus-visible .ic{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--a),0 10px 18px rgba(0,0,0,.2)}
+.mc:not(.lock):active .ic{transform:scale(.93)}
+.mc.lock{cursor:not-allowed}.mc.lock .ic{filter:grayscale(.7);opacity:.55;box-shadow:none}.mc.lock b{color:var(--sub)}
+.mc.lock:hover{outline:none!important;filter:none!important}
+.gnote{border:2px dashed var(--line);border-radius:14px;padding:10px 12px;font-size:13px;margin:4px 0 8px}
+.gnote b{font-size:14px}
+.gsch{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:6px 0 0;padding:0}
+.gsch li{font-size:12px;font-weight:700;border-radius:8px;padding:2px 7px;background:light-dark(#e7f1ec,#1d2b24);color:light-dark(#1E4D3B,#9fd9bd)}.gsch li.off{background:var(--line);color:var(--sub);font-weight:400}
+.home{border:0;background:none;color:var(--blue);font:700 15px "Noto Sans KR",sans-serif;padding:2px 0 8px}
 .foot{text-align:center;color:var(--sub);font:700 10px Montserrat,sans-serif;letter-spacing:.12em;margin-top:28px}
 body.in .pc{border-radius:10px}body.in .pc::after{inset:3px;border-radius:7px}
 </style>
@@ -195,10 +215,19 @@ addEventListener('pageshow',()=>{const d=document.getElementById('pbusy');if(d)d
  </form>
 </section>
 
+<section id="menu" hidden aria-label="무엇을 할까요?">
+ <span class="step">무엇을 할까요?</span>
+ <div class="menu">
+  <button type="button" class="mc m1" id="mnMim"><span class="ic" aria-hidden="true">🎬</span><b>미믹킹 훈련</b></button>
+  <a class="mc m2" id="mnGym" href="gym.html"><span class="ic" aria-hidden="true">🏋️<span class="lk">🔒</span></span><b>오픈 짐 신청</b><span class="tag" id="mnGymTag"></span></a>
+  <a class="mc m3" id="mnWr" href="hb-t01.html"><span class="ic" aria-hidden="true">✍️<span class="lk">🔒</span></span><b>글쓰기 훈련</b><span class="tag" id="mnWrTag"></span></a>
+ </div>
+ <div class="gnote" id="mnGymS" hidden><b>🏋️ 오픈 짐</b> <span id="mnGymD"></span><ul class="gsch"><li>12/29 화 18·20시</li><li class="off">1/1 쉼</li><li>1/5 화 18·20시</li><li>1/8 금 10시</li></ul></div>
+</section>
+
 <section id="main" hidden>
+ <button class="home" type="button" id="toMenu">◀ 처음 화면</button>
  <div class="streak" id="streak"></div>
- <a class="wrgo" id="wrGo" href="hb-t01.html" hidden><span><b>✍️ 글쓰기 미션 · HOBBIT</b><small>TOPIC 01 나를 소개하기 · 표현 훈련 + 질문 3개</small></span><i aria-hidden="true">▶</i></a>
- <a class="gymgo" id="gymGo" href="gym.html"><span><b>패치 오픈 짐 신청</b><small>화요일 저녁 · 금요일 오전 · 원장님과 1:1 PT 10분</small></span><i aria-hidden="true">▶</i></a>
  <div class="mytab"><button type="button" id="mtStudy" aria-pressed="true">공부하기</button><button type="button" id="mtRec" aria-pressed="false">내 기록</button></div>
  <div id="recView" hidden><span class="step">내 배지</span><div class="badges" id="badges"></div><div id="qzBox"></div><span class="step">지금 공부 중</span><div id="recNow"></div><span class="step">막힌 문장 · 누르면 바로 가요</span><div id="recStuck"></div></div>
  <div id="studyView">
@@ -337,7 +366,7 @@ async function pull(){if(U&&U.m)return;try{const j=await post({a:'load',c:U.c,n:
   if((j.states[ep].u||0)>(loc.u||0))localStorage.setItem(k,JSON.stringify(j.states[ep]));}
  if(!$('main').hidden){renderEps();renderStreak();if(!$('recView').hidden)renderRec();}}catch(e){}}
 function logout(){localStorage.removeItem('patch-user');U=null;showAuth();}
-function showAuth(){document.body.classList.remove('in');$('auth').hidden=false;$('main').hidden=true;$('who').hidden=true;
+function showAuth(){document.body.classList.remove('in');$('auth').hidden=false;$('main').hidden=true;$('menu').hidden=true;$('who').hidden=true;
  fillClasses(CLASSES);post({a:'classes'}).then(j=>{if(j.ok&&j.classes.length)fillClasses(j.classes);}).catch(()=>{});}
 let curDr=null;
 /* 2026-12-21 원장님: 다른 에피소드끼리는 서로 막지 않음. 같은 에피소드 안에서만 앞 부분(_1) 미션 클리어해야 다음 부분(_2) 열림. master는 잠금 없음 */
@@ -353,18 +382,27 @@ $('backDr').onclick=()=>{curDr=null;try{sessionStorage.removeItem('patch-dr');}c
 /* 패치 오픈 짐: 열기 전에는 학생에게 잠긴 버튼 + 시작 예정만, master는 점검용으로 들어감 */
 const GYM_OPEN='2026-12-25T18:00:00+09:00';  // 이 시각(서울)부터 학생에게 자동으로 열림. 서버 GYM.open과 같은 시각
 const GYM_LIVE=Date.now()>=Date.parse(GYM_OPEN);
-function gymBtn(){const a=$('gymGo');if(!a)return;const open=GYM_LIVE||(U&&U.m);
- if(open){a.href='gym.html';a.classList.remove('lock');a.removeAttribute('aria-disabled');a.querySelector('small').textContent=U&&U.m&&!GYM_LIVE?'🔧 master 점검 모드 · 학생에게는 아직 잠겨 있어요':(Date.now()<Date.parse('2027-01-02T00:00:00+09:00')?'첫 오픈 짐 12월 29일(화) · 1월 1일(금)은 쉬어요':'화요일 저녁 · 금요일 오전 · 원장님과 1:1 PT 10분');a.querySelector('i').textContent='▶';}
- else{a.removeAttribute('href');a.classList.add('lock');a.setAttribute('aria-disabled','true');a.querySelector('small').textContent='12월 25일(금) 저녁 6시부터 신청 · 12월 29일(화) 첫 오픈 짐!';a.querySelector('i').textContent='🔒';}}
+function gymBtn(){const a=$('mnGym');if(!a)return;const open=GYM_LIVE||(U&&U.m),pre=Date.now()<Date.parse('2027-01-09T00:00:00+09:00');
+ $('mnGymS').hidden=!pre;  // 첫 4개 날짜 미리 보기(1/8 지나면 숨김)
+ if(open){a.href='gym.html';a.classList.remove('lock');a.removeAttribute('aria-disabled');$('mnGymTag').textContent=GYM_LIVE?'신청 중':'master 점검';$('mnGymTag').className='tag'+(GYM_LIVE?' hot':'');
+  $('mnGymD').textContent=U&&U.m&&!GYM_LIVE?'· 🔧 학생에게는 12/25(금) 저녁 6시 오픈':'· 이렇게 열려요';}
+ else{a.removeAttribute('href');a.classList.add('lock');a.setAttribute('aria-disabled','true');$('mnGymTag').textContent='12/25 오픈';$('mnGymTag').className='tag hot';$('mnGymD').textContent='· 12/25(금) 저녁 6시 신청 오픈';}}
+/* 글쓰기 훈련: 아직 만드는 중이라 master만 들어감 (원장님 12-22) */
+function wrBtn(){const a=$('mnWr');if(U&&U.m){a.href='hb-t01.html';a.classList.remove('lock');a.removeAttribute('aria-disabled');$('mnWrTag').textContent='master 점검';$('mnWrTag').className='tag';}
+ else{a.removeAttribute('href');a.classList.add('lock');a.setAttribute('aria-disabled','true');$('mnWrTag').textContent='준비 중';$('mnWrTag').className='tag';}}
+function showMenu(){try{sessionStorage.removeItem('patch-home');}catch(_){}$('main').hidden=true;$('menu').hidden=false;window.scrollTo(0,0);}
+function openMim(){try{sessionStorage.setItem('patch-home','mim');}catch(_){}$('menu').hidden=true;$('main').hidden=false;window.scrollTo(0,0);}
+$('mnMim').onclick=openMim;$('toMenu').onclick=showMenu;
 /* 책 QR: 첫 화면#ep=회차id → 로그인 상태면 그 회차로 바로 (잠긴 회차는 그 드라마 목록) */
 function goHashEp(){const m=location.hash.match(/ep=([\w-]+)/);if(!m)return false;const ep=m[1];try{history.replaceState(null,'',location.pathname+location.search);}catch(_){}
  for(const d of DRAMAS){const e=d.items.find(x=>x.ep===ep);if(!e)continue;if((e.soon&&!(U&&U.m))||partLock(e)){try{sessionStorage.setItem('patch-dr',d.id);}catch(_){}return false;}(window.patchLoading&&patchLoading()),location.href=e.href;return true;}return false;}
 function unlockByDate(){const now=Date.now();for(const d of DRAMAS)for(const e of d.items)if(e.soon&&e.at&&now>=Date.parse(e.at))delete e.soon;}
-function showMain(){unlockByDate();grantParts();if(goHashEp())return;gymBtn();$('wrGo').hidden=!(U.m||/hobbit|호빗/i.test(U.c||''));{let nx=null;try{nx=sessionStorage.getItem('patch-next');sessionStorage.removeItem('patch-next');}catch(_){}if(nx==='hb-t01.html'){location.href=nx;return;}}document.body.classList.add('in');$('mtStudy').onclick=()=>setView('study');$('mtRec').onclick=()=>setView('rec');$('auth').hidden=true;$('main').hidden=false;$('who').hidden=false;
+function showMain(){unlockByDate();grantParts();if(goHashEp())return;gymBtn();wrBtn();{let nx=null;try{nx=sessionStorage.getItem('patch-next');sessionStorage.removeItem('patch-next');}catch(_){}if(nx==='hb-t01.html'){location.href=nx;return;}}document.body.classList.add('in');$('mtStudy').onclick=()=>setView('study');$('mtRec').onclick=()=>setView('rec');$('auth').hidden=true;$('who').hidden=false;
  $('who').innerHTML=(U.m?'수업용 · <b>master</b><br><small>기록 안 남음</small><br>':esc(U.c)+' · <b>'+esc(U.n)+'</b><br>')+'<button type="button" id="out">로그아웃</button>';$('out').onclick=logout;
  $('dramas').innerHTML=DRAMAS.map(d=>'<button class="dr" type="button" data-c="'+(d.c||'p')+'" data-id="'+d.id+'">'+(d.img?'<img class="th" src="'+d.img+'" alt="" loading="lazy">':'')+'<span class="tx"><b>'+esc(d.show)+' <small>'+esc(d.en)+'</small></b><span class="d">'+esc(d.d)+' · '+d.items.length+'개 회차</span></span></button>').join('');
  document.querySelectorAll('button.dr').forEach(b=>b.onclick=()=>pickDr(b.dataset.id));
- let last=null,vw=null;try{last=sessionStorage.getItem('patch-dr');vw=sessionStorage.getItem('patch-view');}catch(_){}if(last&&DRAMAS.some(d=>d.id===last))pickDr(last);setView(vw==='rec'?'rec':'study');}
+ let last=null,vw=null;try{last=sessionStorage.getItem('patch-dr');vw=sessionStorage.getItem('patch-view');}catch(_){}if(last&&DRAMAS.some(d=>d.id===last))pickDr(last);setView(vw==='rec'?'rec':'study');
+ let hm=null;try{hm=sessionStorage.getItem('patch-home');}catch(_){}if(hm==='mim')openMim();else showMenu();}  // 회차에서 돌아오면 미믹킹 화면 그대로
 /* ---------- 오류 보고 (앱 전체) ---------- */
 let rptKind='';
 function openRpt(){rptKind='';document.querySelectorAll('#rptK button').forEach(b=>b.setAttribute('aria-pressed','false'));$('rptM').value='';$('rptMsg').textContent='';$('rptSend').disabled=false;$('rpt').classList.add('show');$('rptK').querySelector('button').focus();}
