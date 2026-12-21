@@ -92,7 +92,7 @@ addEventListener('pageshow',()=>{const d=document.getElementById('pbusy');if(d)d
 
 <p class="msg" id="msg" role="status" aria-live="polite"></p>
 
-<div id="test" class="tbox" hidden><b>🔧 원장님 점검 모드 (master)</b><br>신청은 '테스트 · master'로 저장되고, 시작 전 날짜도 열려요. 학생 신청은 12월 26일(토)부터 열려요.<br><button type="button" id="clrT">점검 신청 모두 지우기</button></div>
+<div id="test" class="tbox" hidden><b>🔧 원장님 점검 모드 (master)</b><br>신청은 '테스트 · master'로 저장되고, 시작 전 날짜도 열려요. 학생 신청은 12월 25일(금) 저녁 6시부터 열려요.<br><button type="button" id="clrT">점검 신청 모두 지우기</button></div>
 <div id="need" class="box" hidden></div>
 
 <div id="app" hidden>
@@ -140,7 +140,7 @@ function render(){
  const mine=D.slots.filter(s=>s.me);
  $('mine').innerHTML=mine.length?mine.map(s=>(s.me==='신청'?'<b>✓</b> ':'⏳ ')+md(s.d)+' '+GN(s.s)+' ('+esc(s.t)+')'+(s.me==='대기'?' · 대기 '+s.pos+'번':'')).join('<br>'):'<span class="sub">아직 신청한 날이 없어요.</span>';
  if(!D.slots.length){
-  const open=cfg.open||addDay(cfg.start,-cfg.ahead);
+  const open=cfg.open?cfg.open.slice(0,10):addDay(cfg.start,-cfg.ahead);
   $('days').innerHTML='<div class="box">'+(D.today<cfg.start?'오픈 짐은 <b>'+md(cfg.start).replace(/ \(.\)/,'')+'</b> 주부터 시작해요.<br>신청은 <b>'+md(open)+'</b>부터 열려요.':'지금은 열린 날짜가 없어요.')+'</div>';
  }else{
   const by={};D.slots.forEach(s=>(by[s.d]=by[s.d]||[]).push(s));
@@ -169,7 +169,7 @@ function who(){return U.m?{k:KEY}:{c:U.c,n:U.n,t:U.t};}
 function need(k){
  $('app').hidden=true;$('need').hidden=false;say('');
  if(k==='key'){$('need').innerHTML='<b>원장님 열쇠 번호</b>(현황판과 같은 숫자 4자리)를 넣으면 점검할 수 있어요.<div id="k4box" style="display:flex;flex-direction:column;align-items:center"></div>';k4($('k4box'),k=>{KEY=k;start();});return;}
- if(k==='soon'){$('need').innerHTML='<b style="font-size:18px">🏋 12월 26일(토) 신청 오픈</b><br><br>패치 오픈 짐은 12월 29일(화)부터 문을 열어요.<br>신청은 12월 26일(토)부터 할 수 있어요!<br><br><a href="index.html">◀ 쉐도잉 미션으로</a>';return;}
+ if(k==='soon'){$('need').innerHTML='<b style="font-size:18px">🏋 12월 25일(금) 저녁 6시 신청 오픈</b><br><br>패치 오픈 짐은 12월 29일(화)부터 문을 열어요.<br>신청은 12월 25일(금) 저녁 6시부터 할 수 있어요!<br><br><a href="index.html">◀ 쉐도잉 미션으로</a>';return;}
  $('need').innerHTML='오픈 짐은 쉐도잉 미션 계정으로 신청해요.<br><br><a href="index.html">로그인하러 가기 ▶</a>';
 }
 document.addEventListener('click',e=>{

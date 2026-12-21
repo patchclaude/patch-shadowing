@@ -99,8 +99,8 @@ const API={
 
 // ===== 패치 오픈 짐 (자유 영어 시간) 신청 =====
 // 타임·정원·마감 규칙은 여기 GYM 한 곳에서만 바꾸면 돼요.
-const GYM={live:false,  // true = 날짜와 상관없이 바로 열기. false면 open 날짜(서울)부터 자동으로 학생 신청이 열림 (index.html GYM_OPEN도 같은 날짜)
-  open:'2026-12-26',  // 학생 신청 여는 날 (원장님 12-21: 12/26(토) 오픈, 12/28 주부터 트라이얼)
+const GYM={live:false,  // true = 날짜와 상관없이 바로 열기. false면 open 시각(서울)부터 자동으로 학생 신청이 열림 (index.html GYM_OPEN도 같은 날짜)
+  open:'2026-12-25 18:00',  // 학생 신청 여는 때(서울, 'yyyy-MM-dd HH:mm') (원장님 12-21: 12/25(금) 18:00 오픈, 12/28 주부터 트라이얼)
   start:'2026-12-28',free:'2027-01-17',cap:6,ahead:14,cut:'22:00',
   off:['2027-01-01'],  // 쉬는 날(공휴일·휴강) 'yyyy-MM-dd'
   slots:[{id:'T1',dow:2,t:'18:00-19:20'},{id:'T2',dow:2,t:'20:00-21:20'},{id:'F1',dow:5,t:'10:00-12:00'}]};
@@ -110,7 +110,7 @@ function gymSh_(n){const ss=ss_();let sh=ss.getSheetByName(n);if(!sh){sh=ss.inse
 function ymd_(x){return (x instanceof Date)?Utilities.formatDate(x,'Asia/Seoul','yyyy-MM-dd'):String(x).slice(0,10);}
 function addDay_(d,k){const t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate()+k);return t.toISOString().slice(0,10);}
 function dow_(d){return new Date(d+'T12:00:00Z').getUTCDay();}
-function gymLive_(){return GYM.live||now_().slice(0,10)>=GYM.open;}
+function gymLive_(){return GYM.live||now_()>=GYM.open;}
 function gymClosed_(d,nowS){return nowS>=addDay_(d,-1)+' '+GYM.cut;}
 function gymDays_(test){const today=now_().slice(0,10);let d=(!test&&today<GYM.start)?GYM.start:today;const end=addDay_(today,GYM.ahead);const out=[];
   for(;d<=end;d=addDay_(d,1)){if(GYM.off.indexOf(d)>=0)continue;GYM.slots.forEach(s=>{if(s.dow===dow_(d))out.push({d:d,s:s.id,t:s.t});});}return out;}
@@ -133,7 +133,7 @@ function gymUser_(b){if(b.k&&String(b.k)===P.getProperty('TEACHER_KEY'))return {
 Object.assign(API,{
   gymList:function(b){const u=gymUser_(b);if(!u)return {ok:false,err:'login'};return gymMine_(u);},
   gymBook:function(b){const u=gymUser_(b);if(!u)return {ok:false,err:'login'};const d=String(b.d||''),s=String(b.s||'');
-    if(!gymLive_()&&!u.test)return {ok:false,err:'패치 오픈 짐 신청은 12월 26일(토)부터 열려요'};
+    if(!gymLive_()&&!u.test)return {ok:false,err:'패치 오픈 짐 신청은 12월 25일(금) 저녁 6시부터 열려요'};
     if(!gymValid_(d,s,u.test))return {ok:false,err:'아직 신청할 수 없는 날짜예요'};if(gymClosed_(d,now_()))return {ok:false,err:'신청이 마감됐어요 (전날 밤 '+GYM.cut+'까지)'};
     const rows=gymRows_();const m=rows.filter(r=>r.d===d&&r.s===s&&r.c===u.c&&r.n===u.n)[0];let st;
     if(m&&(m.st==='신청'||m.st==='대기'))return Object.assign(gymMine_(u),{msg:'이미 신청했어요'});
