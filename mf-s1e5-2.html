@@ -539,20 +539,20 @@ function challenge(){
  if(recOn||recWant){stopRec();return;}
  if(!SR){micLabel('이 브라우저는 녹음이 안 돼요');repText('크롬이나 사파리로 열어 주세요');return;}
  ac();if(playing)stop();$('veil').hidden=true;
- const s=S[st.i];let best={pct:-1,hit:[]},bestSaid='',gotAny=false,errAudio=false,fatal=false,acc=[''],sess=[''],noSpeech=false,mOn=false;
+ const s=S[st.i];let best={pct:-1,hit:[]},bestSaid='',gotAny=false,errAudio=false,fatal=false,acc=[''],sess=[''],noSpeech=false,mOn=false,started=false;
  /* 녹음 시간 = 이 문장 영상 길이(지금 속도) × 1.5, 최소 5초. 브라우저가 말이 멈췄다고 일찍 끝내도 시간이 남으면 이어서 들음 */
  recWant=true;recEnd=Date.now()+recSecs(s)*1000;hideRes();
  const label=()=>{const left=Math.max(0,Math.ceil((recEnd-Date.now())/1000));micLabel('듣는 중… '+left+'초 (누르면 끝)');if(left<=0)stopRec();};
  clearInterval(recTick);recTick=setInterval(label,250);
  const finish=()=>{recWant=false;clearInterval(recTick);meterStop();$('mic').classList.remove('on');micLabel('다시 도전! (녹음)');
   if(errAudio&&!noMeter){noMeter=true;$('mtx').textContent='이 기기에선 게이지 없이 녹음해요';repText('한 번 더 눌러 주세요');return;}
-  if(!gotAny){if(!fatal)repText('소리가 잘 안 들렸어요. 마이크 가까이에서 다시 도전을 눌러 주세요');return;}
+  if(!gotAny){if(!fatal){showRes(s[4],'',{pct:0,hit:[]});$('msg').textContent='목소리가 안 들렸어요. 마이크 가까이에서 또박또박 다시 도전!';repText('목소리가 안 들렸어요. 다시 도전을 눌러 주세요');}return;}
   showRes(s[4],bestSaid,best);const pg=prog();pg.best[st.i]=Math.max(pg.best[st.i]||0,best.pct);pg.tr[st.i]=(pg.tr[st.i]||0)+1;if(best.pct<PASS){const TW=words(s[4]);pg.mw[st.i]=TW.filter((w,k)=>!best.hit[k]).slice(0,10);}ev('도전',best.pct);if(best.pct>=PASS&&!done(1,st.i))ev('통과',best.pct);
   if(best.pct>=PASS){sPass();if(!done(1,st.i)){pg.m.push(st.i);repText('통과!');if(pg.m.length===S.length&&!pg.clearedAt)pg.clearedAt=new Date().toLocaleString('ko-KR');save();show();if(pg.m.length===S.length)setTimeout(openClear,700);}else{save();show();}}
   else{save();show();}};
  const session=()=>{
   rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.maxAlternatives=5;rec.continuous=false;sess=acc.slice();
-  rec.onstart=()=>{recOn=true;$('mhelp').hidden=true;$('mic').classList.add('on');label();if(!mOn){mOn=true;meterStart();}};
+  rec.onstart=()=>{recOn=true;started=true;$('mhelp').hidden=true;$('mic').classList.add('on');label();if(!mOn){mOn=true;meterStart();}};
   rec.onresult=e=>{let fin=acc.slice(),inter='';
    for(let k=0;k<e.results.length;k++){const R=e.results[k];
     if(R.isFinal){const alts=[];for(let a=0;a<R.length;a++)alts.push(R[a].transcript);fin=fin.flatMap(f=>alts.map(x=>(f+' '+x).trim())).slice(0,40);}
@@ -565,6 +565,8 @@ function challenge(){
    if(recWant&&!fatal&&best.pct<PASS&&Date.now()<recEnd-400){try{session();return;}catch(e){}}
    finish();};
   rec.start();};
+ /* 눌렀는데 마이크가 안 켜지면(권한 창 대기·다른 앱이 마이크 사용) 4초 뒤 안내 */
+ setTimeout(()=>{if(recWant&&!started&&!fatal){stopRec();micLabel('다시 도전! (녹음)');repText('마이크가 켜지지 않았어요');micHelp('no-start');}},4000);
  try{session();}catch(e){recWant=false;clearInterval(recTick);repText('녹음을 시작하지 못했어요');}
 }
 /* ---------- 오류 보고 (기록 탭에 '오류보고' 이벤트로 저장) ---------- */
