@@ -329,7 +329,8 @@ const $=id=>document.getElementById(id);
 const API='https://script.google.com/macros/s/AKfycbw6TwetDmQaXA-znQ2kQ5L51T61LYM0ix2CAWOfN_XrVPBtu8HwMXkIUW_bBYbrfzhk/exec',EP='fr-s1e3-2';
 let U=null;try{U=JSON.parse(localStorage.getItem('patch-user')||'null')}catch(e){}
 if(!U||!U.t){location.replace('./');throw new Error('login');}
-const MASTER=!!U.m; /* 수업용 마스터: 기록 저장·전송 안 함, 들어올 때마다 새로 시작, 모든 문장·미믹킹 열림 */
+const MASTER=!!U.m;
+{const _m=EP.match(/^(.*-)(\d+)$/);if(!MASTER&&_m&&+_m[2]>1){let ok='1';try{ok=sessionStorage.getItem('patch-ok-'+EP);}catch(_){}if(ok!=='1'){location.replace('./#ep='+EP);throw new Error('part-lock');}}} /* 같은 에피소드 앞 부분 미션 먼저: 첫 화면이 판단(patch-ok-) */ /* 수업용 마스터: 기록 저장·전송 안 함, 들어올 때마다 새로 시작, 모든 문장·미믹킹 열림 */
 const K='patch-mission-'+EP+':'+U.c+'|'+U.n;
 document.querySelector('header .ep').textContent+=' · '+U.n;
 let st={lv:-1,ms:null,step:0,i:0,spd:0,en:false,p:{}};
