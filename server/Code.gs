@@ -62,8 +62,11 @@ const API={
     for(let r=1;r<v.length;r++){if(norm_(v[r][0])===u.c&&norm_(v[r][1])===u.n&&v[r][2]===b.ep){row=r+1;break;}}
     const vals=[u.c,u.n,b.ep,s.lv||'',(s.d||0)+'/'+(s.n||0),(s.m||0)+'/'+(s.n||0),s.avg||'',s.rv||0,s.wr||0,s.tries||0,now_(),JSON.stringify(b.st||{}).slice(0,45000)];
     if(row)sh.getRange(row,1,1,vals.length).setValues([vals]);else sh.appendRow(vals);
-    const ev=(b.ev||[]).slice(0,200);if(ev.length){const lg=ss.getSheetByName('기록');const t=now_();
-      lg.getRange(lg.getLastRow()+1,1,ev.length,9).setValues(ev.map(e=>[e.time||t,u.c,u.n,b.ep,e.lv||'',e.step||'',e.i==null?'':e.i+1,e.k||'',e.v==null?'':e.v]));}
+    const ev=(b.ev||[]).slice(0,200);if(ev.length){const lg=ss.getSheetByName('기록');const t=now_();const at=lg.getLastRow()+1;
+      // 시트 줄 수(처음 1000줄)를 넘기면 getRange가 실패해 기록·오류 보고가 통째로 사라지므로 모자라면 먼저 줄을 늘림
+      const need=at+ev.length-1-lg.getMaxRows();if(need>0)lg.insertRowsAfter(lg.getMaxRows(),Math.max(need,1000));
+      lg.getRange(at,1,ev.length,9).setValues(ev.map(e=>[e.time||t,u.c,u.n,b.ep,e.lv||'',e.step||'',e.i==null?'':e.i+1,e.k||'',e.v==null?'':e.v]));
+      const rp=ev.filter(e=>e.k==='오류보고');if(rp.length){try{notifyReport_(u,b.ep,rp);}catch(x){}}}
     ss.getSheetByName('학생').getRange(u.row,6).setValue(now_());return {ok:true};},
   dash:function(b){if(String(b.k)!==P.getProperty('TEACHER_KEY'))return {ok:false,err:'key'};const ss=ss_();
     const stu=ss.getSheetByName('학생').getDataRange().getValues().slice(1).map(r=>({c:r[0],n:r[1],s:r[2],j:String(r[3]),a:String(r[4]),last:String(r[5]),memo:r[6]}));
@@ -225,3 +228,11 @@ function remindPending(){const list=pendingList_();if(!list.length)return;
 function setupNotify(){ScriptApp.getProjectTriggers().filter(t=>t.getHandlerFunction()==='remindPending').forEach(t=>ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('remindPending').timeBased().everyDays(1).atHour(9).inTimezone('Asia/Seoul').create();
   Logger.log('알림 받는 주소: '+notifyTo_()+' / 메일 남은 횟수: '+MailApp.getRemainingDailyQuota());remindPending();}
+
+// ===== 학생 오류 보고 알림 (원장님 Gmail) =====
+// 학생이 '⚠ 오류 보고'를 보내면 바로 메일. 기록 탭(종류 '오류보고')과 현황판 '학생 오류 보고' 목록에도 그대로 남음.
+function notifyReport_(u,ep,rp){const to=notifyTo_();if(!to)return;
+  const where=ep==='_app'?'앱 화면':ep;const line=e=>(e.i==null||ep==='_app'?'':(e.i+1)+'번 문장 · ')+String(e.v==null?'':e.v);
+  MailApp.sendEmail({to:to,subject:'[PATCH 앱] 오류 보고: '+u.n+' ('+u.c+') · '+where,name:'PATCH 쉐도잉 앱',
+    body:u.n+' ('+u.c+') 학생이 '+where+'에서 오류를 보냈어요.\n\n'+rp.map(e=>'- '+line(e)).join('\n')+'\n\n현황판 학생 오류 보고: '+DASH_URL,
+    htmlBody:'<p><b>'+esc_(u.n)+'</b> ('+esc_(u.c)+') 학생이 <b>'+esc_(where)+'</b>에서 오류를 보냈어요.</p><ul>'+rp.map(e=>'<li>'+esc_(line(e))+'</li>').join('')+'</ul><p><a href="'+DASH_URL+'" style="display:inline-block;background:#FFE200;color:#111;padding:10px 16px;border-radius:8px;font-weight:bold;text-decoration:none">현황판에서 보기 →</a></p>'});}
