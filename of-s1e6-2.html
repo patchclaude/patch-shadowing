@@ -357,7 +357,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 if(!MASTER)fetch(API,{method:'POST',body:JSON.stringify({a:'load',c:U.c,n:U.n,t:U.t,ep:EP})}).then(r=>r.json()).then(j=>{
  if(!j.ok){if(j.err==='login'){localStorage.removeItem('patch-user');location.replace('./');}return;}
  const s=j.states&&j.states[EP];if(s&&(s.u||0)>(st.u||0)&&!sessionStorage.getItem('pulled-'+EP)){sessionStorage.setItem('pulled-'+EP,'1');localStorage.setItem(K,JSON.stringify(s));location.reload();}}).catch(()=>{});
-let P=null,ready=false,curVid=null,playing=false,tick=null,rec=null,recOn=false,AC=null,meter=null,noMeter=false;
+let P=null,ready=false,curVid=null,playing=false,tick=null,rec=null,recOn=false,AC=null,meter=null,noMeter=/Android/i.test(navigator.userAgent); /* 안드로이드 크롬은 게이지(getUserMedia)가 마이크를 잡으면 음성 인식이 첫 단어 뒤로 아무것도 못 들음(12-21 Lila 보고) → 게이지·내 목소리 비교 끔 */
 const esc=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML;};
 const L=()=>LV[Math.max(0,st.lv)];
 const MSD=['0.5배 · 영어+한국어 자막','0.75배 · 영어 자막','1배 · 자막 없음'];
@@ -543,7 +543,7 @@ function challenge(){
  clearInterval(recTick);recTick=setInterval(label,250);
  const finish=()=>{recWant=false;clearInterval(recTick);meterStop();$('mic').classList.remove('on');micLabel('다시 도전! (녹음)');
   if(errAudio&&!noMeter){noMeter=true;$('mtx').textContent='이 기기에선 게이지 없이 녹음해요';repText('한 번 더 눌러 주세요');return;}
-  if(!gotAny){if(noSpeech&&!fatal)repText('소리가 안 들렸어요');return;}
+  if(!gotAny){if(!fatal)repText('소리가 잘 안 들렸어요. 마이크 가까이에서 다시 도전을 눌러 주세요');return;}
   showRes(s[4],bestSaid,best);const pg=prog();pg.best[st.i]=Math.max(pg.best[st.i]||0,best.pct);pg.tr[st.i]=(pg.tr[st.i]||0)+1;if(best.pct<PASS){const TW=words(s[4]);pg.mw[st.i]=TW.filter((w,k)=>!best.hit[k]).slice(0,10);}ev('도전',best.pct);if(best.pct>=PASS&&!done(1,st.i))ev('통과',best.pct);
   if(best.pct>=PASS){sPass();if(!done(1,st.i)){pg.m.push(st.i);repText('통과!');if(pg.m.length===S.length&&!pg.clearedAt)pg.clearedAt=new Date().toLocaleString('ko-KR');save();show();if(pg.m.length===S.length)setTimeout(openClear,700);}else{save();show();}}
   else{save();show();}};

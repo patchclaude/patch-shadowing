@@ -58,6 +58,10 @@ input.pin{width:80px;min-height:34px;font-size:14px}
 .tag{display:inline-block;border-radius:999px;padding:0 8px;font-size:12px;font-weight:700;background:var(--line)}
 .tag.ok{background:var(--ok);color:#fff}.tag.wait{background:var(--yel);color:#231815}.tag.no{background:var(--bad);color:#fff}
 .none{color:var(--sub)}
+.rq{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px}.rq button[aria-pressed=true].s0{background:var(--bad);color:#fff;border-color:var(--bad)}.rq button[aria-pressed=true].s1{background:var(--yel);color:#231815;border-color:var(--yel)}.rq button[aria-pressed=true].s2{background:var(--ok);color:#fff;border-color:var(--ok)}
+.rnote{width:100%;min-width:220px;min-height:52px;border:2px solid var(--line);border-radius:8px;padding:6px;font:13px "Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink)}
+tr.solved td{opacity:.6}
+
 .msg{font-weight:700;min-height:22px}
 .wknav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .wkc{border:2px solid var(--line);border-radius:14px;padding:4px 12px 8px;margin-bottom:12px}
@@ -84,7 +88,7 @@ tr.rest td{background:light-dark(#fff4f6,#2a1418)}
  <p><a href="board.html" style="display:inline-block;background:#FFE200;color:#231815;font-weight:800;border-radius:10px;padding:5px 12px;text-decoration:none">📅 수업 보드</a> <button type="button" id="reload">새로고침</button> <a id="sheet" target="_blank" rel="noopener">구글 시트로 보기</a> <span class="sub" id="upd"></span></p>
  <div class="kpi" id="kpi"></div>
  <h2>패치 오픈 짐 신청 현황 <span class="sub">타임별 신청자 · 정원·마감 규칙은 서버 GYM에서</span></h2><div id="gym"><p class="none">불러오는 중…</p></div>
- <h2>학생 오류 보고 <span class="sub">학생이 문장마다 보낸 문제(최근 두 달)</span></h2><div class="scroll" id="reps"></div>
+ <h2>학생 오류 보고 <span id="repCnt"></span> <span class="sub">접수 → 처리 중 → 해결. 처리 내용을 적어 두면 여기 남아요(최근 두 달)</span></h2><div class="scroll" id="reps"></div>
  <h2 id="hWeek">주간 리포트 <span class="sub">원장님만 보는 화면이에요</span></h2>
  <p class="wknav"><button type="button" id="wkPrev">◀ 지난주</button> <b id="wkRange"></b> <button type="button" id="wkNext">다음 주 ▶</button> <span class="sub">노란 점 = 그날 공부함 · 받아쓰기/미믹킹 = 그 주에 새로 끝낸 문장 수</span></p>
  <div id="week"></div>
@@ -154,7 +158,7 @@ function tag(s){return '<span class="tag '+(s==='승인'?'ok':s==='대기'?'wait
 async function load(){$('kmsg').textContent='불러오는 중…';let j;try{j=await post({a:'dash',k:KEY});}catch(e){$('kmsg').textContent='연결 실패';return;}
  if(!j.ok){$('kmsg').textContent='열쇠 번호가 달라요';$('body').hidden=true;return;}
  localStorage.setItem('patch-teacher',KEY);$('kmsg').textContent='';$('kf').hidden=true;$('body').hidden=false;$('sheet').href=j.sheet;$('upd').textContent='· '+new Date().toLocaleTimeString('ko-KR');setTimeout(loadGym,0);
- const S=j.students,P=j.prog.filter(p=>!String(p.ep).startsWith('_'));CLS=j.classes||[];WK=j.wk||{};STU=S;$('reps').innerHTML=!j.rep?'<p class="none">서버 업데이트 뒤에 보여요.</p>':j.rep.length?'<table><tr><th>시각</th><th>반 · 이름</th><th>회차 · 문장</th><th>내용</th></tr>'+j.rep.map(r=>'<tr><td class="num">'+esc(r.time)+'</td><td>'+esc(r.c)+' · '+esc(r.n)+'</td><td>'+(String(r.ep).startsWith('_')?'앱 전체':esc(epName(r.ep))+' '+esc(r.i)+'번')+'<br><span class="sub">'+esc((LINES[r.ep]&&LINES[r.ep].l[r.i-1])||'')+'</span></td><td>'+esc(String(r.v).split(' | ').slice(0,2).join(' · '))+'</td></tr>').join('')+'</table>':'<p class="none">아직 없어요.</p>';if(j.wk)renderWeek();else $('week').innerHTML='<p class="none">주간 리포트는 서버 업데이트 뒤에 보여요.</p>';const appr=S.filter(s=>s.s==='승인');
+ const S=j.students,P=j.prog.filter(p=>!String(p.ep).startsWith('_'));CLS=j.classes||[];WK=j.wk||{};STU=S;REP=j.rep;renderReps();if(j.wk)renderWeek();else $('week').innerHTML='<p class="none">주간 리포트는 서버 업데이트 뒤에 보여요.</p>';const appr=S.filter(s=>s.s==='승인');
  const today=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,10);
  const week=new Date(Date.now()-7*864e5).toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,10);
  const act7=new Set(P.filter(p=>p.last.slice(0,10)>=week).map(p=>p.c+'|'+p.n)).size;
@@ -208,6 +212,20 @@ if(KEY){load();}
 (function(){const go=e=>{const d=e.target.closest&&e.target.closest('#kpi [data-go]');if(!d)return;if(e.type==='keydown'){if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();}
  const h=document.getElementById(d.dataset.go);if(!h)return;h.scrollIntoView({behavior:'smooth',block:'start'});h.classList.remove('flash');void h.offsetWidth;h.classList.add('flash');};
  document.addEventListener('click',go);document.addEventListener('keydown',go);})();
+
+/* 학생 오류 보고: 상태(접수/처리 중/해결) + 처리 내용 → 서버 repset('오류 처리' 탭) */
+let REP=null;const RST=['접수','처리 중','해결'];
+function renderReps(){const el=$('reps');if(!REP){el.innerHTML='<p class="none">서버 업데이트 뒤에 보여요.</p>';$('repCnt').innerHTML='';return;}
+ const open=REP.filter(r=>r.st!=='해결').length;$('repCnt').innerHTML=REP.length?'<span class="tag '+(open?'no':'ok')+'">'+(open?'미해결 '+open+'건':'모두 해결')+'</span>':'';
+ if(!REP.length){el.innerHTML='<p class="none">아직 없어요.</p>';return;}
+ const L=REP.slice().sort((a,b)=>(a.st==='해결')-(b.st==='해결')||String(b.time).localeCompare(String(a.time)));
+ el.innerHTML='<table><tr><th>시각</th><th>반 · 이름</th><th>회차 · 문장</th><th>내용</th><th>처리</th></tr>'+L.map(r=>{const k=REP.indexOf(r);
+  return '<tr class="'+(r.st==='해결'?'solved':'')+'"><td class="num">'+esc(r.time)+'</td><td>'+esc(r.c)+' · '+esc(r.n)+'</td><td>'+(String(r.ep).startsWith('_')?'앱 전체':esc(epName(r.ep))+' '+esc(r.i)+'번')+'<br><span class="sub">'+esc((LINES[r.ep]&&LINES[r.ep].l[r.i-1])||'')+'</span></td><td>'+esc(String(r.v).split(' | ').slice(0,2).join(' · '))+'</td>'
+  +'<td><div class="rq" data-k="'+k+'">'+RST.map((t,q)=>'<button type="button" class="s'+q+'" aria-pressed="'+(r.st===t)+'" data-st="'+t+'">'+t+'</button>').join('')+'</div><textarea class="rnote" data-k="'+k+'" placeholder="어떻게 처리했는지 (예: 안드로이드 녹음 고침, 12/21 배포)">'+esc(r.note||'')+'</textarea><button type="button" class="rsave" data-k="'+k+'">저장</button>'+(r.at?' <span class="sub">'+esc(r.at)+'</span>':'')+'</td></tr>';}).join('')+'</table>';}
+async function saveRep(k,st,b){const r=REP[k];const note=document.querySelector('.rnote[data-k="'+k+'"]').value;const ns=st||r.st;
+ const j=await act(b,()=>post({a:'repset',k:KEY,id:r.id,st:ns,note:note}),ns==='해결'?'해결로 저장했어요':'저장했어요','처리 상태');
+ if(j&&j.ok){r.st=ns;r.note=note;r.at=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,16);setTimeout(renderReps,900);}}
+document.addEventListener('click',e=>{const b=e.target.closest('.rq button');if(b){saveRep(+b.parentNode.dataset.k,b.dataset.st,b);return;}const s=e.target.closest('.rsave');if(s)saveRep(+s.dataset.k,null,s);});
 </script>
 </body>
 </html>
