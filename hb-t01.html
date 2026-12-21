@@ -129,8 +129,8 @@ pre{white-space:pre-wrap;font:13px/1.6 "Noto Sans KR",sans-serif;margin:8px 0 0;
   <h2>③ AI와 한 줄씩 교정</h2>
   <p class="hint">버튼을 누르면 <b>부탁하는 말 + 한국어 글 + 영어 글</b>이 한 번에 복사돼요. AI 창에 붙여 넣으면, AI가 한 문장씩 봐 줘요. 한 문장이 끝나면 <b>"다음"</b>이라고 치세요. 어려우면 할 수 있는 데까지만 천천히!</p>
   <button class="btn" id="copy">📋 부탁하는 말 + 내 글 복사</button>
-  <div class="row2"><a class="btn line" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT 열기 ↗</a><a class="btn line" href="https://claude.ai/new" target="_blank" rel="noopener">Claude 열기 ↗</a></div>
-  <p class="hint" style="margin-top:8px">모두의 AI 등 다른 AI 앱을 써도 돼요. 복사한 걸 붙여 넣기만 하면 같아요.</p>
+  <a class="btn line" id="gpt" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT 열기 ↗ <small style="font-weight:400">(로그인 없이 돼요)</small></a>
+  <p class="hint" style="margin-top:8px">ChatGPT 입력창에 글이 이미 들어가 있으면 엔터만, 비어 있으면 붙여 넣기 하세요. 모두의 AI 등 다른 AI 앱에 붙여 넣어도 돼요.</p>
   <p class="msg" id="cpMsg"></p>
   <details><summary>복사되는 내용 보기</summary><pre id="pv"></pre></details>
   <h2 style="margin-top:14px">AI랑 얘기하면서 여기서 고쳐요</h2>
@@ -269,7 +269,7 @@ function render(){const q=Q(cur);
  $('steps').innerHTML=[1,2,3,4,5].map(s=>'<button class="'+(done(q,s)?'c'+s:'')+'" data-s="'+s+'" '+(s===step?'aria-current="true"':'')+'>'+(done(q,s)&&s!==step?'✓':s)+'<small>'+LAB[s-1]+'</small></button>').join('');
  $('steps').querySelectorAll('button').forEach(b=>b.onclick=()=>go(+b.dataset.s));
  if(step===2)$('ko2').textContent=q.t1||'(아직 ①을 안 썼어요)';
- if(step===3){if(!q.t3&&q.t2){q.t3=q.t2;$('t3').value=q.t3;save();}$('pv').textContent=prompt(q,cur);}
+ if(step===3){if(!q.t3&&q.t2){q.t3=q.t2;$('t3').value=q.t3;save();}$('pv').textContent=prompt(q,cur);$('gpt').href='https://chatgpt.com/?q='+encodeURIComponent(prompt(q,cur));}
  if(step===4){$('fix4').textContent=q.t3||'(③에서 고친 글이 여기 보여요)';$('ver').textContent=(q.v.length+2)+'차 글'+(q.v.length?' · 지난 글 '+q.v.length+'개 저장됨':'');
   $('reads').innerHTML=q.r.map((r,k)=>'<button class="'+(r?'on':'')+'" data-r="'+k+'">'+(r?'읽기 '+(k+1)+' ✓':'소리 내어 '+(k+1))+'</button>').join('');
   $('reads').querySelectorAll('button').forEach(b=>b.onclick=()=>{q.r[+b.dataset.r]^=1;save();render();});}
@@ -284,7 +284,7 @@ $('next').onclick=()=>step<NS?go(step+1):home();
 $('toHome').onclick=home;$('toQuiz').onclick=quiz;$('qzBack').onclick=home;
 $('copy').onclick=async()=>{const q=Q(cur);if(words(q.t2)<15){$('cpMsg').className='msg';$('cpMsg').textContent='② 영어 글을 15단어 이상 써 주세요.';return;}
  const p=prompt(q,cur);let ok=false;try{await navigator.clipboard.writeText(p);ok=true;}catch(e){}
- q.copied=1;save();render();$('cpMsg').className='msg'+(ok?' ok':'');$('cpMsg').textContent=ok?'복사했어요! AI 창을 열고 붙여 넣기 → 엔터.':'자동 복사가 막혔어요. 아래 "복사되는 내용 보기"를 길게 눌러 복사해 주세요.';};
+ q.copied=1;save();render();$('cpMsg').className='msg'+(ok?' ok':'');$('cpMsg').textContent=ok?'복사했어요! 아래 ChatGPT 열기를 눌러 주세요.':'자동 복사가 막혔어요. 아래 "복사되는 내용 보기"를 길게 눌러 복사해 주세요.';};
 $('again').onclick=()=>{const q=Q(cur);if(!q.t4.trim())return;q.v.push(q.t4);q.t4='';$('t4').value='';q.r=[0,0,0];save();render();};
 let mr=null,chunks=[];
 $('rec').onclick=async()=>{if(mr&&mr.state==='recording'){mr.stop();return;}
