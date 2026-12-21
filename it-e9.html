@@ -394,7 +394,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 if(!MASTER)fetch(API,{method:'POST',body:JSON.stringify({a:'load',c:U.c,n:U.n,t:U.t,ep:EP})}).then(r=>r.json()).then(j=>{
  if(!j.ok){if(j.err==='login'){localStorage.removeItem('patch-user');location.replace('./');}return;}
  const s=j.states&&j.states[EP];if(s&&(s.u||0)>(st.u||0)&&!sessionStorage.getItem('pulled-'+EP)){sessionStorage.setItem('pulled-'+EP,'1');localStorage.setItem(K,JSON.stringify(s));location.reload();}}).catch(()=>{});
-let P=null,ready=false,curVid=null,playing=false,tick=null,rec=null,recOn=false,AC=null,meter=null,noMeter=false;
+let P=null,ready=false,curVid=null,playing=false,tick=null,rec=null,recOn=false,AC=null,meter=null,noMeter=/Android/i.test(navigator.userAgent); /* 안드로이드 크롬은 게이지(getUserMedia)가 마이크를 잡으면 음성 인식이 첫 단어 뒤로 아무것도 못 들음(12-21 Lila 보고) → 게이지·내 목소리 비교 끔 */
 const esc=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML;};
 const L=()=>LV[Math.max(0,st.lv)];
 const MSD=['0.5배 · 영어+한국어 자막','0.75배 · 영어 자막','1배 · 자막 없음'];
@@ -432,7 +432,7 @@ $('spd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
 $('dots').innerHTML=S.map((s,i)=>'<button type="button" data-i="'+i+'" aria-label="'+(i+1)+'번 문장"></button>').join('');
 
 function subHTML(){const s=S[st.i];let mode;
- if(st.step===2)return qGot?'<span>'+esc(s[4])+'</span><span class="k">'+esc(s[5])+'</span>':'';
+ if(st.step===2)return qGot&&qHas(qCur)?'<span>'+esc(s[4])+'</span><span class="k">'+esc(s[5])+'</span>':'';
  if(st.step===0)mode=done(0,st.i)?'both':L().dsub;
  else{mode=LV[MS()].msub;if(st.en)mode=mode==='both'||mode==='ko'?'both':'en';}
  const en=mode==='both'||mode==='en',ko=mode==='both'||mode==='ko';
@@ -574,20 +574,20 @@ function challenge(){
  if(recOn||recWant){stopRec();return;}
  if(!SR){micLabel('이 브라우저는 녹음이 안 돼요');repText('크롬이나 사파리로 열어 주세요');return;}
  ac();if(playing)stop();$('veil').hidden=true;
- const s=S[st.i];let best={pct:-1,hit:[]},bestSaid='',gotAny=false,errAudio=false,fatal=false,acc=[''],sess=[''],noSpeech=false,mOn=false;
+ const s=S[st.i];let best={pct:-1,hit:[]},bestSaid='',gotAny=false,errAudio=false,fatal=false,acc=[''],sess=[''],noSpeech=false,mOn=false,started=false;
  /* 녹음 시간 = 이 문장 영상 길이(지금 속도) × 1.5, 최소 5초. 브라우저가 말이 멈췄다고 일찍 끝내도 시간이 남으면 이어서 들음 */
  recWant=true;recEnd=Date.now()+recSecs(s)*1000;hideRes();
  const label=()=>{const left=Math.max(0,Math.ceil((recEnd-Date.now())/1000));micLabel('듣는 중… '+left+'초 (누르면 끝)');if(left<=0)stopRec();};
  clearInterval(recTick);recTick=setInterval(label,250);
  const finish=()=>{recWant=false;clearInterval(recTick);meterStop();$('mic').classList.remove('on');micLabel('다시 도전! (녹음)');
   if(errAudio&&!noMeter){noMeter=true;$('mtx').textContent='이 기기에선 게이지 없이 녹음해요';repText('한 번 더 눌러 주세요');return;}
-  if(!gotAny){if(noSpeech&&!fatal)repText('소리가 안 들렸어요');return;}
+  if(!gotAny){if(!fatal){showRes(s[4],'',{pct:0,hit:[]});$('msg').textContent='목소리가 안 들렸어요. 마이크 가까이에서 또박또박 다시 도전!';repText('목소리가 안 들렸어요. 다시 도전을 눌러 주세요');}return;}
   showRes(s[4],bestSaid,best);const pg=prog();pg.best[st.i]=Math.max(pg.best[st.i]||0,best.pct);pg.tr[st.i]=(pg.tr[st.i]||0)+1;if(best.pct<PASS){const TW=words(s[4]);pg.mw[st.i]=TW.filter((w,k)=>!best.hit[k]).slice(0,10);}ev('도전',best.pct);if(best.pct>=PASS&&!done(1,st.i))ev('통과',best.pct);
   if(best.pct>=PASS){sPass();if(!done(1,st.i)){pg.m.push(st.i);repText('통과!');if(pg.m.length===S.length&&!pg.clearedAt)pg.clearedAt=new Date().toLocaleString('ko-KR');save();show();if(pg.m.length===S.length)setTimeout(openClear,700);}else{save();show();}}
   else{save();show();}};
  const session=()=>{
   rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.maxAlternatives=5;rec.continuous=false;sess=acc.slice();
-  rec.onstart=()=>{recOn=true;$('mhelp').hidden=true;$('mic').classList.add('on');label();if(!mOn){mOn=true;meterStart();}};
+  rec.onstart=()=>{recOn=true;started=true;$('mhelp').hidden=true;$('mic').classList.add('on');label();if(!mOn){mOn=true;meterStart();}};
   rec.onresult=e=>{let fin=acc.slice(),inter='';
    for(let k=0;k<e.results.length;k++){const R=e.results[k];
     if(R.isFinal){const alts=[];for(let a=0;a<R.length;a++)alts.push(R[a].transcript);fin=fin.flatMap(f=>alts.map(x=>(f+' '+x).trim())).slice(0,40);}
@@ -600,6 +600,8 @@ function challenge(){
    if(recWant&&!fatal&&best.pct<PASS&&Date.now()<recEnd-400){try{session();return;}catch(e){}}
    finish();};
   rec.start();};
+ /* 눌렀는데 마이크가 안 켜지면(권한 창 대기·다른 앱이 마이크 사용) 4초 뒤 안내 */
+ setTimeout(()=>{if(recWant&&!started&&!fatal){stopRec();micLabel('다시 도전! (녹음)');repText('마이크가 켜지지 않았어요');micHelp('no-start');}},4000);
  try{session();}catch(e){recWant=false;clearInterval(recTick);repText('녹음을 시작하지 못했어요');}
 }
 /* ---------- 오류 보고 (기록 탭에 '오류보고' 이벤트로 저장) ---------- */
@@ -647,7 +649,10 @@ const QZ={"v": [{"w": "deliver", "m": "배달하다, 전달하다", "i": 0, "s":
 /* ---------- DDD 퀴즈 (2026-12-21 원장님: 딕테이션 → 미믹킹 다음에 책 DDD 단어·표현을 퀴즈로 맞히고 넘어가기) ---------- */
 /* QZ.v = 책 Vocabulary in Context, QZ.l = 책 Today's Lines (V4.1 DDD 쪽 그대로). 기록 st.q={a:[맞힌 문제 id],w:{id:틀린 횟수},fin:'날짜'}
    틀린 문제는 그 자리에서 다시 골라 맞혀야 넘어가고, 마지막에 한 번 더 나와서 그때 맞혀야 '맞힘'으로 셈 */
-const QALL=[...QZ.v.map((q,n)=>Object.assign({},q,{id:'v'+n,tp:'v'})),...QZ.l.map((q,n)=>Object.assign({},q,{id:'l'+n,tp:'l'}))];
+const QALL=[...QZ.v.map((q,n)=>Object.assign({},q,{id:'v'+n,tp:'v'})),...QZ.l.map((q,n)=>Object.assign({},q,{id:'l'+n,tp:q.a?'l':'m'}))];
+/* tp: v=단어 뜻, l=빈칸 표현(책 예문), m=표현 뜻(책 예문에서 빈칸을 못 만든 표현). i=그 장면 S 번호(null이면 장면 없음) */
+const qLab=(x,tp)=>tp==='v'?x.m:tp==='l'?x.a.charAt(0).toLowerCase()+x.a.slice(1):x.h;
+const qHas=c=>c&&c.i!=null&&S[c.i];
 const QBY=Object.fromEntries(QALL.map(x=>[x.id,x]));
 /* 2026-12-21 원장님: 문제가 너무 많음 → 책 DDD 전체에서 랜덤 14개. 학생마다 뽑은 세트는 st.q.set에 저장(새로고침해도 같음), '처음부터 다시'면 새로 뽑음 */
 const QN=14;let QI=[];
@@ -663,18 +668,21 @@ function qBuild(){if(st.step!==2)return;const q=QS();if(MASTER){qMi=Math.min(qMi
 function qProg(){const n=QS().a.length;$('qzBar').style.width=Math.round(100*n/QI.length)+'%';$('qzPos').textContent=n+' / '+QI.length+' 맞힘';}
 function qRender(){qProg();qGot=false;qCur=MASTER?QI[qMi]:(qQueue.length?QBY[qQueue[0]]:null);
  if(!qCur){qFin();return;}
- const c=qCur;$('qzKind').textContent=c.tp==='v'?'📘 Vocabulary · 단어 뜻':'💬 Today\'s Lines · 표현';$('qzKind').className='qz-kind'+(c.tp==='v'?' v':'');
- qOpts=qShuf([c,...qShuf(QALL.filter(x=>x.tp===c.tp&&x.id!==c.id)).slice(0,3)]);
+ const c=qCur;$('qzKind').textContent=c.tp==='v'?'📘 Vocabulary · 단어 뜻':c.tp==='l'?'💬 Today\'s Lines · 표현':'💬 Today\'s Lines · 표현 뜻';$('qzKind').className='qz-kind'+(c.tp==='v'?' v':'');
+ {const seen=new Set([qLab(c,c.tp).toLowerCase()]),o=[];
+  for(const x of qShuf(QALL.filter(x=>x.id!==c.id&&(c.tp==='v'?x.tp==='v':c.tp==='l'?x.tp==='l':x.tp!=='v')))){const L=qLab(x,c.tp).toLowerCase();if(o.length<3&&!seen.has(L)){seen.add(L);o.push(x);}}
+  qOpts=qShuf([c,...o]);}
  let h;
- if(c.tp==='v'){const stem=c.w.toLowerCase().replace(/e$/,'').replace(/[-]/g,'\\-');
-  h='<p class="qz-q">대본 속 <b>'+esc(c.w)+'</b> 의 뜻은?</p><p class="qz-s">'+esc(c.s).replace(new RegExp('('+stem+'[\\w-]*)','i'),'<mark>$1</mark>')+'</p>';}
+ if(c.tp==='v'){const re=c.hl!=null?(c.hl?new RegExp('('+c.hl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','i'):null):new RegExp('('+c.w.toLowerCase().replace(/e$/,'').replace(/[-]/g,'\\-')+'[\\w-]*)','i');
+  h='<p class="qz-q">'+(qHas(c)?'대본 속':'책 예문 속')+' <b>'+esc(c.w)+'</b> 의 뜻은?</p><p class="qz-s">'+(re?esc(c.s).replace(re,'<mark>$1</mark>'):esc(c.s))+'</p>';}
+ else if(c.tp==='m')h='<p class="qz-q">'+(qHas(c)?'대본 속 ':'')+'표현 <b>'+esc(c.t)+'</b> 의 뜻은?</p>'+(qHas(c)?'<p class="qz-s">'+esc(S[c.i][4])+'</p>':'');
  else h='<p class="qz-q">빈칸에 들어갈 표현은?</p><p class="qz-s">'+esc(c.s).replace('___','<u id="qzBlank">&nbsp;</u>')+'</p><p class="qz-k">'+esc(c.k)+'</p>';
- h+='<div class="qz-ch" id="qzCh">'+qOpts.map((x,j)=>'<button type="button" data-j="'+j+'"><b>'+(j+1)+'</b><span>'+esc(c.tp==='v'?x.m:x.a.charAt(0).toLowerCase()+x.a.slice(1))+'</span></button>').join('')+'</div>'
+ h+='<div class="qz-ch" id="qzCh">'+qOpts.map((x,j)=>'<button type="button" data-j="'+j+'"><b>'+(j+1)+'</b><span>'+esc(qLab(x,c.tp))+'</span></button>').join('')+'</div>'
   +'<p class="qz-msg" id="qzMsg" aria-live="polite"></p><div class="qz-ex" id="qzEx" hidden></div>'
-  +(MASTER?'<div class="qz-row qz-m"><button class="big" id="qzPrev" type="button"'+(qMi?'':' disabled')+'>◀ 이전</button><button class="big" id="qzPlay" type="button">▶ 듣기</button><button class="big main" id="qzNext" type="button">'+(qMi<QI.length-1?'다음 ▶':'끝 ▶')+'</button></div>'
-   :'<div class="qz-row"><button class="big" id="qzPlay" type="button">▶ 장면 듣기</button><button class="big main" id="qzNext" type="button" disabled>다음 문제 ▶</button></div>')
+  +(MASTER?'<div class="qz-row qz-m"><button class="big" id="qzPrev" type="button"'+(qMi?'':' disabled')+'>◀ 이전</button><button class="big" id="qzPlay" type="button"'+(qHas(c)?'':' disabled')+'>▶ 듣기</button><button class="big main" id="qzNext" type="button">'+(qMi<QI.length-1?'다음 ▶':'끝 ▶')+'</button></div>'
+   :'<div class="qz-row"><button class="big" id="qzPlay" type="button"'+(qHas(c)?'':' hidden')+'>▶ 장면 듣기</button><button class="big main" id="qzNext" type="button" disabled>다음 문제 ▶</button></div>')
   +'<span class="qz-hk">키보드: <b>1~4</b> 고르기 · <b>S</b> 장면 듣기 · '+(MASTER?'<b>A</b> 이전 · ':'')+'<b>D</b> 다음 문제</span>';
- $('qzBody').innerHTML=h;st.i=c.i;stop();}
+ $('qzBody').innerHTML=h;if(qHas(c))st.i=c.i;stop();}
 function qPick(j){if(!qCur||qGot)return;const b=document.querySelector('#qzCh button[data-j="'+j+'"]');if(!b||b.disabled)return;const x=qOpts[j],q=QS(),c=qCur;ac();
  if(x.id===c.id){qGot=true;b.classList.add('yes');document.querySelectorAll('#qzCh button').forEach(e=>e.disabled=true);qQueue.shift();
   let more='';
@@ -686,7 +694,7 @@ function qPick(j){if(!qCur||qGot)return;const b=document.querySelector('#qzCh bu
   ex.innerHTML=(c.tp==='v'?'<h3>✓ 정답! '+esc(c.w)+' = '+esc(c.m)+'</h3><p>'+esc(c.x)+'</p><p class="e">'+esc(c.e)+'</p><p>'+esc(c.ek)+'</p>'
    :'<h3>✓ 정답! '+esc(c.t)+' = '+esc(c.h)+'</h3><p>'+esc(c.x)+'</p>')+more;
   $('qzMsg').textContent='';$('qzNext').disabled=false;if(!MASTER)$('qzNext').textContent=qQueue.length?'다음 문제 ▶':'끝! 결과 보기 ▶';$('qzNext').focus();
-  stop();start();}
+  stop();if(qHas(c))start();}
  else{b.classList.add('no');b.disabled=true;q.w[c.id]=(q.w[c.id]||0)+1;qRep[c.id]=1;ev('퀴즈틀림',c.id);save();
   $('qzMsg').textContent='아쉬워요! 다시 골라 보세요. 이 문제는 마지막에 한 번 더 나와요.';}}
 function qNext(){if(MASTER){if(qMi>=QI.length-1){qMi=QI.length;qCur=null;qFin();return;}qMi++;qRender();return;}if(!qGot)return;qRender();}
@@ -697,14 +705,14 @@ function qFin(){const q=QS();if(!q.fin){q.fin=new Date().toLocaleString('ko-KR')
   +(hard.length?'<p>헷갈렸던 '+hard.length+'개는 책 DDD 쪽에서 한 번 더 보고 가요.</p><ul>'+hard.map(x=>'<li><b>'+esc(x.tp==='v'?x.w:x.t)+'</b> = '+esc(x.tp==='v'?x.m:x.h)+'</li>').join('')+'</ul>':'<p>한 번도 안 틀렸어요. 완벽해요! 👏</p>')
   +'<p>이제 책의 <b>DDD</b> 쪽을 펴고 예문을 소리 내어 읽어 보세요.</p><button class="big" id="qzAgain" type="button">처음부터 다시 풀기</button></div>';}
 $('pq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.j!=null)qPick(Number(b.dataset.j));else if(b.id==='qzPlay'){stop();start();}else if(b.id==='qzNext')qNext();else if(b.id==='qzPrev')qPrev();
+ if(b.dataset.j!=null)qPick(Number(b.dataset.j));else if(b.id==='qzPlay'){if(qHas(qCur)){stop();start();}}else if(b.id==='qzNext')qNext();else if(b.id==='qzPrev')qPrev();
  else if(b.id==='qzAgain'){qMi=0;const q=QS();q.a=[];q.w={};q.fin='';qSet(true);save();show();qBuild();}});
 $('tab2').addEventListener('click',()=>setStep(2));
 qSet();
 function qKey(e){const c=e.code,k=e.key;
  if(/^(Digit|Numpad)[1-4]$/.test(c)){e.preventDefault();qPick(Number(c.slice(-1))-1);}
- else if(c==='KeyS'||k==='ㄴ'){e.preventDefault();stop();start();}
- else if(c==='Space'){e.preventDefault();playing?stop():start();}
+ else if(c==='KeyS'||k==='ㄴ'){e.preventDefault();if(qHas(qCur)){stop();start();}}
+ else if(c==='Space'){e.preventDefault();if(playing)stop();else if(qHas(qCur))start();}
  else if(c==='KeyD'||k==='ㅇ'||k==='ArrowRight'){e.preventDefault();qNext();}
  else if(c==='KeyA'||k==='ㅁ'||k==='ArrowLeft'){e.preventDefault();qPrev();}}
 const _openClear=openClear;openClear=function(){_openClear();const on=MS()===FIN()&&!qzDone();$('cqz').hidden=!on;if(on)$('cqz').focus();};

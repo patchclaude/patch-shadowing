@@ -176,6 +176,42 @@ body{padding-bottom:64px}
 .lvep{font-weight:700;color:var(--sub);margin:0 0 4px}
 .mhelp{margin-top:10px;background:light-dark(#ffe3ea,#3a1820);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6}
 .mhelp b{display:block;font-size:15px;margin-bottom:4px}.mhelp ol{margin:4px 0 0;padding-left:20px}.mhelp small{color:var(--sub)}
+/* DDD 퀴즈 (3단계: 책 단어·표현 확인) */
+.tabs{grid-template-columns:repeat(3,1fr)}
+.tabs button{padding:4px 2px;line-height:1.2}
+.tabs small{display:block;margin:2px 0 0;font-size:12px}
+body.qz .stage{width:52%;margin:0 auto}
+body.qz .dots,body.qz .ctl,body.qz .row,body.qz .note,body.qz #keys,body.qz .stat{display:none}
+.qz-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--sub)}
+.qz-kind{background:#231815;color:#fff;border-radius:999px;padding:3px 10px;font-size:13px}
+.qz-kind.v{background:var(--blu)}
+.qz-bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0 12px}
+.qz-bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.qz-q{font-weight:800;font-size:17px;margin:0 0 6px}
+.qz-s{font:700 18px/1.45 Montserrat,"Noto Sans KR",sans-serif;margin:6px 0 4px;word-break:keep-all}
+.qz-s u{text-decoration:none;display:inline-block;min-width:4.5em;border-bottom:3px solid var(--ink);color:var(--ok)}
+.qz-s mark{background:var(--yel);color:#231815;border-radius:4px;padding:0 4px}
+.qz-k{color:var(--sub);font-size:15px;margin:0 0 10px}
+.qz-ch{display:grid;gap:8px}
+.qz-ch button{min-height:54px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:16px;text-align:left;padding:8px 14px;display:flex;gap:10px;align-items:center}
+.qz-ch button b{font-family:Montserrat,sans-serif;color:var(--sub);font-size:13px;min-width:1em}
+.qz-ch button.no{border-color:var(--bad);color:var(--bad);text-decoration:line-through;animation:qzshake .35s}
+.qz-ch button.yes{border-color:var(--ok);background:var(--ok);color:#fff}
+.qz-ch button.yes b{color:#fff}
+@keyframes qzshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.qz-ex{margin-top:12px;border-radius:12px;background:var(--bg);border:2px solid var(--ok);padding:12px 14px;font-size:15px}
+.qz-ex[hidden]{display:none}
+.qz-ex h3{margin:0 0 4px;font-size:16px;color:var(--ok)}
+.qz-ex p{margin:4px 0}
+.qz-ex .e{font-family:Montserrat,"Noto Sans KR",sans-serif;font-weight:700}
+.qz-msg{font-weight:700;min-height:24px;margin-top:8px;color:var(--bad)}
+.qz-row{display:grid;grid-template-columns:1fr 1.3fr;gap:8px;margin-top:10px}
+.qz-done{text-align:center}
+.qz-done .stamp{display:inline-block}
+.qz-done ul{text-align:left;padding-left:18px;margin:8px 0}
+.qz-hk{display:block;font-size:12px;color:var(--sub);margin-top:8px;text-align:center}
+@media (hover:none){.qz-hk{display:none}}
+.qz-m{grid-template-columns:1fr 1fr 1.2fr}
 </style>
 <style id="tapcss">
 /* 누를 수 있는 것 표시(12-15 원장님): 손가락 커서, 마우스 올리면 테두리, 누르면 눌림, 페이지 이동 때 '불러오는 중…' */
@@ -209,6 +245,7 @@ addEventListener('pageshow',()=>{const d=document.getElementById('pbusy');if(d)d
 <div class="tabs" role="tablist">
   <button type="button" role="tab" id="tab0">딕테이션<small id="c0"></small></button>
   <button type="button" role="tab" id="tab1">미믹킹<small id="c1"></small></button>
+  <button type="button" role="tab" id="tab2">DDD 퀴즈<small id="c2"></small></button>
 </div>
 <div class="dots" id="dots"></div>
 
@@ -243,12 +280,17 @@ addEventListener('pageshow',()=>{const d=document.getElementById('pbusy');if(d)d
     <div class="cmp" id="cmp" hidden><span class="cl">내 목소리 비교</span><div class="cb"><button type="button" id="cOrig">▶ 원본</button><button type="button" id="cMine">▶ 내 목소리</button><button type="button" id="cBoth">⇄ 번갈아 듣기</button></div><small>녹음은 이 화면에서만 잠깐 들을 수 있고 저장되지 않아요 · 키보드 <b>R</b></small></div>
   </div>
 </div>
+<div class="panel" id="pq" hidden>
+  <div class="qz-head"><span class="qz-kind" id="qzKind"></span><span id="qzPos"></span></div>
+  <div class="qz-bar"><i id="qzBar"></i></div>
+  <div id="qzBody"></div>
+</div>
 <button type="button" class="rptf" id="rptOpen" aria-label="오류 보고">⚠ 오류 보고</button>
 <p class="keys" id="keys"></p>
 
 <div class="row"><div class="lab">속도 (내 레벨보다 느리게는 안 돼요)</div><div class="seg" id="spd"></div></div>
 
-<p class="note">딕테이션: 듣고 빈칸을 채워요. 모르겠으면 ‘답 보기’. 11문장을 다 채우면 미믹킹이 열려요. 미믹킹: 듣고 ‘도전’을 눌러 따라 말해요. 미믹킹은 1단계(0.5배·영어+한국어 자막) · 2단계(0.75배·영어 자막) · 3단계(1배·자막 없음)가 있고, 초급은 1단계, 초중급은 2단계를 통과하면 미션 클리어예요(초중급은 3단계 도전을 권해요). 중급은 2단계 후 3단계까지 해야 미션 클리어예요. 80% 이상이면 통과! 녹음은 크롬(안드로이드·PC)이나 사파리(아이폰)에서 해 주세요. 카카오톡 안에서 열렸다면 ‘다른 브라우저로 열기’를 눌러 주세요.</p>
+<p class="note">딕테이션: 듣고 빈칸을 채워요. 모르겠으면 ‘답 보기’. 11문장을 다 채우면 미믹킹이 열려요. 미믹킹: 듣고 ‘도전’을 눌러 따라 말해요. 미믹킹은 1단계(0.5배·영어+한국어 자막) · 2단계(0.75배·영어 자막) · 3단계(1배·자막 없음)가 있고, 초급은 1단계, 초중급은 2단계를 통과하면 미션 클리어예요(초중급은 3단계 도전을 권해요). 중급은 2단계 후 3단계까지 해야 미션 클리어예요. 80% 이상이면 통과! 녹음은 크롬(안드로이드·PC)이나 사파리(아이폰)에서 해 주세요. 카카오톡 안에서 열렸다면 ‘다른 브라우저로 열기’를 눌러 주세요. DDD 퀴즈: 미션 클리어 뒤에 열려요. 책 DDD 쪽의 단어 뜻과 표현을 퀴즈로 맞히고 넘어가요.</p>
 </div>
 
 <div class="ovl" id="lvo" role="dialog" aria-modal="true" aria-labelledby="lvt">
@@ -294,6 +336,7 @@ addEventListener('pageshow',()=>{const d=document.getElementById('pbusy');if(d)d
     <h2 id="ct">모던패밀리 S1E6_1 미션 클리어!</h2>
     <p id="cd"></p>
     <button class="big main" id="cclose" type="button">확인</button>
+    <button class="big main" id="cqz" type="button" hidden>📘 책 DDD 퀴즈 하러 가기 ▶</button>
     <button class="big main" id="cnext" type="button" hidden>다음 단계 도전 ▶</button>
     <button class="big" id="creset" type="button">이 단계 처음부터 다시</button>
   </div>
@@ -363,7 +406,7 @@ const stClear=k=>{const g=st.p[String(k)];return !!(g&&g.m&&g.m.length===S.lengt
 /* 딕테이션은 한 번만: 어느 레벨이든 딕테이션을 다 했거나 미믹킹 기록이 있으면 미믹킹 열림 */
 const mimOpen=()=>MASTER||Object.values(st.p||{}).some(g=>g&&((g.d||[]).length===S.length||(g.m||[]).length>0));
 const stOpen=k=>MASTER||k<=MYS()||stClear(k-1)||mlen(k)>0;
-const minSpd=()=>st.step===0?L().dspd:LV[MS()].mspd;
+const minSpd=()=>st.step!==1?L().dspd:LV[MS()].mspd;
 const spd=()=>Math.max(st.spd||0,minSpd());
 
 /* ---------- 소리 ---------- */
@@ -379,6 +422,7 @@ $('spd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
 $('dots').innerHTML=S.map((s,i)=>'<button type="button" data-i="'+i+'" aria-label="'+(i+1)+'번 문장"></button>').join('');
 
 function subHTML(){const s=S[st.i];let mode;
+ if(st.step===2)return qGot&&qHas(qCur)?'<span>'+esc(s[4])+'</span><span class="k">'+esc(s[5])+'</span>':'';
  if(st.step===0)mode=done(0,st.i)?'both':L().dsub;
  else{mode=LV[MS()].msub;if(st.en)mode=mode==='both'||mode==='ko'?'both':'en';}
  const en=mode==='both'||mode==='en',ko=mode==='both'||mode==='ko';
@@ -393,7 +437,7 @@ function show(){const s=S[st.i];
  document.querySelectorAll('#dots button').forEach((b,i)=>{b.classList.toggle('ok',done(st.step,i));b.classList.toggle('cur',i===st.i);b.disabled=!canGo(i);});
  $('playT').textContent=playing?'■ 멈춤':'▶ 듣기';
  $('prev').disabled=st.i===0;$('next').disabled=!(st.i<S.length-1&&(MASTER||done(st.step,st.i)));
- $('pd').hidden=st.step!==0;$('pm').hidden=st.step!==1;
+ $('pd').hidden=st.step!==0;$('pm').hidden=st.step!==1;$('pq').hidden=st.step!==2;document.body.classList.toggle('qz',st.step===2);$('tab2').setAttribute('aria-selected',String(st.step===2));$('tab2').disabled=!qzOpen();$('c2').textContent=qzOpen()?(qzDone()?'✓ ':'')+QS().a.length+'/'+QI.length:'🔒';
  $('entog').setAttribute('aria-pressed',String(st.en));$('entog').hidden=LV[MS()].msub!=='none';
  $('ladder').innerHTML=LV.map((v,k)=>{const n=(B(k).m||[]).length,op=stOpen(k),cl=n===S.length;return '<button type="button" data-k="'+k+'" class="'+(k>=MYS()&&k<=FIN()?'must':'')+(k===2&&REC3()&&MS()!==2?' glow':'')+'" aria-pressed="'+(k===MS())+'"'+(op?'':' disabled')+'><b>'+(op?'':'🔒 ')+(k+1)+'단계'+(cl?' ✓':'')+'</b><em>'+(k<MYS()?'연습':k<=FIN()?(st.lv===2?(k===1?'필수 ①':'필수 ②'):'내 단계'):(st.lv===1?'⭐ 도전 권고':'보너스'))+'</em><span>'+MSD[k]+'</span><i style="width:'+Math.round(100*n/S.length)+'%"></i></button>';}).join('');
  {const pt=$('path');if(st.lv===2){pt.hidden=false;pt.className='path';pt.textContent=stClear(2)?'✓ 3단계까지 끝냈어요. 미션 클리어!':stClear(1)?'2단계 ✓ → 이제 3단계(자막 없이)까지 끝내야 미션 클리어!':'중급은 2단계 → 3단계 순서로 둘 다 끝내야 미션 클리어!';}
@@ -412,7 +456,7 @@ function playOnce(){const s=S[st.i];
   if(t>=s[2]){clearInterval(tick);P.pauseVideo();playing=false;show();if(onSegEnd){const f=onSegEnd;onSegEnd=null;f();}}},40);}
 function start(){if(!ready)return;ac();stopRec();$('veil').hidden=true;playing=true;show();playOnce();}
 function go(i,auto){if(!canGo(i))return;st.i=i;save();hideRes();stop();buildDict();if(auto!==false)start();}
-function setStep(n){if(n===1&&!mimOpen())return;st.step=n;st.i=firstOpen(n);save();hideRes();stop();buildDict();}
+function setStep(n){if(n===1&&!mimOpen())return;if(n===2&&!qzOpen())return;st.step=n;st.i=firstOpen(n);save();hideRes();stop();buildDict();}
 
 /* ---------- 딕테이션 ---------- */
 function toks(t){return t.split(/\s+/).filter(Boolean).map(w=>{const m=w.match(/^([^A-Za-z0-9']*)(.*?)([^A-Za-z0-9']*)$/);return {pre:m[1],core:m[2],suf:m[3]};});}
@@ -420,7 +464,7 @@ const nz=w=>w.toLowerCase().replace(/[‘’`]/g,"'").replace(/[^a-z0-9]/g,'');
 function hidden(i){const T=toks(S[i][4]);const idx=T.map((t,k)=>k).filter(k=>nz(T[k].core));const nh=Math.max(1,Math.ceil(idx.length*(1-L().show)));
  let seed=(i+1)*9301+(st.lv+1)*49297;const r=()=>(seed=(seed*233280+49297)%2147483647)/2147483647;
  const order=idx.map(k=>[r()+nz(T[k].core).length*.08,k]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);return new Set(order.slice(0,nh));}
-function buildDict(){if(st.step!==0)return;const T=toks(S[st.i][4]),H=hidden(st.i),dv=prog().dv[st.i]||{},isDone=done(0,st.i);
+function buildDict(){if(st.step===2){qBuild();return;}if(st.step!==0)return;const T=toks(S[st.i][4]),H=hidden(st.i),dv=prog().dv[st.i]||{},isDone=done(0,st.i);
  $('dict').innerHTML=T.map((t,k)=>{const pre=esc(t.pre),suf=esc(t.suf);if(!H.has(k))return pre+esc(t.core)+suf;
   const st2=dv[k]||'';const val=isDone||st2==='ok'?t.core:'';const cls=val?'ok':'';
   return pre+'<input data-k="'+k+'" size="'+Math.max(2,t.core.length)+'" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="빈칸 '+(k+1)+'번째 단어" class="'+cls+'" value="'+esc(val)+'"'+(val?' readonly':'')+'>'+suf;}).join(' ');
@@ -573,7 +617,7 @@ function openClear(){sClear();const k=MS(),fin=FIN(),g=B(k),nx=k<LV.length-1,lv=
 
 /* ---------- 레벨 ---------- */
 function openLv(){document.querySelectorAll('#lvpick button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.v)===st.lv)));$('lvo').classList.add('show');(document.querySelector('#lvpick button[aria-pressed=true]')||document.querySelector('#lvpick button')).focus();}
-$('lvpick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ac();st.lv=Number(b.dataset.v);st.ms=null;st.spd=0;st.en=false;if(st.step===1&&!mimOpen())st.step=0;st.i=firstOpen(st.step);save();$('lvo').classList.remove('show');hideRes();stop();buildDict();if(ready)start();});
+$('lvpick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ac();st.lv=Number(b.dataset.v);st.ms=null;st.spd=0;st.en=false;if(st.step===1&&!mimOpen())st.step=0;if(st.step===2&&!qzOpen())st.step=0;st.i=firstOpen(st.step);save();$('lvo').classList.remove('show');hideRes();stop();buildDict();if(ready)start();});
 $('lvbtn').addEventListener('click',openLv);
 
 /* ---------- 이벤트 ---------- */
@@ -591,10 +635,83 @@ function setStage(k){if(k<0||k>=LV.length||!stOpen(k))return;ac();st.ms=k;st.spd
 $('ladder').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;setStage(Number(b.dataset.k));});
 $('cnext').addEventListener('click',()=>{if(MS()>=LV.length-1||!stClear(MS()))return;ac();st.ms=MS()+1;st.spd=0;st.en=false;st.step=1;st.i=firstOpen(1);save();$('clear').classList.remove('show');hideRes();stop();buildDict();if(ready)start();});
 $('creset').addEventListener('click',()=>{const g=B(MS());g.m=[];g.best={};g.tr={};g.mw={};g.clearedAt='';st.step=1;st.i=0;save();$('clear').classList.remove('show');hideRes();stop();buildDict();});
+const QZ={"v": [{"w": "map", "m": "지도", "i": 2, "s": "Oh, it's got a map at the beginning. I like it when books do that.", "hl": "map", "x": "판타지 소설처럼 책 맨 앞에 지도가 실려 있는 경우가 있어요. 필은 \"it's got a map at the beginning\"(맨 앞에 지도가 있네)이라며 책 내용이 아니라 지도에 신이 난 거예요.", "e": "Can you show me where we are on the map?", "ek": "지도에서 우리가 어디 있는지 보여 줄래요?"}, {"w": "open house", "m": "(부동산) 집 공개 행사, 오픈 하우스", "i": 3, "s": "Do you have an open house this morning?", "hl": "open house", "x": "미국에서 집을 팔 때 정해진 시간에 집을 열어 두고 누구나 둘러보게 하는 행사예요. 필은 부동산 중개인이라서 오전에 이 일정이 있는 거예요. 학교에서는 '학교 공개의 날'이라는 뜻으로도 써요.", "e": "We went to an open house on Sunday to look at a new apartment.", "ek": "일요일에 새 아파트를 보러 오픈 하우스에 갔어요."}, {"w": "reschedule", "m": "(일정을) 다시 잡다, 미루다", "i": 4, "s": "I rescheduled. Thought you might like some company.", "hl": "rescheduled", "x": "re-(다시) + schedule(일정을 잡다). 발음은 미국식 [리스케쥴]이 일반적이에요. 필은 클레어와 함께 있으려고 일을 미룬 거예요.", "e": "The meeting was rescheduled for next Monday.", "ek": "회의가 다음 주 월요일로 다시 잡혔어요."}, {"w": "stay-at-home", "m": "집에 있는, 전업으로 집안일을 하는", "i": 5, "s": "Well, the first day of school can be tough for stay-at-home moms.", "hl": "stay-at-home", "x": "stay at home(집에 머무르다)을 하이픈으로 묶어 형용사로 쓴 거예요. stay-at-home mom/dad = 전업 엄마/아빠. 클레어도 아이들을 키우느라 집에 있는 엄마예요.", "e": "My mom was a stay-at-home mom until I went to high school.", "ek": "우리 엄마는 내가 고등학교에 갈 때까지 전업주부였어요."}, {"w": "nest", "m": "둥지 / 보금자리", "i": 6, "s": "Now, you have to understand... the kids are gone, the nest is empty, they are rudderless.", "hl": "nest", "x": "empty nest(빈 둥지)는 아이들이 자라서 집을 떠난 뒤의 허전한 상태를 말해요. 그런 부모를 empty nester라고 해요. 필은 아이들이 학교에 간 첫날을 이렇게 거창하게 표현해서 웃겨요.", "e": "The bird built a nest in the tree outside my window.", "ek": "새가 내 창밖 나무에 둥지를 지었어요."}, {"w": "rudderless", "m": "방향을 잃은, 갈피를 못 잡는", "i": 6, "s": "Now, you have to understand... the kids are gone, the nest is empty, they are rudderless.", "hl": "rudderless", "x": "rudder(배의 키) + -less(없는) = '키가 없는 배'처럼 방향을 잃었다는 뜻이에요. 일상에서 자주 쓰는 단어는 아니라서, 필이 일부러 어려운 말을 써서 아는 척하는 느낌이에요.", "e": "After he lost his job, he felt rudderless for months.", "ek": "일자리를 잃은 뒤 그는 몇 달 동안 갈피를 못 잡았어요."}, {"w": "notice", "m": "알아차리다, 눈치채다", "i": 7, "s": "And a lot of guys wouldn't even notice. But I'm not a lot of guys.", "hl": "notice", "x": "명사로는 '공지, 안내문'이라는 뜻이에요(a notice on the board = 게시판 공지). \"Without notice\"는 '예고 없이'라는 표현이에요.", "e": "Did you notice that she got a haircut?", "ek": "그녀가 머리 자른 거 알아챘어?"}, {"w": "opposite", "m": "정반대(의 것)", "i": 8, "s": "I listen with my mind, and if you pay attention, women will tell you what they want by telling you the opposite of what they want.", "hl": "opposite", "x": "명사(the opposite of ~ = ~의 반대), 형용사(the opposite side = 반대편), 전치사(He sat opposite me. = 내 맞은편에 앉았다)로 다 써요. 발음은 [아퍼짓].", "e": "He always says the opposite of what he means.", "ek": "그는 늘 속마음과 정반대로 말해요."}, {"w": "garage", "m": "차고", "i": 9, "s": "Like, the other day, Claire was like, \"You have to move your car. There's no space in the garage for both of our cars.\"", "hl": "garage", "x": "미국식 발음은 [거라쥐], 영국식은 [개라쥐]예요. 미국 집은 차고가 집에 붙어 있는 경우가 많아요. 'garage sale'은 차고 앞에서 안 쓰는 물건을 파는 중고 장터예요.", "e": "We keep our bikes in the garage.", "ek": "우리는 자전거를 차고에 보관해요."}], "l": [{"t": "Whatcha reading there?", "h": "거기 뭐 읽고 있어?", "x": "whatcha는 What are you(또는 What do you)를 빨리 말한 소리예요. 상대가 하는 일에 가볍게 관심을 보이며 말을 걸 때 써요.", "i": 0, "k": "거기 뭐 읽어, 책이야?", "a": "Whatcha reading there", "s": "___, a book?"}, {"t": "I've been meaning to get to it", "h": "그거 하려고 계속 마음먹고 있었어요.", "x": "I've been meaning to ~는 '(한참 전부터) ~하려고 했었다'는 뜻이에요. get to it은 '(미뤄 둔 일에) 손을 대다, 착수하다'예요.", "i": 1, "k": "응, 한동안 읽으려고 벼르고 있었거든.", "a": "I've been meaning to get to it", "s": "Yeah, ___ for a while."}, {"t": "I like it when ~", "h": "~할 때 좋더라.", "x": "it은 뒤에 오는 when절을 가리켜요. 그냥 I like when ~이라고 해도 되지만 회화에서는 it을 넣는 경우가 많아요.", "i": 2, "k": "오, 앞에 지도가 있네. 난 책이 이렇게 해 주는 게 좋더라.", "a": "I like it when", "s": "Oh, it's got a map at the beginning. ___ books do that."}, {"t": "Thought you might like some company.", "h": "당신이 같이 있어 줄 사람이 있으면 좋아할 것 같아서요.", "x": "맨 앞의 I가 생략된 거예요(I thought ~). company는 '회사'가 아니라 '함께 있음, 동행'이라는 뜻이에요.", "i": 4, "k": "일정을 미뤘어. 당신 옆에 누가 있으면 좋을 것 같아서.", "a": "Thought you might like some company", "s": "I rescheduled. ___."}, {"t": "can be tough for ~", "h": "~에게 힘들 수 있다.", "x": "can be는 '~일 수도 있다'는 가능성을 말해요. tough는 '힘든, 어려운'이에요.", "i": 5, "k": "음, 개학 첫날은 전업주부 엄마들한테 힘들 수 있어요.", "a": "can be tough for", "s": "Well, the first day of school ___ stay-at-home moms."}, {"t": "you have to understand", "h": "이해하셔야 해요, 알아 두셔야 하는 게요.", "x": "상대에게 중요한 사정을 설명하기 전에 쓰는 말이에요. 필은 인터뷰에서 전문가처럼 설명을 시작하고 있어요.", "i": 6, "k": "자, 이걸 이해하셔야 해요... 애들은 떠났고, 둥지는 텅 비었죠.", "a": "you have to understand", "s": "Now, ___... the kids are gone, the nest is empty."}, {"t": "the nest is empty", "h": "둥지가 비었다(아이들이 떠나 집이 허전하다).", "x": "아이들을 새끼 새, 집을 둥지에 비유한 표현이에요. 보통은 아이들이 다 커서 독립했을 때 써요.", "i": 6, "k": "애들은 가 버리고, 둥지는 텅 비고, 엄마들은 갈 길을 잃죠.", "a": "nest is empty", "s": "The kids are gone, the ___, they are rudderless."}, {"t": "a lot of guys wouldn't even notice", "h": "많은 남자들은 알아채지도 못할 거예요.", "x": "wouldn't는 '(그런 상황이라면) ~하지 않을 것이다'라는 추측이에요. even은 '~조차'로 강조해요.", "i": 7, "k": "그리고 대부분의 남자들은 그걸 눈치채지도 못할 거예요.", "a": "lot of guys wouldn't even notice", "s": "And a ___."}, {"t": "I'm not a lot of guys", "h": "난 그런 흔한 남자가 아니에요.", "x": "앞 문장의 a lot of guys(흔한 남자들)를 그대로 받아서 '나는 그 무리에 속하지 않는다'고 말하는 재치 있는 말이에요.", "i": 7, "k": "하지만 난 그런 남자들이 아니죠.", "a": "I'm not a lot of guys", "s": "But ___."}, {"t": "if you pay attention", "h": "주의 깊게 들으면, 관심을 기울이면.", "x": "pay attention (to ~)은 '(~에) 주의를 기울이다'예요. attention은 돈처럼 '지불한다(pay)'고 표현해요.", "i": 8, "k": "잘 들어 보면, 여자들은 원하는 것과 반대로 말해서 원하는 걸 알려 줘요.", "a": "If you pay attention", "s": "___, women will tell you what they want by telling you the opposite of what they want."}, {"t": "was like, \"~\"", "h": "~라고 하더라고요.", "x": "회화에서 be like는 said 대신 남의 말을 전할 때 써요. 말투나 표정까지 흉내 내는 느낌이 있어요.", "i": 9, "k": "예를 들면, 며칠 전에 클레어가 \"당신 차 좀 빼야겠어\"라고 하는 거예요.", "a": "was like", "s": "Like, the other day, Claire ___, \"You have to move your car.\""}, {"t": "there's no space in the garage for ~", "h": "차고에 ~을 넣을 자리가 없어요.", "x": "There's no space for ~는 '~를 위한 공간이 없다'예요. 중간에 in the garage(차고에)로 장소를 넣었어요.", "i": 9, "k": "차고에 우리 차 두 대를 다 넣을 자리가 없잖아.", "a": "There's no space in the garage for", "s": "___ both of our cars."}, {"t": "what she's really saying is that ~", "h": "그녀가 진짜 하려는 말은 ~라는 거예요.", "x": "what she's really saying(그녀가 실제로 말하는 것)이 문장의 주어예요. 겉말 뒤의 속뜻을 풀어 줄 때 써요.", "i": 10, "k": "그런데 그 말의 진짜 뜻은, 그러니까, 내가 스포츠카를 하나 사야 한다는 거죠.", "a": "what she's really saying is that", "s": "And ___, you know, I should probably get a sports car."}]};
+/* ---------- DDD 퀴즈 (2026-12-21 원장님: 딕테이션 → 미믹킹 다음에 책 DDD 단어·표현을 퀴즈로 맞히고 넘어가기) ---------- */
+/* QZ.v = 책 Vocabulary in Context, QZ.l = 책 Today's Lines (V4.1 DDD 쪽 그대로). 기록 st.q={a:[맞힌 문제 id],w:{id:틀린 횟수},fin:'날짜'}
+   틀린 문제는 그 자리에서 다시 골라 맞혀야 넘어가고, 마지막에 한 번 더 나와서 그때 맞혀야 '맞힘'으로 셈 */
+const QALL=[...QZ.v.map((q,n)=>Object.assign({},q,{id:'v'+n,tp:'v'})),...QZ.l.map((q,n)=>Object.assign({},q,{id:'l'+n,tp:q.a?'l':'m'}))];
+/* tp: v=단어 뜻, l=빈칸 표현(책 예문), m=표현 뜻(책 예문에서 빈칸을 못 만든 표현). i=그 장면 S 번호(null이면 장면 없음) */
+const qLab=(x,tp)=>tp==='v'?x.m:tp==='l'?x.a.charAt(0).toLowerCase()+x.a.slice(1):x.h;
+const qHas=c=>c&&c.i!=null&&S[c.i];
+const QBY=Object.fromEntries(QALL.map(x=>[x.id,x]));
+/* 2026-12-21 원장님: 문제가 너무 많음 → 책 DDD 전체에서 랜덤 14개. 학생마다 뽑은 세트는 st.q.set에 저장(새로고침해도 같음), '처음부터 다시'면 새로 뽑음 */
+const QN=14;let QI=[];
+function qSet(fresh){const q=QS();let ids=fresh?[]:(q.set||[]).filter(id=>QBY[id]);const n=Math.min(QN,QALL.length);
+ if(ids.length!==n){ids=qShuf(QALL.map(x=>x.id)).slice(0,n);ids.sort((a,b)=>QALL.indexOf(QBY[a])-QALL.indexOf(QBY[b]));q.set=ids;q.a=q.a.filter(id=>ids.includes(id));for(const k in q.w)if(!ids.includes(k))delete q.w[k];}
+ QI=ids.map(id=>QBY[id]);}
+function QS(){if(!st.q||typeof st.q!=='object')st.q={};st.q.a=st.q.a||[];st.q.w=st.q.w||{};return st.q;}
+const qzDone=()=>QS().a.length>=QI.length;
+const qzOpen=()=>MASTER||stClear(FIN())||QS().a.length>0;
+let qQueue=[],qRep={},qCur=null,qGot=false,qOpts=[],qMi=0; /* master: 통과 없이 qMi로 앞뒤 이동 */
+function qShuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function qBuild(){if(st.step!==2)return;const q=QS();if(MASTER){qMi=Math.min(qMi,QI.length-1);qRender();return;}qQueue=QI.filter(x=>!q.a.includes(x.id)).map(x=>x.id);qRep={};qRender();}
+function qProg(){const n=QS().a.length;$('qzBar').style.width=Math.round(100*n/QI.length)+'%';$('qzPos').textContent=n+' / '+QI.length+' 맞힘';}
+function qRender(){qProg();qGot=false;qCur=MASTER?QI[qMi]:(qQueue.length?QBY[qQueue[0]]:null);
+ if(!qCur){qFin();return;}
+ const c=qCur;$('qzKind').textContent=c.tp==='v'?'📘 Vocabulary · 단어 뜻':c.tp==='l'?'💬 Today\'s Lines · 표현':'💬 Today\'s Lines · 표현 뜻';$('qzKind').className='qz-kind'+(c.tp==='v'?' v':'');
+ {const seen=new Set([qLab(c,c.tp).toLowerCase()]),o=[];
+  for(const x of qShuf(QALL.filter(x=>x.id!==c.id&&(c.tp==='v'?x.tp==='v':c.tp==='l'?x.tp==='l':x.tp!=='v')))){const L=qLab(x,c.tp).toLowerCase();if(o.length<3&&!seen.has(L)){seen.add(L);o.push(x);}}
+  qOpts=qShuf([c,...o]);}
+ let h;
+ if(c.tp==='v'){const re=c.hl!=null?(c.hl?new RegExp('('+c.hl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','i'):null):new RegExp('('+c.w.toLowerCase().replace(/e$/,'').replace(/[-]/g,'\\-')+'[\\w-]*)','i');
+  h='<p class="qz-q">'+(qHas(c)?'대본 속':'책 예문 속')+' <b>'+esc(c.w)+'</b> 의 뜻은?</p><p class="qz-s">'+(re?esc(c.s).replace(re,'<mark>$1</mark>'):esc(c.s))+'</p>';}
+ else if(c.tp==='m')h='<p class="qz-q">'+(qHas(c)?'대본 속 ':'')+'표현 <b>'+esc(c.t)+'</b> 의 뜻은?</p>'+(qHas(c)?'<p class="qz-s">'+esc(S[c.i][4])+'</p>':'');
+ else h='<p class="qz-q">빈칸에 들어갈 표현은?</p><p class="qz-s">'+esc(c.s).replace('___','<u id="qzBlank">&nbsp;</u>')+'</p><p class="qz-k">'+esc(c.k)+'</p>';
+ h+='<div class="qz-ch" id="qzCh">'+qOpts.map((x,j)=>'<button type="button" data-j="'+j+'"><b>'+(j+1)+'</b><span>'+esc(qLab(x,c.tp))+'</span></button>').join('')+'</div>'
+  +'<p class="qz-msg" id="qzMsg" aria-live="polite"></p><div class="qz-ex" id="qzEx" hidden></div>'
+  +(MASTER?'<div class="qz-row qz-m"><button class="big" id="qzPrev" type="button"'+(qMi?'':' disabled')+'>◀ 이전</button><button class="big" id="qzPlay" type="button"'+(qHas(c)?'':' disabled')+'>▶ 듣기</button><button class="big main" id="qzNext" type="button">'+(qMi<QI.length-1?'다음 ▶':'끝 ▶')+'</button></div>'
+   :'<div class="qz-row"><button class="big" id="qzPlay" type="button"'+(qHas(c)?'':' hidden')+'>▶ 장면 듣기</button><button class="big main" id="qzNext" type="button" disabled>다음 문제 ▶</button></div>')
+  +'<span class="qz-hk">키보드: <b>1~4</b> 고르기 · <b>S</b> 장면 듣기 · '+(MASTER?'<b>A</b> 이전 · ':'')+'<b>D</b> 다음 문제</span>';
+ $('qzBody').innerHTML=h;if(qHas(c))st.i=c.i;stop();}
+function qPick(j){if(!qCur||qGot)return;const b=document.querySelector('#qzCh button[data-j="'+j+'"]');if(!b||b.disabled)return;const x=qOpts[j],q=QS(),c=qCur;ac();
+ if(x.id===c.id){qGot=true;b.classList.add('yes');document.querySelectorAll('#qzCh button').forEach(e=>e.disabled=true);qQueue.shift();
+  let more='';
+  if(MASTER){}else if(qRep[c.id]){delete qRep[c.id];qQueue.push(c.id);more='<p><b>틀렸던 문제라 마지막에 한 번 더 나와요.</b></p>';}
+  else if(!q.a.includes(c.id))q.a.push(c.id);
+  ev('퀴즈',c.id);save();sSmall();qProg();
+  if(c.tp==='l')$('qzBlank').textContent=c.a;
+  const ex=$('qzEx');ex.hidden=false;
+  ex.innerHTML=(c.tp==='v'?'<h3>✓ 정답! '+esc(c.w)+' = '+esc(c.m)+'</h3><p>'+esc(c.x)+'</p><p class="e">'+esc(c.e)+'</p><p>'+esc(c.ek)+'</p>'
+   :'<h3>✓ 정답! '+esc(c.t)+' = '+esc(c.h)+'</h3><p>'+esc(c.x)+'</p>')+more;
+  $('qzMsg').textContent='';$('qzNext').disabled=false;if(!MASTER)$('qzNext').textContent=qQueue.length?'다음 문제 ▶':'끝! 결과 보기 ▶';$('qzNext').focus();
+  stop();if(qHas(c))start();}
+ else{b.classList.add('no');b.disabled=true;q.w[c.id]=(q.w[c.id]||0)+1;qRep[c.id]=1;ev('퀴즈틀림',c.id);save();
+  $('qzMsg').textContent='아쉬워요! 다시 골라 보세요. 이 문제는 마지막에 한 번 더 나와요.';}}
+function qNext(){if(MASTER){if(qMi>=QI.length-1){qMi=QI.length;qCur=null;qFin();return;}qMi++;qRender();return;}if(!qGot)return;qRender();}
+function qPrev(){if(!MASTER||qMi<=0)return;qMi=Math.min(qMi,QI.length)-1;qRender();}
+function qFin(){const q=QS();if(!q.fin){q.fin=new Date().toLocaleString('ko-KR');ev('퀴즈완료','');save();sClear();}
+ const hard=QI.filter(x=>q.w[x.id]);$('qzKind').textContent='🎉 DDD 퀴즈';$('qzKind').className='qz-kind';
+ $('qzBody').innerHTML='<div class="qz-done"><div class="stamp">DDD CLEAR</div><p class="qz-q">책의 단어·표현 '+QI.length+'개를 모두 맞혔어요!</p>'
+  +(hard.length?'<p>헷갈렸던 '+hard.length+'개는 책 DDD 쪽에서 한 번 더 보고 가요.</p><ul>'+hard.map(x=>'<li><b>'+esc(x.tp==='v'?x.w:x.t)+'</b> = '+esc(x.tp==='v'?x.m:x.h)+'</li>').join('')+'</ul>':'<p>한 번도 안 틀렸어요. 완벽해요! 👏</p>')
+  +'<p>이제 책의 <b>DDD</b> 쪽을 펴고 예문을 소리 내어 읽어 보세요.</p><button class="big" id="qzAgain" type="button">처음부터 다시 풀기</button></div>';}
+$('pq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.j!=null)qPick(Number(b.dataset.j));else if(b.id==='qzPlay'){if(qHas(qCur)){stop();start();}}else if(b.id==='qzNext')qNext();else if(b.id==='qzPrev')qPrev();
+ else if(b.id==='qzAgain'){qMi=0;const q=QS();q.a=[];q.w={};q.fin='';qSet(true);save();show();qBuild();}});
+$('tab2').addEventListener('click',()=>setStep(2));
+qSet();
+function qKey(e){const c=e.code,k=e.key;
+ if(/^(Digit|Numpad)[1-4]$/.test(c)){e.preventDefault();qPick(Number(c.slice(-1))-1);}
+ else if(c==='KeyS'||k==='ㄴ'){e.preventDefault();if(qHas(qCur)){stop();start();}}
+ else if(c==='Space'){e.preventDefault();if(playing)stop();else if(qHas(qCur))start();}
+ else if(c==='KeyD'||k==='ㅇ'||k==='ArrowRight'){e.preventDefault();qNext();}
+ else if(c==='KeyA'||k==='ㅁ'||k==='ArrowLeft'){e.preventDefault();qPrev();}}
+const _openClear=openClear;openClear=function(){_openClear();const on=MS()===FIN()&&!qzDone();$('cqz').hidden=!on;if(on)$('cqz').focus();};
+$('cqz').addEventListener('click',()=>{$('clear').classList.remove('show');setStep(2);});
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
  if(e.key==='Escape'){if($('rpt').classList.contains('show')){closeRpt();return;}$('clear').classList.remove('show');if(st.lv>=0)$('lvo').classList.remove('show');if(document.activeElement&&document.activeElement.tagName==='INPUT')document.activeElement.blur();return;}
  if($('lvo').classList.contains('show')||$('clear').classList.contains('show')||$('rpt').classList.contains('show'))return;
  if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
+ if(st.step===2){qKey(e);return;}
  const c=e.code,k=e.key;
  if(c==='KeyA'||k==='ㅁ'||k==='ArrowLeft'){e.preventDefault();go(st.i-1);}
  else if(c==='KeyD'||k==='ㅇ'||k==='ArrowRight'){e.preventDefault();if(MASTER||done(st.step,st.i))go(st.i+1);else repText(st.step===0?'빈칸을 다 채워야 다음 문장이 열려요':'통과해야 다음 문장이 열려요');}
@@ -604,7 +721,7 @@ document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.rep
  else if(c==='KeyE'||k==='ㄷ'){if(st.step===1){e.preventDefault();st.en=!st.en;save();show();}}
  else if(c==='Space'){e.preventDefault();playing?stop():start();}});
 try{window.focus();}catch(e){}
-if(st.step===1&&!mimOpen())st.step=0;if(!canGo(st.i))st.i=firstOpen(st.step);
+if(st.step===1&&!mimOpen())st.step=0;if(st.step===2&&!qzOpen())st.step=0;if(st.step!==2&&!canGo(st.i))st.i=firstOpen(st.step);
 (function(){const h=new URLSearchParams(location.hash.slice(1));const lv=Number(h.get('lv'));
  if(h.has('lv')&&lv>=0&&lv<LV.length){st.spd=0;st.en=false;st.step=Number(h.get('step'))===1?1:0;
   if(st.step===1){const k=h.has('ms')?Number(h.get('ms')):lv;if(st.lv<0)st.lv=0;if(k>=0&&k<LV.length&&stOpen(k))st.ms=k;}else st.lv=lv;if(st.step===1&&!mimOpen())st.step=0;
