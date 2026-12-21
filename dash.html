@@ -146,6 +146,7 @@ async function wkImage(c){const {days,rows}=wkRows(c);const W=1080,top=300,rh=78
  const a=document.createElement('a');a.download='쉐도잉_주간리포트_'+c+'_'+days[6]+'.png';a.href=cv.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();}
 let KEY=localStorage.getItem('patch-teacher')||'';let CLS=[];
 function mvBox(s){if(!CLS.length)return '';const o=CLS.indexOf(s.c)<0?[s.c].concat(CLS):CLS;return '<select class="mv" aria-label="'+esc(s.n)+' 반">'+o.map(c=>'<option'+(c===s.c?' selected':'')+'>'+esc(c)+'</option>').join('')+'</select> <button data-mv="1" data-c="'+esc(s.c)+'" data-n="'+esc(s.n)+'">반 바꾸기</button>';}
+LINES['hb-t01']={t:'글쓰기 · HOBBIT TOPIC 01 (영어로 쓴 질문 / 완료 질문)',l:[]};
 const epName=ep=>(LINES[ep]&&LINES[ep].t)||ep;
 function frac(s){const m=String(s||'').match(/(\d+)\/(\d+)/);return m?[+m[1],+m[2]]:[0,0];}
 function bar(s){const [a,b]=frac(s);const w=b?Math.round(a/b*100):0;return '<span class="bar"><i style="width:'+w+'%"></i></span>'+esc(s);}
