@@ -62,8 +62,11 @@ const API={
     for(let r=1;r<v.length;r++){if(norm_(v[r][0])===u.c&&norm_(v[r][1])===u.n&&v[r][2]===b.ep){row=r+1;break;}}
     const vals=[u.c,u.n,b.ep,s.lv||'',(s.d||0)+'/'+(s.n||0),(s.m||0)+'/'+(s.n||0),s.avg||'',s.rv||0,s.wr||0,s.tries||0,now_(),JSON.stringify(b.st||{}).slice(0,45000)];
     if(row)sh.getRange(row,1,1,vals.length).setValues([vals]);else sh.appendRow(vals);
-    const ev=(b.ev||[]).slice(0,200);if(ev.length){const lg=ss.getSheetByName('기록');const t=now_();
-      lg.getRange(lg.getLastRow()+1,1,ev.length,9).setValues(ev.map(e=>[e.time||t,u.c,u.n,b.ep,e.lv||'',e.step||'',e.i==null?'':e.i+1,e.k||'',e.v==null?'':e.v]));}
+    const ev=(b.ev||[]).slice(0,200);if(ev.length){const lg=ss.getSheetByName('기록');const t=now_();const at=lg.getLastRow()+1;
+      // 시트 줄 수(처음 1000줄)를 넘기면 getRange가 실패해 기록·오류 보고가 통째로 사라지므로 모자라면 먼저 줄을 늘림
+      const need=at+ev.length-1-lg.getMaxRows();if(need>0)lg.insertRowsAfter(lg.getMaxRows(),Math.max(need,1000));
+      lg.getRange(at,1,ev.length,9).setValues(ev.map(e=>[e.time||t,u.c,u.n,b.ep,e.lv||'',e.step||'',e.i==null?'':e.i+1,e.k||'',e.v==null?'':e.v]));
+      const rp=ev.filter(e=>e.k==='오류보고');if(rp.length){try{notifyReport_(u,b.ep,rp);}catch(x){}}}
     ss.getSheetByName('학생').getRange(u.row,6).setValue(now_());return {ok:true};},
   dash:function(b){if(String(b.k)!==P.getProperty('TEACHER_KEY'))return {ok:false,err:'key'};const ss=ss_();
     const stu=ss.getSheetByName('학생').getDataRange().getValues().slice(1).map(r=>({c:r[0],n:r[1],s:r[2],j:String(r[3]),a:String(r[4]),last:String(r[5]),memo:r[6]}));
@@ -72,16 +75,20 @@ const API={
     if(last>1){const v=lg.getRange(Math.max(2,last-5000),1,last-Math.max(2,last-5000)+1,9).getValues();
       v.forEach(r=>{const key=r[3]+'|'+r[6];if(!r[6])return;const w=weak[key]=weak[key]||{ep:r[3],i:r[6],rv:0,wr:0,fail:0,tries:0,stu:{}};
         if(r[7]==='답보기'){w.rv++;w.stu[r[1]+' '+r[2]]=1;}else if(r[7]==='틀림'){w.wr++;}else if(r[7]==='도전'){w.tries++;if(Number(r[8])<80){w.fail++;w.stu[r[1]+' '+r[2]]=1;}}});}
-    const wk={},rep=[];if(last>1){const from=Utilities.formatDate(new Date(Date.now()-63*864e5),'Asia/Seoul','yyyy-MM-dd');let r0=last;
+    const wk={},rep=[],rs=repStates_();if(last>1){const from=Utilities.formatDate(new Date(Date.now()-63*864e5),'Asia/Seoul','yyyy-MM-dd');let r0=last;
       while(r0>1){const n=Math.min(2000,r0-1);const vv=lg.getRange(r0-n+1,1,n,9).getValues();let stop=false;
         for(let q=vv.length-1;q>=0;q--){const r=vv[q];const d=(r[0] instanceof Date)?Utilities.formatDate(r[0],'Asia/Seoul','yyyy-MM-dd'):String(r[0]).slice(0,10);
           if(d<from){stop=true;break;}const s=r[1]+'|'+r[2];const o=(wk[s]=wk[s]||{})[d]=(wk[s]||{})[d]||{d:0,p:0,t:0,r:0};
-          if(r[7]==='오류보고'&&rep.length<200)rep.push({time:d+' '+((r[0] instanceof Date)?Utilities.formatDate(r[0],'Asia/Seoul','HH:mm'):String(r[0]).slice(11,16)),c:r[1],n:r[2],ep:r[3],i:r[6],v:String(r[8])});
+          if(r[7]==='오류보고'&&rep.length<200){const tm=d+' '+((r[0] instanceof Date)?Utilities.formatDate(r[0],'Asia/Seoul','HH:mm'):String(r[0]).slice(11,16));const id=repId_(tm,r[1],r[2],r[3],r[6]);const x=rs[id]||{};rep.push({id:id,time:tm,c:r[1],n:r[2],ep:r[3],i:r[6],v:String(r[8]),st:x.st||'접수',note:x.note||'',at:x.at||''});}
           if(r[7]==='완료')o.d++;else if(r[7]==='통과')o.p++;else if(r[7]==='도전')o.t++;else if(r[7]==='답보기')o.r++;}
         if(stop)break;r0-=n;}}
     const wl=Object.keys(weak).map(k=>{const w=weak[k];w.stu=Object.keys(w.stu).length;return w;}).sort((a,b)=>(b.rv+b.fail)-(a.rv+a.fail)).slice(0,30);
     const cls=ss.getSheetByName('반').getDataRange().getValues().slice(1).map(r=>norm_(r[0])).filter(String);
     return {ok:true,students:stu,prog:prog,weak:wl,wk:wk,rep:rep,classes:cls,sheet:ss.getUrl()};},
+  // 오류 보고 처리 상태(접수/처리 중/해결)와 처리 내용: '오류 처리' 탭에 id별로 한 줄
+  repset:function(b){if(String(b.k)!==P.getProperty('TEACHER_KEY'))return {ok:false,err:'key'};const id=String(b.id||'');if(!id)return {ok:false,err:'id'};
+    const st=['접수','처리 중','해결'].indexOf(b.st)>=0?b.st:'접수';const sh=repSh_();const v=sh.getDataRange().getValues();const vals=[id,st,String(b.note||'').slice(0,2000),now_()];
+    for(let r=1;r<v.length;r++){if(String(v[r][0])===id){sh.getRange(r+1,1,1,4).setValues([vals]);return {ok:true};}}sh.appendRow(vals);return {ok:true};},
   approve:function(b){if(String(b.k)!==P.getProperty('TEACHER_KEY'))return {ok:false,err:'key'};const sh=ss_().getSheetByName('학생');const st=findStu_(sh,norm_(b.c),norm_(b.n));
     if(!st)return {ok:false,err:'없음'};const s=b.s==='승인'?'승인':(b.s==='거절'?'거절':'대기');sh.getRange(st.row,3).setValue(s);if(s==='승인')sh.getRange(st.row,5).setValue(now_());return {ok:true};},
   // 원장님이 학생 반 바꾸기: 학생·진도·기록 탭의 반을 모두 바꿈. 비번은 처음 가입한 반 기준으로 계속 맞게 I열(가입 반)에 남김.
@@ -225,3 +232,14 @@ function remindPending(){const list=pendingList_();if(!list.length)return;
 function setupNotify(){ScriptApp.getProjectTriggers().filter(t=>t.getHandlerFunction()==='remindPending').forEach(t=>ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('remindPending').timeBased().everyDays(1).atHour(9).inTimezone('Asia/Seoul').create();
   Logger.log('알림 받는 주소: '+notifyTo_()+' / 메일 남은 횟수: '+MailApp.getRemainingDailyQuota());remindPending();}
+
+// ===== 학생 오류 보고 알림 (원장님 Gmail) =====
+// 학생이 '⚠ 오류 보고'를 보내면 바로 메일. 기록 탭(종류 '오류보고')과 현황판 '학생 오류 보고' 목록에도 그대로 남음.
+function notifyReport_(u,ep,rp){const to=notifyTo_();if(!to)return;
+  const where=ep==='_app'?'앱 화면':ep;const line=e=>(e.i==null||ep==='_app'?'':(e.i+1)+'번 문장 · ')+String(e.v==null?'':e.v);
+  MailApp.sendEmail({to:to,subject:'[PATCH 앱] 오류 보고: '+u.n+' ('+u.c+') · '+where,name:'PATCH 쉐도잉 앱',
+    body:u.n+' ('+u.c+') 학생이 '+where+'에서 오류를 보냈어요.\n\n'+rp.map(e=>'- '+line(e)).join('\n')+'\n\n현황판 학생 오류 보고: '+DASH_URL,
+    htmlBody:'<p><b>'+esc_(u.n)+'</b> ('+esc_(u.c)+') 학생이 <b>'+esc_(where)+'</b>에서 오류를 보냈어요.</p><ul>'+rp.map(e=>'<li>'+esc_(line(e))+'</li>').join('')+'</ul><p><a href="'+DASH_URL+'" style="display:inline-block;background:#FFE200;color:#111;padding:10px 16px;border-radius:8px;font-weight:bold;text-decoration:none">현황판에서 보기 →</a></p>'});}
+function repId_(tm,c,n,ep,i){return [tm,norm_(c),norm_(n),ep,i].join('|');}
+function repSh_(){const ss=ss_();let sh=ss.getSheetByName('오류 처리');if(!sh){sh=ss.insertSheet('오류 처리');sh.appendRow(['id(시각|반|이름|회차|문장)','상태','처리 내용','바뀐 시각']);sh.setFrozenRows(1);}return sh;}
+function repStates_(){const o={};repSh_().getDataRange().getValues().slice(1).forEach(r=>{if(r[0])o[String(r[0])]={st:String(r[1]||'접수'),note:String(r[2]||''),at:(r[3] instanceof Date)?Utilities.formatDate(r[3],'Asia/Seoul','yyyy-MM-dd HH:mm'):String(r[3]||'')};});return o;}
