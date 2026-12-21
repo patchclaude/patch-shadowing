@@ -344,11 +344,12 @@ function renderEps(){if(!curDr)return;$('drT').innerHTML=(curDr.img?'<img class=
  $('eps').innerHTML=curDr.items.map(e=>{const pr=progText(e);if(e.soon&&!(U&&U.m))return '<a class="ep lock" data-c="'+(curDr.c||'p')+'" aria-disabled="true"><b>🔒 '+esc(e.t)+'</b><span class="d">'+esc(e.d)+'</span><span class="pr">'+esc(e.soon)+'</span></a>';const mp=e.mp3?'<a class="mp3" href="lmp3/'+e.mp3+'" download="'+e.mp3+'" aria-label="'+esc(e.t)+' 긴 MP3 받기">🎧 긴 MP3 받기 <small>'+e.mm+'분 · '+e.mb+'MB</small></a>':'';return '<div class="epw"><a class="ep" data-c="'+(curDr.c||'p')+'" href="'+e.href+'"><b>'+esc(e.t)+'</b><span class="d">'+esc(e.d)+'</span>'+(pr?'<span class="pr">'+esc(pr)+'</span>':'')+'</a>'+mp+'</div>';}).join('');$('mp3tip').hidden=!curDr.items.some(e=>e.mp3);}
 function pickDr(id){curDr=DRAMAS.find(d=>d.id===id);try{sessionStorage.setItem('patch-dr',id);}catch(_){}$('pickDrama').hidden=true;$('pickEp').hidden=false;renderEps();const a=document.querySelector('#eps a');if(a)a.focus();}
 $('backDr').onclick=()=>{curDr=null;try{sessionStorage.removeItem('patch-dr');}catch(_){}$('pickEp').hidden=true;$('pickDrama').hidden=false;};
-/* 패치 오픈 짐: 열기 전에는 학생에게 잠긴 버튼 + 시작 예정만, master는 점검용으로 들어감 (열 때 true, 서버 GYM.live도 true) */
-const GYM_LIVE=false;
+/* 패치 오픈 짐: 열기 전에는 학생에게 잠긴 버튼 + 시작 예정만, master는 점검용으로 들어감 */
+const GYM_OPEN='2026-12-26T00:00:00+09:00';  // 이 시각(서울)부터 학생에게 자동으로 열림. 서버 GYM.open과 같은 날짜
+const GYM_LIVE=Date.now()>=Date.parse(GYM_OPEN);
 function gymBtn(){const a=$('gymGo');if(!a)return;const open=GYM_LIVE||(U&&U.m);
  if(open){a.href='gym.html';a.classList.remove('lock');a.removeAttribute('aria-disabled');a.querySelector('small').textContent=U&&U.m&&!GYM_LIVE?'🔧 master 점검 모드 · 학생에게는 아직 잠겨 있어요':'화요일 저녁 · 금요일 오전 · 원장님과 1:1 대화';a.querySelector('i').textContent='▶';}
- else{a.removeAttribute('href');a.classList.add('lock');a.setAttribute('aria-disabled','true');a.querySelector('small').textContent='2027년 1월 시작 예정 · 조금만 기다려 주세요!';a.querySelector('i').textContent='🔒';}}
+ else{a.removeAttribute('href');a.classList.add('lock');a.setAttribute('aria-disabled','true');a.querySelector('small').textContent='12월 26일(토)부터 신청 · 12월 29일(화) 첫 오픈 짐!';a.querySelector('i').textContent='🔒';}}
 /* 책 QR: 첫 화면#ep=회차id → 로그인 상태면 그 회차로 바로 (잠긴 회차는 그 드라마 목록) */
 function goHashEp(){const m=location.hash.match(/ep=([\w-]+)/);if(!m)return false;const ep=m[1];try{history.replaceState(null,'',location.pathname+location.search);}catch(_){}
  for(const d of DRAMAS){const e=d.items.find(x=>x.ep===ep);if(!e)continue;if(e.soon&&!(U&&U.m)){try{sessionStorage.setItem('patch-dr',d.id);}catch(_){}return false;}(window.patchLoading&&patchLoading()),location.href=e.href;return true;}return false;}
