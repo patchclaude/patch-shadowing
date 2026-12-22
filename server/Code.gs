@@ -113,14 +113,16 @@ const API={
     if(!st||!/^\d{4}$/.test(String(b.p)))return {ok:false,err:'확인'};sh.getRange(st.row,8).setValue(ph_(c,n,String(b.p)));return {ok:true};}
 };
 
-// ===== 패치 오픈 짐 (자유 영어 시간) 신청 =====
+// ===== 패치 오픈 짐 (영어 프리토킹 60분, 원장님 12-22) 신청 =====
 // 타임·정원·마감 규칙은 여기 GYM 한 곳에서만 바꾸면 돼요.
 const GYM={live:false,  // true = 날짜와 상관없이 바로 열기. false면 open 시각(서울)부터 자동으로 학생 신청이 열림 (index.html GYM_OPEN도 같은 날짜)
   open:'2026-12-25 18:00',  // 학생 신청 여는 때(서울, 'yyyy-MM-dd HH:mm') (원장님 12-21: 12/25(금) 18:00 오픈, 12/28 주부터 트라이얼)
   start:'2026-12-28',cap:6,ahead:14,cut:'22:00',
   off:['2027-01-01'],  // 쉬는 날(공휴일·휴강) 'yyyy-MM-dd'
   limit:{BASIC:1,BLACK:3},  // 멤버십별 한 주(월~일) 신청 횟수. 멤버십은 '학생' 탭 J열(비어 있으면 BASIC), 현황판에서 바꿈
-  slots:[{id:'T1',dow:2,t:'18:00-19:20'},{id:'T2',dow:2,t:'20:00-21:20'},{id:'F1',dow:5,t:'10:00-12:00'}]};
+  slots:[{id:'T1',dow:2,t:'18:30-19:30'},{id:'T2',dow:2,t:'20:00-21:00'},{id:'F1',dow:5,t:'10:00-11:00'},{id:'F2',dow:5,t:'11:30-12:30'}]};
+// 타임별 레벨 표시(신청은 막지 않음). 원장님이 현황판에서 적으면 서버 속성 GYM_LEVELS에 저장, 비어 있으면 학생 화면에 '레벨 곧 안내'
+function gymSlots_(){let lv={};try{lv=JSON.parse(P.getProperty('GYM_LEVELS')||'{}');}catch(_){}return GYM.slots.map(s=>({id:s.id,dow:s.dow,t:s.t,lv:lv[s.id]||''}));}
 const GYM_H={'짐 신청':['날짜','타임','시간','반','이름','상태','신청 시각','비고','바뀐 시각'],
   '짐 추가':['달','반','이름','추가 횟수','바뀐 시각']};
 function gymSh_(n){const ss=ss_();let sh=ss.getSheetByName(n);if(!sh){sh=ss.insertSheet(n);sh.appendRow(GYM_H[n]);sh.setFrozenRows(1);
@@ -173,7 +175,7 @@ function gymMine_(u){const rows=gymRows_();const nowS=now_();const today=nowS.sl
   slots.forEach(x=>{const w=gymMon_(x.d),ym=x.d.slice(0,7);x.wk=w;if(!x.me){const k=gymTake_(acts,ex,u,x.d);x.can=k?(k.note||k.swap?'extra':'ok'):'';}
     weeks[w]=weeks[w]||{used:acts.filter(r=>gymMon_(r.d)===w).length};extra[ym]=gymExLeft_(acts,ex,u,ym);});
   const past=rows.filter(r=>r.c===u.c&&r.n===u.n&&r.st==='신청'&&r.d<today).length;
-  return {ok:true,live:gymLive_(),test:!!u.test,plan:u.plan,limit:lim,weeks:weeks,extra:extra,cfg:{cap:GYM.cap,open:GYM.open,start:GYM.start,cut:GYM.cut,ahead:GYM.ahead,slots:GYM.slots},today:today,slots:slots,past:past};}
+  return {ok:true,live:gymLive_(),test:!!u.test,plan:u.plan,limit:lim,weeks:weeks,extra:extra,cfg:{cap:GYM.cap,open:GYM.open,start:GYM.start,cut:GYM.cut,ahead:GYM.ahead,slots:gymSlots_()},today:today,slots:slots,past:past};}
 // 원장님 점검: 열쇠 번호로 '테스트 · master' 계정처럼 신청(시작일 전 날짜도 열림)
 function gymUser_(b){if(b.k&&String(b.k)===P.getProperty('TEACHER_KEY'))return {c:'테스트',n:'master',test:true,plan:plan_(b.plan)};return auth_(b);}
 Object.assign(API,{
@@ -202,10 +204,13 @@ Object.assign(API,{
     const yms=[today.slice(0,7),mo===12?(y+1)+'-01':y+'-'+('0'+(mo+1)).slice(-2)];
     const mem=ss_().getSheetByName('학생').getDataRange().getValues().slice(1).filter(r=>r[2]==='승인').map(r=>{const u={c:norm_(r[0]),n:norm_(r[1]),plan:plan_(r[9])};const acts=gymActs_(rows,u,nowS);
       return Object.assign(u,{used:acts.filter(a=>gymMon_(a.d)===w).length,ex:yms.map(ym=>({k:ex.filter(x=>x.ym===ym&&x.c===u.c&&x.n===u.n).reduce((a,x)=>a+x.k,0),left:gymExLeft_(acts,ex,u,ym)}))});});
-    return {ok:true,live:gymLive_(),cfg:{cap:GYM.cap,open:GYM.open,start:GYM.start,cut:GYM.cut,slots:GYM.slots,limit:GYM.limit},today:today,list:list,mem:mem,week:w,yms:yms};},
+    return {ok:true,live:gymLive_(),cfg:{cap:GYM.cap,open:GYM.open,start:GYM.start,cut:GYM.cut,slots:gymSlots_(),limit:GYM.limit},today:today,list:list,mem:mem,week:w,yms:yms};},
   // 원장님이 멤버십(BASIC/BLACK) 바꾸기: 학생 탭 J열
   gymPlan:function(b){if(String(b.k)!==P.getProperty('TEACHER_KEY'))return {ok:false,err:'key'};const sh=ss_().getSheetByName('학생');const st=findStu_(sh,norm_(b.c),norm_(b.n));
     if(!st)return {ok:false,err:'없음'};sh.getRange(1,10).setValue('멤버십');sh.getRange(st.row,10).setValue(plan_(b.plan));return {ok:true};},
+  // 원장님이 타임별 레벨 적기(빈칸 = 레벨 곧 안내)
+  gymLevel:function(b){if(String(b.k)!==P.getProperty('TEACHER_KEY'))return {ok:false,err:'key'};const s=String(b.s||'');if(!GYM.slots.some(x=>x.id===s))return {ok:false,err:'없는 타임이에요'};
+    const lv={};gymSlots_().forEach(x=>{if(x.lv)lv[x.id]=x.lv;});const v=norm_(b.lv).slice(0,20);if(v)lv[s]=v;else delete lv[s];P.setProperty('GYM_LEVELS',JSON.stringify(lv));return {ok:true,slots:gymSlots_()};},
   // 원장님이 추가 횟수 주기(+1)/빼기(-1): 짐 추가 탭에 달·학생별 한 줄
   gymExtra:function(b){if(String(b.k)!==P.getProperty('TEACHER_KEY'))return {ok:false,err:'key'};const c=norm_(b.c),n=norm_(b.n),ym=String(b.ym||''),add=Number(b.add)<0?-1:1;
     if(!/^\d{4}-\d\d$/.test(ym)||!findStu_(ss_().getSheetByName('학생'),c,n))return {ok:false,err:'없음'};const sh=gymSh_('짐 추가'),ex=gymExtras_();
@@ -244,7 +249,7 @@ Object.assign(API,{
     const iss=bRows_('보드 이슈').filter(r=>r['완료']!=='Y'||r['완료일']>=addDay_(now_().slice(0,10),-30)).map(strip);
     const att=bRows_('보드 출석').filter(r=>r['날짜']>=w&&r['날짜']<=we).map(strip);
     const gym=gymRows_().filter(r=>r.d>=w&&r.d<=we&&r.st!=='취소').map(r=>({d:r.d,s:r.s,c:r.c,n:r.n,st:r.st}));
-    return {ok:true,today:now_().slice(0,10),w:w,classes:bRows_('보드 반').map(strip),ex:ex,issues:iss,att:att,gym:gym,gymCfg:{cap:GYM.cap,live:gymLive_(),slots:GYM.slots}};},
+    return {ok:true,today:now_().slice(0,10),w:w,classes:bRows_('보드 반').map(strip),ex:ex,issues:iss,att:att,gym:gym,gymCfg:{cap:GYM.cap,live:gymLive_(),slots:gymSlots_()}};},
   boardSave:function(b){if(!bKey_(b))return {ok:false,err:'key'};const o=b.o||{};
     switch(b.op){
       case 'cls':{const id=o.id||bId_();bPut_('보드 반',Object.assign(bPick_(o,B_CLS),{id:id}),r=>r.id===id);return {ok:true,id:id};}
