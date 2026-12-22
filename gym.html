@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>패치 오픈 짐 신청</title>
+<title>패치톡 신청</title>
 <link rel="icon" href="img/icon.png"><link rel="apple-touch-icon" href="img/icon.png"><meta name="theme-color" content="#FFE200">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -86,8 +86,8 @@ addEventListener('pageshow',()=>{const d=document.getElementById('pbusy');if(d)d
 <a class="back" href="index.html">◀ 쉐도잉 미션으로</a>
 
 <section class="hero" aria-labelledby="hT">
- <span class="en">PATCH OPEN GYM</span>
- <h1 id="hT">오픈 짐</h1>
+ <span class="en">PATCH TALK</span>
+ <h1 id="hT">패치톡</h1>
  <p style="font-weight:700;font-size:17px;opacity:1;margin-bottom:6px">클로드 영어 코치와 함께하는 60분 프리토킹</p>
  <p style="font-weight:700;opacity:1;margin-bottom:6px">깊어지는 영어 대화, 가까워지는 우리들 ☕</p>
  <p>클로드 영어 코치가 처음부터 끝까지 함께하고, 대화가 끝날 즈음 피드백도 드려요.</p>
@@ -129,7 +129,7 @@ const post=o=>fetch(API,{method:'POST',body:JSON.stringify(o)}).then(r=>r.json()
 const DOW=['일','월','화','수','목','금','토'];
 const md=d=>{const x=new Date(d+'T12:00:00Z');return (x.getUTCMonth()+1)+'월 '+x.getUTCDate()+'일 ('+DOW[x.getUTCDay()]+')';};
 const addDay=(d,k)=>{const t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate()+k);return t.toISOString().slice(0,10);};
-// 원장님 12-21: 첫 오픈 짐 12/29(화), 1/1(금)은 쉼 (서버 GYM.start·off와 같게, 서버가 안 보내도 이 값)
+// 원장님 12-21: 첫 패치톡 12/29(화), 1/1(금)은 쉼 (서버 GYM.start·off와 같게, 서버가 안 보내도 이 값)
 const GYM_FIRST='2026-12-29',GYM_OFF=['2026-12-25','2027-01-01'];
 const offs=cfg=>cfg.off||GYM_OFF;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -137,18 +137,18 @@ let U=null,D=null,KEY='',TP='BASIC';
 try{U=JSON.parse(localStorage.getItem('patch-user')||'null');}catch(_){U=null;}
 
 function say(t,k){const m=$('msg');m.textContent=t||'';m.className='msg'+(k?' '+k:'');}
-const GN=s=>{const i=((D&&D.cfg&&D.cfg.slots)||[]).findIndex(x=>x.id===s);return i<0?'':'오픈 짐 '+(i+1);};
+const GN=s=>{const i=((D&&D.cfg&&D.cfg.slots)||[]).findIndex(x=>x.id===s);return i<0?'':'패치톡 '+(i+1);};
 // 타임별 레벨 표시: 원장님이 현황판에서 적음. 다른 레벨이어도 신청은 막지 않음 (원장님 12-22)
 const LV=s=>{const x=((D&&D.cfg&&D.cfg.slots)||[]).find(x=>x.id===s);return x&&x.lv?'<span class="lv">'+esc(x.lv)+'</span>':'<span class="lv no">레벨 곧 안내</span>';};
 function rules(cfg){
  const lines=cfg.slots.map((s,i)=>(i+1)+'번 '+DOW[s.dow]+' '+s.t+(s.lv?' ('+s.lv+')':'')).join(' · ');
- $('rules').innerHTML=['<b>'+esc(lines)+'</b>','한 타임 '+cfg.cap+'명까지, 차면 대기 신청','대화는 타임마다 표시된 레벨에 맞춰 진행돼요'+(cfg.slots.some(s=>!s.lv)?' (레벨은 곧 안내해요)':''),'신청·취소는 전날 밤 '+esc(cfg.cut)+'까지','2주 앞 날짜까지 열려요','첫 오픈 짐 '+md(GYM_FIRST)+(offs(cfg).filter(o=>o>=GYM_FIRST).length?' · '+offs(cfg).filter(o=>o>=GYM_FIRST).map(md).join(', ')+'은 쉬어요':''),'BASIC 주 1회 무료 · BLACK 주 최대 3회 (한 주 = 월요일~일요일)','결석·공휴일로 빠진 주: BASIC은 그 달 안에 오픈 짐 1회 추가'].map(x=>'<li>'+x+'</li>').join('');
+ $('rules').innerHTML=['<b>'+esc(lines)+'</b>','한 타임 '+cfg.cap+'명까지, 차면 대기 신청','대화는 타임마다 표시된 레벨에 맞춰 진행돼요'+(cfg.slots.some(s=>!s.lv)?' (레벨은 곧 안내해요)':''),'신청·취소는 전날 밤 '+esc(cfg.cut)+'까지','2주 앞 날짜까지 열려요','첫 패치톡 '+md(GYM_FIRST)+(offs(cfg).filter(o=>o>=GYM_FIRST).length?' · '+offs(cfg).filter(o=>o>=GYM_FIRST).map(md).join(', ')+'은 쉬어요':''),'BASIC 주 1회 무료 · BLACK 주 최대 3회 (한 주 = 월요일~일요일)','결석·공휴일로 빠진 주: BASIC은 그 달 안에 패치톡 1회 추가'].map(x=>'<li>'+x+'</li>').join('');
 }
 function render(){
  const cfg=D.cfg;rules(cfg);
- // 원장님 12-22: 첫 오픈 짐(12/29) 전 날짜(12/22·12/25 크리스마스 등)와 쉬는 날은 '마감'이 아니라 아예 없음 (점검 모드도 같게)
+ // 원장님 12-22: 첫 패치톡(12/29) 전 날짜(12/22·12/25 크리스마스 등)와 쉬는 날은 '마감'이 아니라 아예 없음 (점검 모드도 같게)
  D.slots=D.slots.filter(s=>s.d>=GYM_FIRST&&offs(cfg).indexOf(s.d)<0);
- const pre=D.today<GYM_FIRST?'<div class="box">🏋 12월 29일(화) 전에는 오픈 짐이 없어요. 아직 오픈 전이에요!<br><span class="sub">12월 25일(금)은 크리스마스라 쉬어요. 첫 오픈 짐은 <b>'+md(GYM_FIRST)+'</b>이에요.</span></div>':'';
+ const pre=D.today<GYM_FIRST?'<div class="box">💬 12월 29일(화) 전에는 패치톡이 없어요. 아직 오픈 전이에요!<br><span class="sub">12월 25일(금)은 크리스마스라 쉬어요. 첫 패치톡은 <b>'+md(GYM_FIRST)+'</b>이에요.</span></div>':'';
  const mine=D.slots.filter(s=>s.me);
  $('mine').innerHTML=mine.length?mine.map(s=>(s.me==='신청'?'<b>✓</b> ':'⏳ ')+md(s.d)+' '+GN(s.s)+' ('+esc(s.t)+')'+(s.me==='대기'?' · 대기 '+s.pos+'번':'')).join('<br>'):'<span class="sub">아직 신청한 날이 없어요.</span>';
  if(D.plan){const ex=Object.keys(D.extra||{}).filter(m=>D.extra[m]>0);
@@ -156,7 +156,7 @@ function render(){
  let wk='';
  if(!D.slots.length){
   const open=cfg.open?cfg.open.slice(0,10):addDay(cfg.start,-cfg.ahead);
-  $('days').innerHTML='<div class="box">'+(D.today<GYM_FIRST?'첫 오픈 짐은 <b>'+md(GYM_FIRST)+'</b>이에요.<br>신청은 <b>'+md(open)+' 저녁 6시</b>부터 열려요.':'지금은 열린 날짜가 없어요.')+'</div>';
+  $('days').innerHTML='<div class="box">'+(D.today<GYM_FIRST?'첫 패치톡은 <b>'+md(GYM_FIRST)+'</b>이에요.<br>신청은 <b>'+md(open)+' 저녁 6시</b>부터 열려요.':'지금은 열린 날짜가 없어요.')+'</div>';
  }else{
   const by={};D.slots.forEach(s=>(by[s.d]=by[s.d]||[]).push(s));
   // 보이는 날짜 사이에 쉬는 날(1/1 등)이 있으면 '쉬어요' 칸으로 알려 줌
@@ -165,7 +165,7 @@ function render(){
   const wh=d=>{const w=addDay(d,-((new Date(d+'T12:00:00Z').getUTCDay()+6)%7));if(!D.weeks||w===wk)return '';wk=w;const u=(D.weeks[w]||{used:0}).used;
    return '<div class="wkh">'+md(w)+' ~ '+md(addDay(w,6))+'<span'+(u>=D.limit?' class="full"':'')+'>'+(u>=D.limit?'✓ ':'')+D.limit+'번 중 '+Math.min(u,D.limit)+'번 신청'+(u>D.limit?' · 추가 '+(u-D.limit)+'번':'')+'</span></div>';};
   const day=d=>{
-   if(by[d]==='off')return '<div class="day off"><h2>'+md(d)+'<small>쉬는 날</small></h2><p class="sub" style="margin:6px 0 0">'+(d.slice(5)==='01-01'?'신정이라 ':'')+'이날은 오픈 짐이 없어요.</p></div>';
+   if(by[d]==='off')return '<div class="day off"><h2>'+md(d)+'<small>쉬는 날</small></h2><p class="sub" style="margin:6px 0 0">'+(d.slice(5)==='01-01'?'신정이라 ':'')+'이날은 패치톡이 없어요.</p></div>';
    const left=by[d][0].closed?'<small>마감</small>':'<small>'+md(addDay(d,-1)).replace(/^\d+월 /,'')+' 밤 '+esc(cfg.cut)+' 마감</small>';
    return '<div class="day"><h2>'+md(d)+left+'</h2>'+by[d].map(s=>{
     const seats='<span class="seats" aria-hidden="true">'+Array.from({length:cfg.cap},(_,i)=>'<i class="'+(i<s.n?'f':'')+'"></i>').join('')+'</span>';
@@ -192,8 +192,8 @@ function who(){return U.m?{k:KEY,plan:TP}:{c:U.c,n:U.n,t:U.t};}
 function need(k){
  $('app').hidden=true;$('need').hidden=false;say('');
  if(k==='key'){$('need').innerHTML='<b>원장님 열쇠 번호</b>(현황판과 같은 숫자 4자리)를 넣으면 점검할 수 있어요.<div id="k4box" style="display:flex;flex-direction:column;align-items:center"></div>';k4($('k4box'),k=>{KEY=k;start();});return;}
- if(k==='soon'){$('need').innerHTML='<b style="font-size:18px">🏋 12월 25일(금) 저녁 6시 신청 오픈</b><br><br>패치 오픈 짐은 12월 29일(화)부터 문을 열어요.<br>신청은 12월 25일(금) 저녁 6시부터 할 수 있어요!<br>1월 1일(금)은 쉬고, 1월 5일 주부터 본격 시작해요.<br><br><a href="index.html">◀ 쉐도잉 미션으로</a>';return;}
- $('need').innerHTML='오픈 짐은 쉐도잉 미션 계정으로 신청해요.<br><br><a href="index.html">로그인하러 가기 ▶</a>';
+ if(k==='soon'){$('need').innerHTML='<b style="font-size:18px">💬 12월 25일(금) 저녁 6시 신청 오픈</b><br><br>패치톡은 12월 29일(화)부터 문을 열어요.<br>신청은 12월 25일(금) 저녁 6시부터 할 수 있어요!<br>1월 1일(금)은 쉬고, 1월 5일 주부터 본격 시작해요.<br><br><a href="index.html">◀ 쉐도잉 미션으로</a>';return;}
+ $('need').innerHTML='패치톡은 쉐도잉 미션 계정으로 신청해요.<br><br><a href="index.html">로그인하러 가기 ▶</a>';
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;

@@ -141,7 +141,7 @@ body{padding-bottom:64px}
 #rptM{width:100%;border:2px solid var(--line);border-radius:10px;padding:8px;font:15px "Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink)}
 .rmsg{min-height:20px;font-weight:700;font-size:14px;margin:6px 0 0}
 .rx{width:100%;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;margin-top:8px}
-/* 첫 화면 메뉴(12-22 원장님): 휴대폰 앱 아이콘처럼 3개 — 미믹킹 훈련 / 오픈 짐 신청 / 글쓰기 훈련. 마우스 올리면 떠오름 */
+/* 첫 화면 메뉴(12-22 원장님): 휴대폰 앱 아이콘처럼 3개 — 미믹킹 훈련 / 패치톡 신청 / 글쓰기 훈련. 마우스 올리면 떠오름 */
 .menu{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 10px}
 .mc{--a:#FFE200;position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;text-decoration:none;color:inherit;border:0;background:none;padding:6px 2px;font:inherit;border-radius:18px;transition:transform .15s}
 .mc.m2{--a:#1E4D3B}.mc.m3{--a:#00A1E9}
@@ -219,10 +219,10 @@ addEventListener('pageshow',()=>{const d=document.getElementById('pbusy');if(d)d
  <span class="step">무엇을 할까요?</span>
  <div class="menu">
   <button type="button" class="mc m1" id="mnMim"><span class="ic" aria-hidden="true">🎬</span><b>미믹킹 훈련</b></button>
-  <a class="mc m2" id="mnGym" href="gym.html"><span class="ic" aria-hidden="true">🏋️<span class="lk">🔒</span></span><b>오픈 짐 신청</b><span class="tag" id="mnGymTag"></span></a>
+  <a class="mc m2" id="mnGym" href="gym.html"><span class="ic" aria-hidden="true">💬<span class="lk">🔒</span></span><b>패치톡 신청</b><span class="tag" id="mnGymTag"></span></a>
   <a class="mc m3" id="mnWr" href="hb-t01.html"><span class="ic" aria-hidden="true">✍️<span class="lk">🔒</span></span><b>글쓰기 훈련</b><span class="tag" id="mnWrTag"></span></a>
  </div>
- <div class="gnote" id="mnGymS" hidden><b>🏋️ 오픈 짐</b> <span id="mnGymD"></span><ul class="gsch"><li>12/29 화 18:30·20:00</li><li class="off">1/1 쉼</li><li>1/5 화 18:30·20:00</li><li>1/8 금 10:00·11:30</li></ul></div>
+ <div class="gnote" id="mnGymS" hidden><b>💬 패치톡</b> <span id="mnGymD"></span><ul class="gsch"><li>12/29 화 18:30·20:00</li><li class="off">1/1 쉼</li><li>1/5 화 18:30·20:00</li><li>1/8 금 10:00·11:30</li></ul></div>
 </section>
 
 <section id="main" hidden>
@@ -379,7 +379,7 @@ function renderEps(){grantParts();if(!curDr)return;$('drT').innerHTML=(curDr.img
  $('eps').innerHTML=curDr.items.map(e=>{const pr=progText(e);if(e.soon&&!(U&&U.m))return '<a class="ep lock" data-c="'+(curDr.c||'p')+'" aria-disabled="true"><b>🔒 '+esc(e.t)+'</b><span class="d">'+esc(e.d)+'</span><span class="pr">'+esc(e.soon)+'</span></a>';{const pv=partLock(e);if(pv)return '<a class="ep lock" data-c="'+(curDr.c||'p')+'" aria-disabled="true"><b>🔒 '+esc(e.t)+'</b><span class="d">'+esc(e.d)+'</span><span class="pr">'+esc(pv.t)+' 미션을 먼저 클리어하면 열려요</span></a>';}const mp=e.mp3?'<a class="mp3" href="lmp3/'+e.mp3+'" download="'+e.mp3+'" aria-label="'+esc(e.t)+' 긴 MP3 받기">🎧 긴 MP3 받기 <small>'+e.mm+'분 · '+e.mb+'MB</small></a>':'';const pd=e.pdf?'<a class="mp3" href="pdf/'+e.pdf+'" download="'+e.pdf+'" aria-label="'+esc(e.t)+' 책 PDF 받기">📘 책 PDF 받기 <small>'+e.pp+'쪽 · '+e.pb+'MB</small></a>':'';return '<div class="epw"><a class="ep" data-c="'+(curDr.c||'p')+'" href="'+e.href+'"><b>'+esc(e.t)+'</b><span class="d">'+esc(e.d)+'</span>'+(pr?'<span class="pr">'+esc(pr)+'</span>':'')+'</a>'+mp+pd+'</div>';}).join('');$('mp3tip').hidden=!curDr.items.some(e=>e.mp3);}
 function pickDr(id){curDr=DRAMAS.find(d=>d.id===id);try{sessionStorage.setItem('patch-dr',id);}catch(_){}$('pickDrama').hidden=true;$('pickEp').hidden=false;renderEps();const a=document.querySelector('#eps a');if(a)a.focus();}
 $('backDr').onclick=()=>{curDr=null;try{sessionStorage.removeItem('patch-dr');}catch(_){}$('pickEp').hidden=true;$('pickDrama').hidden=false;};
-/* 패치 오픈 짐: 열기 전에는 학생에게 잠긴 버튼 + 시작 예정만, master는 점검용으로 들어감 */
+/* 패치톡: 열기 전에는 학생에게 잠긴 버튼 + 시작 예정만, master는 점검용으로 들어감 */
 const GYM_OPEN='2026-12-25T18:00:00+09:00';  // 이 시각(서울)부터 학생에게 자동으로 열림. 서버 GYM.open과 같은 시각
 const GYM_LIVE=Date.now()>=Date.parse(GYM_OPEN);
 function gymBtn(){const a=$('mnGym');if(!a)return;const open=GYM_LIVE||(U&&U.m),pre=Date.now()<Date.parse('2027-01-09T00:00:00+09:00');
