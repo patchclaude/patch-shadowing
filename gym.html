@@ -45,6 +45,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .box a{color:var(--blue);font-weight:700}
 .tbox{border:2px solid var(--blue);border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:6px}.tbox button{margin-top:8px;min-height:40px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 14px "Noto Sans KR",sans-serif;padding:0 12px}
 .foot{text-align:center;color:var(--sub);font:700 10px Montserrat,sans-serif;letter-spacing:.12em;margin-top:28px}
+.plan{border:2px solid #FFE200;border-radius:14px;padding:10px 14px;margin:8px 0;font-size:15px}.plan b.pb{display:inline-block;background:#FFE200;color:#231815;border-radius:8px;padding:1px 10px;margin-right:6px;font-family:Montserrat,sans-serif}.plan b.pb.bk{background:#231815;color:#FFE200;outline:1px solid #FFE200}
+.wkh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin:18px 0 6px;font-weight:700}.wkh span{font-size:14px;color:var(--sub)}.wkh span.full{color:var(--ok)}
 .busy{opacity:.55;pointer-events:none}
 [hidden]{display:none!important}
 .k4{display:flex;gap:8px;margin:8px 0 4px}
@@ -91,10 +93,11 @@ addEventListener('pageshow',()=>{const d=document.getElementById('pbusy');if(d)d
 
 <p class="msg" id="msg" role="status" aria-live="polite"></p>
 
-<div id="test" class="tbox" hidden><b>🔧 원장님 점검 모드 (master)</b><br>신청은 '테스트 · master'로 저장되고, 시작 전 날짜도 열려요. 학생 신청은 12월 25일(금) 저녁 6시부터 열려요.<br><button type="button" id="clrT">점검 신청 모두 지우기</button></div>
+<div id="test" class="tbox" hidden><b>🔧 원장님 점검 모드 (master)</b><br>신청은 '테스트 · master'로 저장되고, 시작 전 날짜도 열려요. 학생 신청은 12월 25일(금) 저녁 6시부터 열려요.<br><button type="button" id="clrT">점검 신청 모두 지우기</button> <button type="button" id="tPlan">BLACK으로 점검하기</button></div>
 <div id="need" class="box" hidden></div>
 
 <div id="app" hidden>
+ <div class="plan" id="plan" hidden></div>
  <span class="step">내 신청</span>
  <div class="mine" id="mine"></div>
 
@@ -127,19 +130,22 @@ const addDay=(d,k)=>{const t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate(
 const GYM_FIRST='2026-12-29',GYM_OFF=['2027-01-01'];
 const offs=cfg=>cfg.off||GYM_OFF;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let U=null,D=null,KEY='';
+let U=null,D=null,KEY='',TP='BASIC';
 try{U=JSON.parse(localStorage.getItem('patch-user')||'null');}catch(_){U=null;}
 
 function say(t,k){const m=$('msg');m.textContent=t||'';m.className='msg'+(k?' '+k:'');}
 const GN=s=>{const i=((D&&D.cfg&&D.cfg.slots)||[]).findIndex(x=>x.id===s);return i<0?'':'오픈 짐 '+(i+1);};
 function rules(cfg){
  const lines=cfg.slots.map((s,i)=>(i+1)+'번 '+DOW[s.dow]+' '+s.t).join(' · ');
- $('rules').innerHTML=['<b>'+esc(lines)+'</b>','한 타임 '+cfg.cap+'명까지, 차면 대기 신청','신청·취소는 전날 밤 '+esc(cfg.cut)+'까지','2주 앞 날짜까지 열려요','첫 오픈 짐 '+md(GYM_FIRST)+(offs(cfg).length?' · '+offs(cfg).map(md).join(', ')+'은 쉬어요':''),'BASIC 주 1회 무료 · BLACK 주 최대 3회','결석·공휴일로 빠진 주: BASIC은 그 달 안에 오픈 짐 1회 추가'].map(x=>'<li>'+x+'</li>').join('');
+ $('rules').innerHTML=['<b>'+esc(lines)+'</b>','한 타임 '+cfg.cap+'명까지, 차면 대기 신청','신청·취소는 전날 밤 '+esc(cfg.cut)+'까지','2주 앞 날짜까지 열려요','첫 오픈 짐 '+md(GYM_FIRST)+(offs(cfg).length?' · '+offs(cfg).map(md).join(', ')+'은 쉬어요':''),'BASIC 주 1회 무료 · BLACK 주 최대 3회 (한 주 = 월요일~일요일)','결석·공휴일로 빠진 주: BASIC은 그 달 안에 오픈 짐 1회 추가'].map(x=>'<li>'+x+'</li>').join('');
 }
 function render(){
  const cfg=D.cfg;rules(cfg);
  const mine=D.slots.filter(s=>s.me);
  $('mine').innerHTML=mine.length?mine.map(s=>(s.me==='신청'?'<b>✓</b> ':'⏳ ')+md(s.d)+' '+GN(s.s)+' ('+esc(s.t)+')'+(s.me==='대기'?' · 대기 '+s.pos+'번':'')).join('<br>'):'<span class="sub">아직 신청한 날이 없어요.</span>';
+ if(D.plan){const ex=Object.keys(D.extra||{}).filter(m=>D.extra[m]>0);
+  $('plan').hidden=false;$('plan').innerHTML='<b class="pb'+(D.plan==='BLACK'?' bk':'')+'">'+esc(D.plan)+'</b>한 주(월~일)에 '+(D.limit>1?'최대 ':'')+D.limit+'번 신청할 수 있어요. 대기도 1번으로 세요.'+ex.map(m=>'<br>🎁 '+Number(m.slice(5))+'월 추가 '+D.extra[m]+'번이 남아 있어요.').join('');}
+ let wk='';
  if(!D.slots.length){
   const open=cfg.open?cfg.open.slice(0,10):addDay(cfg.start,-cfg.ahead);
   $('days').innerHTML='<div class="box">'+(D.today<GYM_FIRST?'첫 오픈 짐은 <b>'+md(GYM_FIRST)+'</b>이에요.<br>신청은 <b>'+md(open)+' 저녁 6시</b>부터 열려요.':'지금은 열린 날짜가 없어요.')+'</div>';
@@ -147,7 +153,10 @@ function render(){
   const by={};D.slots.forEach(s=>(by[s.d]=by[s.d]||[]).push(s));
   // 보이는 날짜 사이에 쉬는 날(1/1 등)이 있으면 '쉬어요' 칸으로 알려 줌
   const ks=Object.keys(by).sort(),last=ks[ks.length-1];offs(cfg).forEach(o=>{if(o>=ks[0]&&o<=last&&!by[o])by[o]='off';});
-  $('days').innerHTML=Object.keys(by).sort().map(d=>{
+  // 주가 바뀔 때마다 '12월 28일 ~ 1월 3일 · 1번 중 0번 신청' 줄
+  const wh=d=>{const w=addDay(d,-((new Date(d+'T12:00:00Z').getUTCDay()+6)%7));if(!D.weeks||w===wk)return '';wk=w;const u=(D.weeks[w]||{used:0}).used;
+   return '<div class="wkh">'+md(w)+' ~ '+md(addDay(w,6))+'<span'+(u>=D.limit?' class="full"':'')+'>'+(u>=D.limit?'✓ ':'')+D.limit+'번 중 '+Math.min(u,D.limit)+'번 신청'+(u>D.limit?' · 추가 '+(u-D.limit)+'번':'')+'</span></div>';};
+  const day=d=>{
    if(by[d]==='off')return '<div class="day off"><h2>'+md(d)+'<small>쉬는 날</small></h2><p class="sub" style="margin:6px 0 0">'+(d.slice(5)==='01-01'?'신정이라 ':'')+'이날은 오픈 짐이 없어요.</p></div>';
    const left=by[d][0].closed?'<small>마감</small>':'<small>'+md(addDay(d,-1)).replace(/^\d+월 /,'')+' 밤 '+esc(cfg.cut)+' 마감</small>';
    return '<div class="day"><h2>'+md(d)+left+'</h2>'+by[d].map(s=>{
@@ -157,9 +166,11 @@ function render(){
     if(s.me==='신청'){st='✓ 신청 완료'+' · '+s.n+'/'+cfg.cap+'명';btn=s.closed?'<button disabled>확정</button>':'<button class="cx" data-x="'+s.d+'|'+s.s+'" aria-label="'+esc(lab)+' 신청 취소">취소</button>';}
     else if(s.me==='대기'){st='⏳ 대기 '+s.pos+'번 · 자리가 나면 자동 신청';btn=s.closed?'<button disabled>마감</button>':'<button class="cx" data-x="'+s.d+'|'+s.s+'" aria-label="'+esc(lab)+' 대기 취소">대기 취소</button>';}
     else if(s.closed)btn='<button disabled>마감</button>';
+    else if(s.can==='')btn='<button disabled aria-label="'+esc(lab)+', 이번 주 횟수를 다 써서 신청할 수 없어요">횟수 다 씀</button>';
     else if(s.n>=cfg.cap)btn='<button class="wt" data-b="'+s.d+'|'+s.s+'" aria-label="'+esc(lab)+' 대기 신청">대기 신청</button>';
-    else btn='<button data-b="'+s.d+'|'+s.s+'" aria-label="'+esc(lab)+' 신청">신청하기</button>';
-    return '<div class="slot'+(s.me==='신청'?' on':s.me==='대기'?' wait':'')+'"><div><span class="tm"><small style="display:block;font-size:13px;font-weight:800;color:#1E4D3B">'+GN(s.s)+'</small>'+esc(s.t)+'</span><span class="st">'+st+'</span></div>'+btn+'</div>';}).join('')+'</div>';}).join('');
+    else btn='<button data-b="'+s.d+'|'+s.s+'" aria-label="'+esc(lab)+' 신청">'+(s.can==='extra'?'추가로 신청':'신청하기')+'</button>';
+    return '<div class="slot'+(s.me==='신청'?' on':s.me==='대기'?' wait':'')+'"><div><span class="tm"><small style="display:block;font-size:13px;font-weight:800;color:#1E4D3B">'+GN(s.s)+'</small>'+esc(s.t)+'</span><span class="st">'+st+'</span></div>'+btn+'</div>';}).join('')+'</div>';};
+  $('days').innerHTML=Object.keys(by).sort().map(d=>wh(d)+day(d)).join('');
  }
 }
 function act(o,busyEl){
@@ -169,7 +180,7 @@ function act(o,busyEl){
   D=j;render();say(j.msg||'',j.msg?'good':'');
  }).catch(()=>say('인터넷 연결을 확인하고 다시 시도해 주세요','err')).finally(()=>{if(busyEl)busyEl.classList.remove('busy');});
 }
-function who(){return U.m?{k:KEY}:{c:U.c,n:U.n,t:U.t};}
+function who(){return U.m?{k:KEY,plan:TP}:{c:U.c,n:U.n,t:U.t};}
 function need(k){
  $('app').hidden=true;$('need').hidden=false;say('');
  if(k==='key'){$('need').innerHTML='<b>원장님 열쇠 번호</b>(현황판과 같은 숫자 4자리)를 넣으면 점검할 수 있어요.<div id="k4box" style="display:flex;flex-direction:column;align-items:center"></div>';k4($('k4box'),k=>{KEY=k;start();});return;}
@@ -190,6 +201,7 @@ function start(){
   $('test').hidden=!j.test;$('app').hidden=false;render();say('');
  }).catch(()=>say('인터넷 연결을 확인하고 새로고침해 주세요','err'));
 }
+$('tPlan').onclick=()=>{$('tPlan').textContent=TP+'으로 점검하기';TP=TP==='BLACK'?'BASIC':'BLACK';start();};
 $('clrT').onclick=()=>{if(!confirm('점검으로 넣은 신청을 모두 지울까요?'))return;post({a:'gymAdmin',k:KEY,act:'cleartest'}).then(()=>start());};
 if(!U||!U.t)need('login');
 else{
