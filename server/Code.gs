@@ -39,6 +39,12 @@ function doPost(e){
   finally{lock.releaseLock();}
 }
 
+const MREPORT_MAX=60; // master 오류 보고 하루 최대 건수(메일 폭주 방지)
+// '기록' 탭에 이벤트 줄 추가. 시트 줄 수(처음 1000줄)를 넘기면 getRange가 실패해 기록·오류 보고가 통째로 사라지므로 모자라면 먼저 줄을 늘림
+function addLog_(ss,u,ep,ev){const lg=ss.getSheetByName('기록');const t=now_();const at=lg.getLastRow()+1;
+  const need=at+ev.length-1-lg.getMaxRows();if(need>0)lg.insertRowsAfter(lg.getMaxRows(),Math.max(need,1000));
+  lg.getRange(at,1,ev.length,9).setValues(ev.map(e=>[e.time||t,u.c,u.n,ep,e.lv||'',e.step||'',e.i==null?'':e.i+1,e.k||'',e.v==null?'':e.v]));}
+
 const API={
   classes:function(b){const v=ss_().getSheetByName('반').getDataRange().getValues().slice(1).map(r=>norm_(r[0])).filter(String);return {ok:true,classes:v};},
   signup:function(b){const c=norm_(b.c),n=norm_(b.n),pin=String(b.p||'');
@@ -62,12 +68,15 @@ const API={
     for(let r=1;r<v.length;r++){if(norm_(v[r][0])===u.c&&norm_(v[r][1])===u.n&&v[r][2]===b.ep){row=r+1;break;}}
     const vals=[u.c,u.n,b.ep,s.lv||'',(s.d||0)+'/'+(s.n||0),(s.m||0)+'/'+(s.n||0),s.avg||'',s.rv||0,s.wr||0,s.tries||0,now_(),JSON.stringify(b.st||{}).slice(0,45000)];
     if(row)sh.getRange(row,1,1,vals.length).setValues([vals]);else sh.appendRow(vals);
-    const ev=(b.ev||[]).slice(0,200);if(ev.length){const lg=ss.getSheetByName('기록');const t=now_();const at=lg.getLastRow()+1;
-      // 시트 줄 수(처음 1000줄)를 넘기면 getRange가 실패해 기록·오류 보고가 통째로 사라지므로 모자라면 먼저 줄을 늘림
-      const need=at+ev.length-1-lg.getMaxRows();if(need>0)lg.insertRowsAfter(lg.getMaxRows(),Math.max(need,1000));
-      lg.getRange(at,1,ev.length,9).setValues(ev.map(e=>[e.time||t,u.c,u.n,b.ep,e.lv||'',e.step||'',e.i==null?'':e.i+1,e.k||'',e.v==null?'':e.v]));
+    const ev=(b.ev||[]).slice(0,200);if(ev.length){addLog_(ss,u,b.ep,ev);
       const rp=ev.filter(e=>e.k==='오류보고');if(rp.length){try{notifyReport_(u,b.ep,rp);}catch(x){}}}
     ss.getSheetByName('학생').getRange(u.row,6).setValue(now_());return {ok:true};},
+  // 수업용 master 계정의 오류 보고: 학생 계정이 아니라 토큰이 없으므로 오류 보고 한 줄만 받고(학습 기록·진도는 안 씀) 하루 수를 제한
+  mreport:function(b){const ep=String(b.ep||''),v=String(b.v||'').slice(0,700);if(!/^[a-z0-9_-]{1,20}$/.test(ep)||!v)return {ok:false,err:'bad'};
+    const d=now_().slice(0,10),q=String(P.getProperty('MREPORT')||'').split('|');const used=q[0]===d?Number(q[1])||0:0;if(used>=MREPORT_MAX)return {ok:false,err:'limit'};
+    P.setProperty('MREPORT',d+'|'+(used+1));const tx=(x,n)=>String(x==null?'':x).replace(/^[=+\-@]+/,'').slice(0,n);const i=Number(b.i);
+    const u={c:'수업',n:'master'},e={k:'오류보고',lv:tx(b.lv,10),step:tx(b.step,20),i:ep!=='_app'&&b.i!=null&&i>=0&&i<500?Math.floor(i):null,v:tx(v,700)};
+    addLog_(ss_(),u,ep,[e]);try{notifyReport_(u,ep,[e]);}catch(x){}return {ok:true};},
   dash:function(b){if(String(b.k)!==P.getProperty('TEACHER_KEY'))return {ok:false,err:'key'};const ss=ss_();
     const stu=ss.getSheetByName('학생').getDataRange().getValues().slice(1).map(r=>({c:r[0],n:r[1],s:r[2],j:String(r[3]),a:String(r[4]),last:String(r[5]),memo:r[6],plan:plan_(r[9])}));
     const prog=ss.getSheetByName('진도').getDataRange().getValues().slice(1).map(r=>({c:r[0],n:r[1],ep:r[2],lv:r[3],d:r[4],m:r[5],avg:r[6],rv:r[7],wr:r[8],tries:r[9],last:String(r[10])}));
@@ -281,10 +290,10 @@ function setupNotify(){ScriptApp.getProjectTriggers().filter(t=>t.getHandlerFunc
 // ===== 학생 오류 보고 알림 (원장님 Gmail) =====
 // 학생이 '⚠ 오류 보고'를 보내면 바로 메일. 기록 탭(종류 '오류보고')과 현황판 '학생 오류 보고' 목록에도 그대로 남음.
 function notifyReport_(u,ep,rp){const to=notifyTo_();if(!to)return;
-  const where=ep==='_app'?'앱 화면':ep;const line=e=>(e.i==null||ep==='_app'?'':(e.i+1)+'번 문장 · ')+String(e.v==null?'':e.v);
+  const where=ep==='_app'?'앱 화면':ep,who=u.n==='master'?' 계정이':' 학생이';const line=e=>(e.i==null||ep==='_app'?'':(e.i+1)+'번 문장 · ')+String(e.v==null?'':e.v);
   MailApp.sendEmail({to:to,subject:'[PATCH 앱] 오류 보고: '+u.n+' ('+u.c+') · '+where,name:'PATCH 쉐도잉 앱',
-    body:u.n+' ('+u.c+') 학생이 '+where+'에서 오류를 보냈어요.\n\n'+rp.map(e=>'- '+line(e)).join('\n')+'\n\n현황판 학생 오류 보고: '+DASH_URL,
-    htmlBody:'<p><b>'+esc_(u.n)+'</b> ('+esc_(u.c)+') 학생이 <b>'+esc_(where)+'</b>에서 오류를 보냈어요.</p><ul>'+rp.map(e=>'<li>'+esc_(line(e))+'</li>').join('')+'</ul><p><a href="'+DASH_URL+'" style="display:inline-block;background:#FFE200;color:#111;padding:10px 16px;border-radius:8px;font-weight:bold;text-decoration:none">현황판에서 보기 →</a></p>'});}
+    body:u.n+' ('+u.c+')'+who+' '+where+'에서 오류를 보냈어요.\n\n'+rp.map(e=>'- '+line(e)).join('\n')+'\n\n현황판 학생 오류 보고: '+DASH_URL,
+    htmlBody:'<p><b>'+esc_(u.n)+'</b> ('+esc_(u.c)+')'+who+' <b>'+esc_(where)+'</b>에서 오류를 보냈어요.</p><ul>'+rp.map(e=>'<li>'+esc_(line(e))+'</li>').join('')+'</ul><p><a href="'+DASH_URL+'" style="display:inline-block;background:#FFE200;color:#111;padding:10px 16px;border-radius:8px;font-weight:bold;text-decoration:none">현황판에서 보기 →</a></p>'});}
 function repId_(tm,c,n,ep,i){return [tm,norm_(c),norm_(n),ep,i].join('|');}
 function repSh_(){const ss=ss_();let sh=ss.getSheetByName('오류 처리');if(!sh){sh=ss.insertSheet('오류 처리');sh.appendRow(['id(시각|반|이름|회차|문장)','상태','처리 내용','바뀐 시각']);sh.setFrozenRows(1);}return sh;}
 function repStates_(){const o={};repSh_().getDataRange().getValues().slice(1).forEach(r=>{if(r[0])o[String(r[0])]={st:String(r[1]||'접수'),note:String(r[2]||''),at:(r[3] instanceof Date)?Utilities.formatDate(r[3],'Asia/Seoul','yyyy-MM-dd HH:mm'):String(r[3]||'')};});return o;}
