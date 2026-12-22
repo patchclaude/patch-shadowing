@@ -93,7 +93,7 @@ addEventListener('pageshow',()=>{const d=document.getElementById('pbusy');if(d)d
 
 <p class="msg" id="msg" role="status" aria-live="polite"></p>
 
-<div id="test" class="tbox" hidden><b>🔧 원장님 점검 모드 (master)</b><br>신청은 '테스트 · master'로 저장되고, 시작 전 날짜도 열려요. 학생 신청은 12월 25일(금) 저녁 6시부터 열려요.<br><button type="button" id="clrT">점검 신청 모두 지우기</button> <button type="button" id="tPlan">BLACK으로 점검하기</button></div>
+<div id="test" class="tbox" hidden><b>🔧 원장님 점검 모드 (master)</b><br>신청은 '테스트 · master'로 저장되고, 학생보다 먼저 미리 신청해 볼 수 있어요. 학생 신청은 12월 25일(금) 저녁 6시부터 열려요.<br><button type="button" id="clrT">점검 신청 모두 지우기</button> <button type="button" id="tPlan">BLACK으로 점검하기</button></div>
 <div id="need" class="box" hidden></div>
 
 <div id="app" hidden>
@@ -127,7 +127,7 @@ const DOW=['일','월','화','수','목','금','토'];
 const md=d=>{const x=new Date(d+'T12:00:00Z');return (x.getUTCMonth()+1)+'월 '+x.getUTCDate()+'일 ('+DOW[x.getUTCDay()]+')';};
 const addDay=(d,k)=>{const t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate()+k);return t.toISOString().slice(0,10);};
 // 원장님 12-21: 첫 오픈 짐 12/29(화), 1/1(금)은 쉼 (서버 GYM.start·off와 같게, 서버가 안 보내도 이 값)
-const GYM_FIRST='2026-12-29',GYM_OFF=['2027-01-01'];
+const GYM_FIRST='2026-12-29',GYM_OFF=['2026-12-25','2027-01-01'];
 const offs=cfg=>cfg.off||GYM_OFF;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let U=null,D=null,KEY='',TP='BASIC';
@@ -137,10 +137,13 @@ function say(t,k){const m=$('msg');m.textContent=t||'';m.className='msg'+(k?' '+
 const GN=s=>{const i=((D&&D.cfg&&D.cfg.slots)||[]).findIndex(x=>x.id===s);return i<0?'':'오픈 짐 '+(i+1);};
 function rules(cfg){
  const lines=cfg.slots.map((s,i)=>(i+1)+'번 '+DOW[s.dow]+' '+s.t).join(' · ');
- $('rules').innerHTML=['<b>'+esc(lines)+'</b>','한 타임 '+cfg.cap+'명까지, 차면 대기 신청','신청·취소는 전날 밤 '+esc(cfg.cut)+'까지','2주 앞 날짜까지 열려요','첫 오픈 짐 '+md(GYM_FIRST)+(offs(cfg).length?' · '+offs(cfg).map(md).join(', ')+'은 쉬어요':''),'BASIC 주 1회 무료 · BLACK 주 최대 3회 (한 주 = 월요일~일요일)','결석·공휴일로 빠진 주: BASIC은 그 달 안에 오픈 짐 1회 추가'].map(x=>'<li>'+x+'</li>').join('');
+ $('rules').innerHTML=['<b>'+esc(lines)+'</b>','한 타임 '+cfg.cap+'명까지, 차면 대기 신청','신청·취소는 전날 밤 '+esc(cfg.cut)+'까지','2주 앞 날짜까지 열려요','첫 오픈 짐 '+md(GYM_FIRST)+(offs(cfg).filter(o=>o>=GYM_FIRST).length?' · '+offs(cfg).filter(o=>o>=GYM_FIRST).map(md).join(', ')+'은 쉬어요':''),'BASIC 주 1회 무료 · BLACK 주 최대 3회 (한 주 = 월요일~일요일)','결석·공휴일로 빠진 주: BASIC은 그 달 안에 오픈 짐 1회 추가'].map(x=>'<li>'+x+'</li>').join('');
 }
 function render(){
  const cfg=D.cfg;rules(cfg);
+ // 원장님 12-22: 첫 오픈 짐(12/29) 전 날짜(12/22·12/25 크리스마스 등)와 쉬는 날은 '마감'이 아니라 아예 없음 (점검 모드도 같게)
+ D.slots=D.slots.filter(s=>s.d>=GYM_FIRST&&offs(cfg).indexOf(s.d)<0);
+ const pre=D.today<GYM_FIRST?'<div class="box">🏋 12월 29일(화) 전에는 오픈 짐이 없어요. 아직 오픈 전이에요!<br><span class="sub">12월 25일(금)은 크리스마스라 쉬어요. 첫 오픈 짐은 <b>'+md(GYM_FIRST)+'</b>이에요.</span></div>':'';
  const mine=D.slots.filter(s=>s.me);
  $('mine').innerHTML=mine.length?mine.map(s=>(s.me==='신청'?'<b>✓</b> ':'⏳ ')+md(s.d)+' '+GN(s.s)+' ('+esc(s.t)+')'+(s.me==='대기'?' · 대기 '+s.pos+'번':'')).join('<br>'):'<span class="sub">아직 신청한 날이 없어요.</span>';
  if(D.plan){const ex=Object.keys(D.extra||{}).filter(m=>D.extra[m]>0);
@@ -170,7 +173,7 @@ function render(){
     else if(s.n>=cfg.cap)btn='<button class="wt" data-b="'+s.d+'|'+s.s+'" aria-label="'+esc(lab)+' 대기 신청">대기 신청</button>';
     else btn='<button data-b="'+s.d+'|'+s.s+'" aria-label="'+esc(lab)+' 신청">'+(s.can==='extra'?'추가로 신청':'신청하기')+'</button>';
     return '<div class="slot'+(s.me==='신청'?' on':s.me==='대기'?' wait':'')+'"><div><span class="tm"><small style="display:block;font-size:13px;font-weight:800;color:#1E4D3B">'+GN(s.s)+'</small>'+esc(s.t)+'</span><span class="st">'+st+'</span></div>'+btn+'</div>';}).join('')+'</div>';};
-  $('days').innerHTML=Object.keys(by).sort().map(d=>wh(d)+day(d)).join('');
+  $('days').innerHTML=pre+Object.keys(by).sort().map(d=>wh(d)+day(d)).join('');
  }
 }
 function act(o,busyEl){
