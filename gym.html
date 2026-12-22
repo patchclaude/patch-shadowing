@@ -46,6 +46,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .tbox{border:2px solid var(--blue);border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:6px}.tbox button{margin-top:8px;min-height:40px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 14px "Noto Sans KR",sans-serif;padding:0 12px}
 .foot{text-align:center;color:var(--sub);font:700 10px Montserrat,sans-serif;letter-spacing:.12em;margin-top:28px}
 .plan{border:2px solid #FFE200;border-radius:14px;padding:10px 14px;margin:8px 0;font-size:15px}.plan b.pb{display:inline-block;background:#FFE200;color:#231815;border-radius:8px;padding:1px 10px;margin-right:6px;font-family:Montserrat,sans-serif}.plan b.pb.bk{background:#231815;color:#FFE200;outline:1px solid #FFE200}
+.mos{display:grid;gap:6px;margin-top:8px}.mo{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;background:var(--card);border-radius:10px;padding:8px 12px}.mo strong{font-size:17px}.mo span{font-size:13px;color:var(--sub)}.mo.full span{color:var(--ok);font-weight:700}
 .wkh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin:18px 0 6px;font-weight:700}.wkh span{font-size:14px;color:var(--sub)}.wkh span.full{color:var(--ok)}
 .lv{display:inline-block;border-radius:999px;background:var(--ink);color:var(--bg);font:700 12px/1.6 "Noto Sans KR",sans-serif;padding:0 9px;margin-left:6px;vertical-align:middle}.lv.no{background:none;color:var(--sub);outline:1px solid var(--line)}
 .busy{opacity:.55;pointer-events:none}
@@ -142,7 +143,7 @@ const GN=s=>{const i=((D&&D.cfg&&D.cfg.slots)||[]).findIndex(x=>x.id===s);return
 const LV=s=>{const x=((D&&D.cfg&&D.cfg.slots)||[]).find(x=>x.id===s);return x&&x.lv?'<span class="lv">'+esc(x.lv)+'</span>':'<span class="lv no">레벨 곧 안내</span>';};
 function rules(cfg){
  const lines=cfg.slots.map((s,i)=>(i+1)+'번 '+DOW[s.dow]+' '+s.t+(s.lv?' ('+s.lv+')':'')).join(' · ');
- $('rules').innerHTML=['<b>'+esc(lines)+'</b>','한 타임 '+cfg.cap+'명까지, 차면 대기 신청','대화는 타임마다 표시된 레벨에 맞춰 진행돼요'+(cfg.slots.some(s=>!s.lv)?' (레벨은 곧 안내해요)':''),'신청·취소는 전날 밤 '+esc(cfg.cut)+'까지','2주 앞 날짜까지 열려요','첫 패치톡 '+md(GYM_FIRST)+(offs(cfg).filter(o=>o>=GYM_FIRST).length?' · '+offs(cfg).filter(o=>o>=GYM_FIRST).map(md).join(', ')+'은 쉬어요':''),'BASIC 주 1회 무료 · BLACK 주 최대 3회 (한 주 = 월요일~일요일)','결석·공휴일로 빠진 주: BASIC은 그 달 안에 패치톡 1회 추가'].map(x=>'<li>'+x+'</li>').join('');
+ $('rules').innerHTML=['<b>'+esc(lines)+'</b>','한 타임 '+cfg.cap+'명까지, 차면 대기 신청','대화는 타임마다 표시된 레벨에 맞춰 진행돼요'+(cfg.slots.some(s=>!s.lv)?' (레벨은 곧 안내해요)':''),'신청·취소는 전날 밤 '+esc(cfg.cut)+'까지','2주 앞 날짜까지 열려요','첫 패치톡 '+md(GYM_FIRST)+(offs(cfg).filter(o=>o>=GYM_FIRST).length?' · '+offs(cfg).filter(o=>o>=GYM_FIRST).map(md).join(', ')+'은 쉬어요':''),'한 달 횟수: BASIC 4번(5주 달 5번) 무료 · BLACK 12번(5주 달 15번)','그 달 안에 원하는 날 자유롭게 써요. 남은 횟수는 다음 달로 넘어가지 않아요','BASIC이 결석·공휴일로 수업을 빠진 주에는 그 달 안에 1번 추가'].map(x=>'<li>'+x+'</li>').join('');
 }
 function render(){
  const cfg=D.cfg;rules(cfg);
@@ -151,8 +152,8 @@ function render(){
  const pre=D.today<GYM_FIRST?'<div class="box">💬 12월 29일(화) 전에는 패치톡이 없어요. 아직 오픈 전이에요!<br><span class="sub">12월 25일(금)은 크리스마스라 쉬어요. 첫 패치톡은 <b>'+md(GYM_FIRST)+'</b>이에요.</span></div>':'';
  const mine=D.slots.filter(s=>s.me);
  $('mine').innerHTML=mine.length?mine.map(s=>(s.me==='신청'?'<b>✓</b> ':'⏳ ')+md(s.d)+' '+GN(s.s)+' ('+esc(s.t)+')'+(s.me==='대기'?' · 대기 '+s.pos+'번':'')).join('<br>'):'<span class="sub">아직 신청한 날이 없어요.</span>';
- if(D.plan){const ex=Object.keys(D.extra||{}).filter(m=>D.extra[m]>0);
-  $('plan').hidden=false;$('plan').innerHTML='<b class="pb'+(D.plan==='BLACK'?' bk':'')+'">'+esc(D.plan)+'</b>한 주(월~일)에 '+(D.limit>1?'최대 ':'')+D.limit+'번 신청할 수 있어요. 대기도 1번으로 세요.'+ex.map(m=>'<br>🎁 '+Number(m.slice(5))+'월 추가 '+D.extra[m]+'번이 남아 있어요.').join('');}
+ if(D.months){$('plan').hidden=false;$('plan').innerHTML='<b class="pb'+(D.plan==='BLACK'?' bk':'')+'">'+esc(D.plan)+'</b>'+
+   '그 달 안에 자유롭게 쓰세요. 대기도 1번으로 세요.<div class="mos">'+Object.keys(D.months||{}).sort().map(m=>{const x=D.months[m],t=x.q+x.ex;return '<div class="mo'+(x.used>=t?' full':'')+'"><b>'+Number(m.slice(5))+'월</b> <strong>'+t+'번 중 '+x.used+'번 신청</strong><span>'+(x.used>=t?'다 썼어요':(t-x.used)+'번 남음')+(x.ex>0?' · 🎁 추가 '+x.ex+'번 포함':'')+'</span></div>';}).join('')+'</div>';}
  let wk='';
  if(!D.slots.length){
   const open=cfg.open?cfg.open.slice(0,10):addDay(cfg.start,-cfg.ahead);
@@ -162,8 +163,8 @@ function render(){
   // 보이는 날짜 사이에 쉬는 날(1/1 등)이 있으면 '쉬어요' 칸으로 알려 줌
   const ks=Object.keys(by).sort(),last=ks[ks.length-1];offs(cfg).forEach(o=>{if(o>=ks[0]&&o<=last&&!by[o])by[o]='off';});
   // 주가 바뀔 때마다 '12월 28일 ~ 1월 3일 · 1번 중 0번 신청' 줄
-  const wh=d=>{const w=addDay(d,-((new Date(d+'T12:00:00Z').getUTCDay()+6)%7));if(!D.weeks||w===wk)return '';wk=w;const u=(D.weeks[w]||{used:0}).used;
-   return '<div class="wkh">'+md(w)+' ~ '+md(addDay(w,6))+'<span'+(u>=D.limit?' class="full"':'')+'>'+(u>=D.limit?'✓ ':'')+D.limit+'번 중 '+Math.min(u,D.limit)+'번 신청'+(u>D.limit?' · 추가 '+(u-D.limit)+'번':'')+'</span></div>';};
+  // 달이 바뀔 때 '1월 · 4번 중 1번 신청'
+  const wh=d=>{const m=d.slice(0,7),x=(D.months||{})[m];if(!x||m===wk)return '';wk=m;const t=x.q+x.ex;return '<div class="wkh">'+Number(m.slice(5))+'월<span'+(x.used>=t?' class="full"':'')+'>'+(x.used>=t?'✓ ':'')+t+'번 중 '+x.used+'번 신청</span></div>';};
   const day=d=>{
    if(by[d]==='off')return '<div class="day off"><h2>'+md(d)+'<small>쉬는 날</small></h2><p class="sub" style="margin:6px 0 0">'+(d.slice(5)==='01-01'?'신정이라 ':'')+'이날은 패치톡이 없어요.</p></div>';
    const left=by[d][0].closed?'<small>마감</small>':'<small>'+md(addDay(d,-1)).replace(/^\d+월 /,'')+' 밤 '+esc(cfg.cut)+' 마감</small>';
@@ -174,9 +175,9 @@ function render(){
     if(s.me==='신청'){st='✓ 신청 완료'+' · '+s.n+'/'+cfg.cap+'명';btn=s.closed?'<button disabled>확정</button>':'<button class="cx" data-x="'+s.d+'|'+s.s+'" aria-label="'+esc(lab)+' 신청 취소">취소</button>';}
     else if(s.me==='대기'){st='⏳ 대기 '+s.pos+'번 · 자리가 나면 자동 신청';btn=s.closed?'<button disabled>마감</button>':'<button class="cx" data-x="'+s.d+'|'+s.s+'" aria-label="'+esc(lab)+' 대기 취소">대기 취소</button>';}
     else if(s.closed)btn='<button disabled>마감</button>';
-    else if(s.can==='')btn='<button disabled aria-label="'+esc(lab)+', 이번 주 횟수를 다 써서 신청할 수 없어요">횟수 다 씀</button>';
+    else if(s.can==='')btn='<button disabled aria-label="'+esc(lab)+', 횟수를 다 써서 신청할 수 없어요">횟수 다 씀</button>';
     else if(s.n>=cfg.cap)btn='<button class="wt" data-b="'+s.d+'|'+s.s+'" aria-label="'+esc(lab)+' 대기 신청">대기 신청</button>';
-    else btn='<button data-b="'+s.d+'|'+s.s+'" aria-label="'+esc(lab)+' 신청">'+(s.can==='extra'?'추가로 신청':'신청하기')+'</button>';
+    else btn='<button data-b="'+s.d+'|'+s.s+'" aria-label="'+esc(lab)+' 신청">신청하기</button>';
     return '<div class="slot'+(s.me==='신청'?' on':s.me==='대기'?' wait':'')+'"><div><span class="tm"><small style="display:block;font-size:13px;font-weight:800;color:#1E4D3B">'+GN(s.s)+LV(s.s)+'</small>'+esc(s.t)+'</span><span class="st">'+st+'</span></div>'+btn+'</div>';}).join('')+'</div>';};
   $('days').innerHTML=pre+Object.keys(by).sort().map(d=>wh(d)+day(d)).join('');
  }

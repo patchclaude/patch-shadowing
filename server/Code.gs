@@ -119,7 +119,8 @@ const GYM={live:false,  // true = 날짜와 상관없이 바로 열기. false면
   open:'2026-12-25 18:00',  // 학생 신청 여는 때(서울, 'yyyy-MM-dd HH:mm') (원장님 12-21: 12/25(금) 18:00 오픈, 12/28 주부터 트라이얼)
   start:'2026-12-28',cap:6,ahead:14,cut:'22:00',
   off:['2027-01-01'],  // 쉬는 날(공휴일·휴강) 'yyyy-MM-dd'
-  limit:{BASIC:1,BLACK:3},  // 멤버십별 한 주(월~일) 신청 횟수. 멤버십은 '학생' 탭 J열(비어 있으면 BASIC), 현황판에서 바꿈
+  // 멤버십별 한 달 횟수 = 그 달 주 수 × 이 숫자(원장님 12-23: BASIC 4·5회, BLACK 12·15회). 그 달 안에 자유롭게. 멤버십은 '학생' 탭 J열(비어 있으면 BASIC), 현황판에서 바꿈
+  per:{BASIC:1,BLACK:3},
   slots:[{id:'T1',dow:2,t:'18:30-19:30'},{id:'T2',dow:2,t:'20:00-21:00'},{id:'F1',dow:5,t:'10:00-11:00'},{id:'F2',dow:5,t:'11:30-12:30'}]};
 // 타임별 레벨 표시(신청은 막지 않음). 원장님이 현황판에서 적으면 서버 속성 GYM_LEVELS에 저장, 비어 있으면 학생 화면에 '레벨 곧 안내'
 function gymSlots_(){let lv={};try{lv=JSON.parse(P.getProperty('GYM_LEVELS')||'{}');}catch(_){}return GYM.slots.map(s=>({id:s.id,dow:s.dow,t:s.t,lv:lv[s.id]||''}));}
@@ -140,42 +141,34 @@ function gymCount_(rows,d,s){let n=0,w=0;rows.forEach(r=>{if(r.d===d&&r.s===s){i
 function gymAdd_(rows,d,s,c,n,note){const sh=gymSh_('짐 신청');const k=gymCount_(rows,d,s);const st=k.n<GYM.cap?'신청':'대기';const t=now_();
   const slot=GYM.slots.filter(x=>x.id===s)[0];sh.appendRow([d,s,slot?slot.t:'',c,n,st,t,note||'',t]);rows.push({row:sh.getLastRow(),d:d,s:s,c:c,n:n,st:st,reg:note||''});return st;}
 function gymSet_(row,st,note){if(note!=null)gymSh_('짐 신청').getRange(row,8).setValue(note);gymSh_('짐 신청').getRange(row,6).setValue(st);gymSh_('짐 신청').getRange(row,9).setValue(now_());}
-// ----- 멤버십별 주간 횟수 -----
-// 한 주 = 월~일. 신청과 '아직 마감 전인 대기'를 1회로 셈(자리가 안 난 채 마감된 대기는 안 셈).
-// 주간 횟수를 넘으면 원장님이 준 '추가 횟수'(짐 추가 탭, 패치톡 날짜의 달 기준)를 쓰고, 그 신청은 비고에 '추가'로 남김.
-const GYM_X='추가';
+// ----- 멤버십별 한 달 횟수 -----
+// 주 수 = 그 달 화요일 수(4 또는 5. 쉬는 날이 있어도 같음. 시작 달은 시작일 뒤만). 횟수 = 주 수 × GYM.per + 원장님이 준 추가 횟수(짐 추가 탭).
+// 패치톡 날짜가 든 달에서 빼고, 남은 횟수는 다음 달로 안 넘어감. 신청과 '아직 마감 전인 대기'를 1회로 셈(자리가 안 난 채 마감된 대기는 안 셈).
 function plan_(x){return String(x||'').trim().toUpperCase()==='BLACK'?'BLACK':'BASIC';}
 function planOf_(c,n){const st=findStu_(ss_().getSheetByName('학생'),c,n);return plan_(st&&st.v[9]);}
-function gymMon_(d){return addDay_(d,-((dow_(d)+6)%7));}
 function gymActs_(rows,u,nowS){return rows.filter(r=>r.c===u.c&&r.n===u.n&&(r.st==='신청'||(r.st==='대기'&&!gymClosed_(r.d,nowS))));}
 function gymExtras_(){return gymSh_('짐 추가').getDataRange().getValues().slice(1).map((r,i)=>({row:i+2,ym:(r[0] instanceof Date)?ymd_(r[0]).slice(0,7):String(r[0]).slice(0,7),c:norm_(r[1]),n:norm_(r[2]),k:Number(r[3])||0}));}
-function gymExLeft_(acts,ex,u,ym){const g=ex.filter(x=>x.ym===ym&&x.c===u.c&&x.n===u.n).reduce((a,x)=>a+x.k,0);return Math.max(0,g-acts.filter(r=>r.reg===GYM_X&&r.d.slice(0,7)===ym).length);}
-// d 날짜에 한 번 더 신청할 수 있는지: {note:''} 주간 횟수로, {note:'추가'} 추가 횟수로, {note:'',swap:신청} 같은 주 다른 달 신청을 추가로 돌리고, null 못 함
-function gymTake_(acts,ex,u,d){const w=gymMon_(d);const reg=acts.filter(r=>gymMon_(r.d)===w&&r.reg!==GYM_X);
-  if(reg.length<GYM.limit[u.plan])return {note:''};if(gymExLeft_(acts,ex,u,d.slice(0,7))>0)return {note:GYM_X};
-  const sw=reg.filter(r=>r.d.slice(0,7)!==d.slice(0,7)&&gymExLeft_(acts,ex,u,r.d.slice(0,7))>0)[0];return sw?{note:'',swap:sw}:null;}
-function gymNote_(r,note){gymSh_('짐 신청').getRange(r.row,8).setValue(note);r.reg=note;}
-// 취소: 주간 횟수로 넣은 신청을 취소했으면 같은 주 '추가' 신청을 주간 횟수로 돌려 추가 횟수를 되살림
-function gymDrop_(rows,m){const was=m.st;gymSet_(m.row,'취소');m.st='취소';
-  if(m.reg!==GYM_X){const x=gymActs_(rows,m,now_()).filter(r=>r.reg===GYM_X&&gymMon_(r.d)===gymMon_(m.d))[0];
-    if(x&&gymActs_(rows,m,now_()).filter(r=>r.reg!==GYM_X&&gymMon_(r.d)===gymMon_(m.d)).length<GYM.limit[planOf_(m.c,m.n)])gymNote_(x,'');}
-  if(was==='신청')gymPromote_(rows,m.d,m.s);}
+function gymWeeks_(ym){let n=0;for(let d=ym+'-01';d.slice(0,7)===ym;d=addDay_(d,1))if(dow_(d)===2&&d>=GYM.start)n++;return n;}
+// 한 달 현황: q=기본 횟수, ex=추가로 받은 횟수, used=쓴 횟수
+function gymMonth_(acts,ex,u,ym){return {q:gymWeeks_(ym)*GYM.per[u.plan],ex:ex.filter(x=>x.ym===ym&&x.c===u.c&&x.n===u.n).reduce((a,x)=>a+x.k,0),used:acts.filter(r=>r.d.slice(0,7)===ym).length};}
+function gymCan_(acts,ex,u,d){const m=gymMonth_(acts,ex,u,d.slice(0,7));return m.used<m.q+m.ex;}
+function gymDrop_(rows,m){const was=m.st;gymSet_(m.row,'취소');m.st='취소';if(was==='신청')gymPromote_(rows,m.d,m.s);}
 // 자리가 나면 대기 순서대로 올림. 마감 뒤에는 대기가 횟수에서 빠지므로, 그사이 다른 날로 횟수를 다 쓴 학생은 건너뜀
 function gymPromote_(rows,d,s){if(gymCount_(rows,d,s).n>=GYM.cap)return;const nowS=now_();
   const ws=rows.filter(r=>r.d===d&&r.s===s&&r.st==='대기');
   for(let i=0;i<ws.length;i++){const w=ws[i];
-    if(gymClosed_(d,nowS)){const u={c:w.c,n:w.n,plan:planOf_(w.c,w.n)};const k=gymTake_(gymActs_(rows,u,nowS),gymExtras_(),u,d);if(!k)continue;if(k.swap)gymNote_(k.swap,GYM_X);if(k.note!==w.reg)gymNote_(w,k.note);}
+    if(gymClosed_(d,nowS)){const u={c:w.c,n:w.n,plan:planOf_(w.c,w.n)};if(!gymCan_(gymActs_(rows,u,nowS),gymExtras_(),u,d))continue;}
     gymSet_(w.row,'신청');w.st='신청';return;}}
 function gymValid_(d,s,test){return gymDays_(test).some(x=>x.d===d&&x.s===s);}
 function gymMine_(u){const rows=gymRows_();const nowS=now_();const today=nowS.slice(0,10);
   const slots=gymDays_(u.test).map(x=>{const k=gymCount_(rows,x.d,x.s);const m=rows.filter(r=>r.d===x.d&&r.s===x.s&&r.c===u.c&&r.n===u.n&&(r.st==='신청'||r.st==='대기'))[0];
     let pos=0;if(m&&m.st==='대기'){pos=rows.filter(r=>r.d===x.d&&r.s===x.s&&r.st==='대기').map(r=>r.row).indexOf(m.row)+1;}
     return {d:x.d,s:x.s,t:x.t,n:k.n,w:k.w,me:m?m.st:'',pos:pos,closed:gymClosed_(x.d,nowS)};});
-  const acts=gymActs_(rows,u,nowS),ex=gymExtras_(),lim=GYM.limit[u.plan];const weeks={},extra={};
-  slots.forEach(x=>{const w=gymMon_(x.d),ym=x.d.slice(0,7);x.wk=w;if(!x.me){const k=gymTake_(acts,ex,u,x.d);x.can=k?(k.note||k.swap?'extra':'ok'):'';}
-    weeks[w]=weeks[w]||{used:acts.filter(r=>gymMon_(r.d)===w).length};extra[ym]=gymExLeft_(acts,ex,u,ym);});
+  const acts=gymActs_(rows,u,nowS),ex=gymExtras_(),months={};
+  [today<GYM.start?GYM.start:today].concat(slots.map(x=>x.d)).forEach(d=>{const ym=d.slice(0,7);if(!months[ym])months[ym]=gymMonth_(acts,ex,u,ym);});
+  slots.forEach(x=>{if(!x.me)x.can=gymCan_(acts,ex,u,x.d)?'ok':'';});
   const past=rows.filter(r=>r.c===u.c&&r.n===u.n&&r.st==='신청'&&r.d<today).length;
-  return {ok:true,live:gymLive_(),test:!!u.test,plan:u.plan,limit:lim,weeks:weeks,extra:extra,cfg:{cap:GYM.cap,open:GYM.open,start:GYM.start,cut:GYM.cut,ahead:GYM.ahead,slots:gymSlots_()},today:today,slots:slots,past:past};}
+  return {ok:true,live:gymLive_(),test:!!u.test,plan:u.plan,months:months,cfg:{cap:GYM.cap,open:GYM.open,start:GYM.start,cut:GYM.cut,ahead:GYM.ahead,slots:gymSlots_()},today:today,slots:slots,past:past};}
 // 원장님 점검: 열쇠 번호로 '테스트 · master' 계정처럼 신청(시작일 전 날짜도 열림)
 function gymUser_(b){if(b.k&&String(b.k)===P.getProperty('TEACHER_KEY'))return {c:'테스트',n:'master',test:true,plan:plan_(b.plan)};return auth_(b);}
 Object.assign(API,{
@@ -185,10 +178,8 @@ Object.assign(API,{
     if(!gymValid_(d,s,u.test))return {ok:false,err:'아직 신청할 수 없는 날짜예요'};if(gymClosed_(d,now_()))return {ok:false,err:'신청이 마감됐어요 (전날 밤 '+GYM.cut+'까지)'};
     const rows=gymRows_();const m=rows.filter(r=>r.d===d&&r.s===s&&r.c===u.c&&r.n===u.n)[0];let st;
     if(m&&(m.st==='신청'||m.st==='대기'))return Object.assign(gymMine_(u),{msg:'이미 신청했어요'});
-    const k0=gymTake_(gymActs_(rows,u,now_()),gymExtras_(),u,d);
-    if(!k0)return {ok:false,err:u.plan+' 멤버십은 한 주(월~일)에 '+GYM.limit[u.plan]+'번까지 신청할 수 있어요. 날짜를 바꾸려면 그 주 신청을 먼저 취소해 주세요'};
-    if(k0.swap)gymNote_(k0.swap,GYM_X);
-    if(m){const k=gymCount_(rows,d,s);st=k.n<GYM.cap?'신청':'대기';gymSet_(m.row,st,k0.note);}else st=gymAdd_(rows,d,s,u.c,u.n,k0.note);
+    const mm=Number(d.slice(5,7))+'월';if(!gymCan_(gymActs_(rows,u,now_()),gymExtras_(),u,d))return {ok:false,err:mm+' 횟수를 다 썼어요. 날짜를 바꾸려면 '+mm+' 신청을 먼저 취소해 주세요'};
+    if(m){const k=gymCount_(rows,d,s);st=k.n<GYM.cap?'신청':'대기';gymSet_(m.row,st,'');}else st=gymAdd_(rows,d,s,u.c,u.n,'');
     return Object.assign(gymMine_(u),{msg:st==='신청'?'신청했어요! 그날 만나요':'자리가 차서 대기로 신청했어요. 자리가 나면 자동으로 신청돼요'});},
   gymCancel:function(b){const u=gymUser_(b);if(!u)return {ok:false,err:'login'};const d=String(b.d||''),s=String(b.s||'');
     if(gymClosed_(d,now_()))return {ok:false,err:'전날 밤 '+GYM.cut+'이 지나서 여기서는 취소할 수 없어요. 원장님께 카톡으로 알려 주세요'};
@@ -200,11 +191,11 @@ Object.assign(API,{
     const ds={};days.forEach(x=>ds[x.d+'|'+x.s]=1);rows.forEach(r=>{if(r.d>=from)ds[r.d+'|'+r.s]=1;});
     const list=Object.keys(ds).sort().map(k=>{const p=k.split('|');const slot=GYM.slots.filter(x=>x.id===p[1])[0]||{};
       return {d:p[0],s:p[1],t:slot.t||'',past:p[0]<today,closed:gymClosed_(p[0],nowS),ppl:rows.filter(r=>r.d===p[0]&&r.s===p[1]&&r.st!=='취소').map(r=>({c:r.c,n:r.n,st:r.st}))};});
-    const w=gymMon_(today<GYM.start?GYM.start:today),ex=gymExtras_();const y=Number(today.slice(0,4)),mo=Number(today.slice(5,7));
+    const ex=gymExtras_();const y=Number(today.slice(0,4)),mo=Number(today.slice(5,7));
     const yms=[today.slice(0,7),mo===12?(y+1)+'-01':y+'-'+('0'+(mo+1)).slice(-2)];
     const mem=ss_().getSheetByName('학생').getDataRange().getValues().slice(1).filter(r=>r[2]==='승인').map(r=>{const u={c:norm_(r[0]),n:norm_(r[1]),plan:plan_(r[9])};const acts=gymActs_(rows,u,nowS);
-      return Object.assign(u,{used:acts.filter(a=>gymMon_(a.d)===w).length,ex:yms.map(ym=>({k:ex.filter(x=>x.ym===ym&&x.c===u.c&&x.n===u.n).reduce((a,x)=>a+x.k,0),left:gymExLeft_(acts,ex,u,ym)}))});});
-    return {ok:true,live:gymLive_(),cfg:{cap:GYM.cap,open:GYM.open,start:GYM.start,cut:GYM.cut,slots:gymSlots_(),limit:GYM.limit},today:today,list:list,mem:mem,week:w,yms:yms};},
+      return Object.assign(u,{mo:yms.map(ym=>gymMonth_(acts,ex,u,ym))});});
+    return {ok:true,live:gymLive_(),cfg:{cap:GYM.cap,open:GYM.open,start:GYM.start,cut:GYM.cut,slots:gymSlots_()},today:today,list:list,mem:mem,yms:yms};},
   // 원장님이 멤버십(BASIC/BLACK) 바꾸기: 학생 탭 J열
   gymPlan:function(b){if(String(b.k)!==P.getProperty('TEACHER_KEY'))return {ok:false,err:'key'};const sh=ss_().getSheetByName('학생');const st=findStu_(sh,norm_(b.c),norm_(b.n));
     if(!st)return {ok:false,err:'없음'};sh.getRange(1,10).setValue('멤버십');sh.getRange(st.row,10).setValue(plan_(b.plan));return {ok:true};},
@@ -214,7 +205,8 @@ Object.assign(API,{
   // 원장님이 추가 횟수 주기(+1)/빼기(-1): 짐 추가 탭에 달·학생별 한 줄
   gymExtra:function(b){if(String(b.k)!==P.getProperty('TEACHER_KEY'))return {ok:false,err:'key'};const c=norm_(b.c),n=norm_(b.n),ym=String(b.ym||''),add=Number(b.add)<0?-1:1;
     if(!/^\d{4}-\d\d$/.test(ym)||!findStu_(ss_().getSheetByName('학생'),c,n))return {ok:false,err:'없음'};const sh=gymSh_('짐 추가'),ex=gymExtras_();
-    if(add<0&&gymExLeft_(gymActs_(gymRows_(),{c:c,n:n},now_()),ex,{c:c,n:n},ym)<1)return {ok:false,err:'뺄 추가 횟수가 없어요 (이미 썼거나 0회)'};
+    const u={c:c,n:n,plan:planOf_(c,n)},mm=gymMonth_(gymActs_(gymRows_(),u,now_()),ex,u,ym);
+    if(add<0&&(mm.ex<1||mm.used>=mm.q+mm.ex))return {ok:false,err:'뺄 추가 횟수가 없어요 (이미 썼거나 0회)'};
     const x=ex.filter(x=>x.ym===ym&&x.c===c&&x.n===n)[0];if(x){sh.getRange(x.row,4).setValue(x.k+add);sh.getRange(x.row,5).setValue(now_());}else sh.appendRow([ym,c,n,add,now_()]);return {ok:true};},
   gymAdmin:function(b){if(String(b.k)!==P.getProperty('TEACHER_KEY'))return {ok:false,err:'key'};const d=String(b.d||''),s=String(b.s||''),c=norm_(b.c),n=norm_(b.n);
     const rows=gymRows_();const m=rows.filter(r=>r.d===d&&r.s===s&&r.c===c&&r.n===n&&r.st!=='취소')[0];

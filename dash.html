@@ -92,7 +92,7 @@ tr.rest td{background:light-dark(#fff4f6,#2a1418)}
  <div class="kpi" id="kpi"></div>
  <h2>패치톡 신청 현황 <span class="sub">타임별 신청자 · 정원·마감 규칙은 서버 GYM에서</span></h2><div id="gym"><p class="none">불러오는 중…</p></div>
  <h2>패치톡 타임별 레벨 <span class="sub">학생 신청 화면에 표시만 돼요. 신청은 막지 않아요</span></h2><p class="sub">칸을 누르면 고를 수 있고 직접 적어도 돼요. 비워 두면 ‘레벨 곧 안내’로 보여요.</p><div id="gymLv"><p class="none">불러오는 중…</p></div><datalist id="lvOpt"><option value="초급"><option value="초중급"><option value="중급"><option value="초급·초중급"><option value="초중급·중급"><option value="모든 레벨"></datalist>
- <h2 id="hMem">패치톡 멤버십 <span class="sub">BASIC 주 1회 · BLACK 주 최대 3회 (월~일)</span></h2><p class="sub">버튼을 누르면 바로 바뀌어요. 결석·공휴일로 수업이 빠진 BASIC 학생에게는 그 달 칸의 +1을 눌러 주세요. 위 ‘학생 넣기’로 원장님이 직접 넣을 때는 횟수 제한이 없어요.</p><div class="scroll" id="mem"><p class="none">불러오는 중…</p></div>
+ <h2 id="hMem">패치톡 멤버십 <span class="sub">한 달에 BASIC 4번(5주 달 5번) · BLACK 12번(5주 달 15번)</span></h2><p class="sub">버튼을 누르면 바로 바뀌어요. 결석·공휴일로 수업이 빠진 BASIC 학생에게는 그 달 칸의 +1을 눌러 주세요. 그 달 전체 횟수가 1번 늘어요. 위 ‘학생 넣기’로 원장님이 직접 넣을 때는 횟수 제한이 없어요.</p><div class="scroll" id="mem"><p class="none">불러오는 중…</p></div>
  <h2>학생 오류 보고 <span id="repCnt"></span> <span class="sub">접수 → 처리 중 → 해결. 처리 내용을 적어 두면 여기 남아요(최근 두 달)</span></h2><div class="scroll" id="reps"></div>
  <h2 id="hWeek">주간 리포트 <span class="sub">원장님만 보는 화면이에요</span></h2>
  <p class="wknav"><button type="button" id="wkPrev">◀ 지난주</button> <b id="wkRange"></b> <button type="button" id="wkNext">다음 주 ▶</button> <span class="sub">노란 점 = 그날 공부함 · 받아쓰기/미믹킹 = 그 주에 새로 끝낸 문장 수</span></p>
@@ -212,9 +212,11 @@ $('gymLv').addEventListener('submit',async e=>{e.preventDefault();const f=e.targ
 /* 패치톡 멤버십: BASIC/BLACK 바꾸기 + 결석·공휴일 추가 횟수 */
 function renderMem(j){if(!j.ok||!j.mem){$('mem').innerHTML='<p class="none">서버 업데이트 뒤에 보여요.</p>';return;}
  const M=j.mem.slice().sort((a,b)=>String(a.c+a.n).localeCompare(String(b.c+b.n),'ko'));
- $('mem').innerHTML=M.length?'<table><tr><th>반</th><th>이름</th><th>멤버십</th><th>'+md(j.week)+' 주 신청</th>'+j.yms.map(m=>'<th>'+Number(m.slice(5))+'월 추가</th>').join('')+'</tr>'+M.map(s=>{const at=' data-c="'+esc(s.c)+'" data-n="'+esc(s.n)+'"';
-  return '<tr><td>'+esc(s.c)+'</td><td><b>'+esc(s.n)+'</b></td><td class="pl">'+['BASIC','BLACK'].map(p=>'<button type="button"'+(p==='BLACK'?' class="bk"':'')+' data-pl="'+p+'" aria-pressed="'+(s.plan===p)+'"'+at+'>'+p+'</button>').join('')+'</td><td class="num">'+s.used+' / '+j.cfg.limit[s.plan]+'</td>'+
-  s.ex.map((x,i)=>'<td class="num">'+(s.plan==='BLACK'&&!x.k?'<span class="none">-</span>':'<button type="button" data-ex="1" data-ym="'+j.yms[i]+'"'+at+' aria-label="'+esc(s.n)+' '+Number(j.yms[i].slice(5))+'월 추가 한 번 주기">+1</button>'+(x.k?' 준 '+x.k+'번 · 남은 '+x.left+'번'+(x.left?' <button type="button" data-ex="-1" data-ym="'+j.yms[i]+'"'+at+' aria-label="'+esc(s.n)+' 추가 한 번 빼기">−1</button>':''):''))+'</td>').join('')+'</tr>';}).join('')+'</table>':'<p class="none">승인된 학생이 없어요.</p>';}
+ // 달마다 '쓴 횟수 / 전체 횟수' + 추가 주기
+ const mo=(s,x,i,at)=>{const m=j.yms[i],lb=esc(s.n)+' '+Number(m.slice(5))+'월 추가 한 번 ',t=x.q+x.ex,bt=(k,l,w)=>' <button type="button" data-ex="'+k+'" data-ym="'+m+'"'+at+' aria-label="'+lb+w+'">'+l+'</button>';
+  return '<td class="num"><b'+(x.used>=t?' style="color:var(--ok)"':'')+'>'+x.used+' / '+t+'</b>'+(x.ex?' <span class="sub">(추가 '+x.ex+' 포함)</span>':'')+bt(1,'+1','주기')+(x.ex?bt(-1,'−1','빼기'):'')+'</td>';};
+ $('mem').innerHTML=M.length?'<table><tr><th>반</th><th>이름</th><th>멤버십</th>'+j.yms.map(m=>'<th>'+Number(m.slice(5))+'월 신청 / 전체</th>').join('')+'</tr>'+M.map(s=>{const at=' data-c="'+esc(s.c)+'" data-n="'+esc(s.n)+'"';
+  return '<tr><td>'+esc(s.c)+'</td><td><b>'+esc(s.n)+'</b></td><td class="pl">'+['BASIC','BLACK'].map(p=>'<button type="button"'+(p==='BLACK'?' class="bk"':'')+' data-pl="'+p+'" aria-pressed="'+(s.plan===p)+'"'+at+'>'+p+'</button>').join('')+'</td>'+(s.mo||[]).map((x,i)=>mo(s,x,i,at)).join('')+'</tr>';}).join('')+'</table>':'<p class="none">승인된 학생이 없어요.</p>';}
 document.addEventListener('click',async e=>{const b=e.target.closest('#mem button');if(!b)return;const c=b.dataset.c,n=b.dataset.n;let j;
  if(b.dataset.pl){if(b.getAttribute('aria-pressed')==='true')return;j=await act(b,()=>post({a:'gymPlan',k:KEY,c,n,plan:b.dataset.pl}),n+' 학생을 '+b.dataset.pl+'으로 바꿨어요',n+' 멤버십 바꾸기');}
  else j=await act(b,()=>post({a:'gymExtra',k:KEY,c,n,ym:b.dataset.ym,add:Number(b.dataset.ex)}),n+' 학생 '+Number(b.dataset.ym.slice(5))+'월 추가 '+(b.dataset.ex==='1'?'1번을 줬어요':'1번을 뺐어요'),n+' 추가 횟수');
