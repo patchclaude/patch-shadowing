@@ -113,7 +113,7 @@ const API={
     if(!st||!/^\d{4}$/.test(String(b.p)))return {ok:false,err:'확인'};sh.getRange(st.row,8).setValue(ph_(c,n,String(b.p)));return {ok:true};}
 };
 
-// ===== 패치 오픈 짐 (영어 프리토킹 60분, 원장님 12-22) 신청 =====
+// ===== 패치톡 (영어 프리토킹 60분, 원장님 12-22) 신청 =====
 // 타임·정원·마감 규칙은 여기 GYM 한 곳에서만 바꾸면 돼요.
 const GYM={live:false,  // true = 날짜와 상관없이 바로 열기. false면 open 시각(서울)부터 자동으로 학생 신청이 열림 (index.html GYM_OPEN도 같은 날짜)
   open:'2026-12-25 18:00',  // 학생 신청 여는 때(서울, 'yyyy-MM-dd HH:mm') (원장님 12-21: 12/25(금) 18:00 오픈, 12/28 주부터 트라이얼)
@@ -142,7 +142,7 @@ function gymAdd_(rows,d,s,c,n,note){const sh=gymSh_('짐 신청');const k=gymCou
 function gymSet_(row,st,note){if(note!=null)gymSh_('짐 신청').getRange(row,8).setValue(note);gymSh_('짐 신청').getRange(row,6).setValue(st);gymSh_('짐 신청').getRange(row,9).setValue(now_());}
 // ----- 멤버십별 주간 횟수 -----
 // 한 주 = 월~일. 신청과 '아직 마감 전인 대기'를 1회로 셈(자리가 안 난 채 마감된 대기는 안 셈).
-// 주간 횟수를 넘으면 원장님이 준 '추가 횟수'(짐 추가 탭, 오픈 짐 날짜의 달 기준)를 쓰고, 그 신청은 비고에 '추가'로 남김.
+// 주간 횟수를 넘으면 원장님이 준 '추가 횟수'(짐 추가 탭, 패치톡 날짜의 달 기준)를 쓰고, 그 신청은 비고에 '추가'로 남김.
 const GYM_X='추가';
 function plan_(x){return String(x||'').trim().toUpperCase()==='BLACK'?'BLACK':'BASIC';}
 function planOf_(c,n){const st=findStu_(ss_().getSheetByName('학생'),c,n);return plan_(st&&st.v[9]);}
@@ -181,7 +181,7 @@ function gymUser_(b){if(b.k&&String(b.k)===P.getProperty('TEACHER_KEY'))return {
 Object.assign(API,{
   gymList:function(b){const u=gymUser_(b);if(!u)return {ok:false,err:'login'};return gymMine_(u);},
   gymBook:function(b){const u=gymUser_(b);if(!u)return {ok:false,err:'login'};const d=String(b.d||''),s=String(b.s||'');
-    if(!gymLive_()&&!u.test)return {ok:false,err:'패치 오픈 짐 신청은 12월 25일(금) 저녁 6시부터 열려요'};
+    if(!gymLive_()&&!u.test)return {ok:false,err:'패치톡 신청은 12월 25일(금) 저녁 6시부터 열려요'};
     if(!gymValid_(d,s,u.test))return {ok:false,err:'아직 신청할 수 없는 날짜예요'};if(gymClosed_(d,now_()))return {ok:false,err:'신청이 마감됐어요 (전날 밤 '+GYM.cut+'까지)'};
     const rows=gymRows_();const m=rows.filter(r=>r.d===d&&r.s===s&&r.c===u.c&&r.n===u.n)[0];let st;
     if(m&&(m.st==='신청'||m.st==='대기'))return Object.assign(gymMine_(u),{msg:'이미 신청했어요'});

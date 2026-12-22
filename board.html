@@ -138,7 +138,7 @@ details summary{cursor:pointer;color:var(--sub);font-weight:700;margin-top:8px}
   <p class="msg" id="msg" role="status" aria-live="polite"></p>
   <div class="mtabs" id="mtabs" role="tablist"></div>
   <div class="gridwrap"><div class="grid" id="grid"></div></div>
-  <div class="legend"><span><i style="background:#FFF3A0"></i>Underhobbit</span><span><i style="background:#FFD6E2"></i>Hobbit</span><span><i style="background:#CDEBFA"></i>Dwarf</span><span><i style="background:#D4F0DC"></i>Man</span><span><i style="background:#1E4D3B"></i>오픈 짐</span><span><i style="background:#ECE7E2"></i>기타 일정</span><span>학생 이름 뒤 <b style="color:#c62828">!</b> = 이슈 메모에 이름이 있음</span><span><b>정리</b>=수업 정리 보냄 · <b>출석</b>=출석·결제 현황 체크 (초록 = 했음, 빨강 = 수업 끝났는데 아직)</span></div>
+  <div class="legend"><span><i style="background:#FFF3A0"></i>Underhobbit</span><span><i style="background:#FFD6E2"></i>Hobbit</span><span><i style="background:#CDEBFA"></i>Dwarf</span><span><i style="background:#D4F0DC"></i>Man</span><span><i style="background:#1E4D3B"></i>패치톡</span><span><i style="background:#ECE7E2"></i>기타 일정</span><span>학생 이름 뒤 <b style="color:#c62828">!</b> = 이슈 메모에 이름이 있음</span><span><b>정리</b>=수업 정리 보냄 · <b>출석</b>=출석·결제 현황 체크 (초록 = 했음, 빨강 = 수업 끝났는데 아직)</span></div>
  </main>
 </div>
 </div>
@@ -195,7 +195,7 @@ function events(){
  ex.filter(e=>e['종류']==='추가'&&e['새 날짜']>=W&&e['새 날짜']<=we).forEach(e=>out.push({k:'add',c:{id:'',반:e['제목'],학생:e['학생'],메모:e['메모'],TYPE:'',제목:''},d:e['새 날짜'],s:e['시작'],e:e['끝'],x:e}));
  // 다른 주에서 이번 주로 옮겨 온 수업
  ex.filter(e=>e['종류']==='이동'&&e['새 날짜']>=W&&e['새 날짜']<=we&&(e['날짜']<W||e['날짜']>we)).forEach(e=>{const c=D.classes.find(c=>c.id===e['반id']);if(c)out.push({k:'cls',c:c,d:e['새 날짜'],s:e['시작']||c['시작'],e:e['끝']||c['끝'],mv:e,orig:e['날짜'],off:offAt(c.id,e['새 날짜'])||offAt(c.id,e['날짜'])});});
- // 원장님 12-21: 오픈 짐은 12/29(화)부터, 1/1(금)은 쉼 → 시작 전 주엔 안 보이고 쉬는 날은 '쉼'으로 (서버가 start·off를 안 보내도 같은 값)
+ // 원장님 12-21: 패치톡은 12/29(화)부터, 1/1(금)은 쉼 → 시작 전 주엔 안 보이고 쉬는 날은 '쉼'으로 (서버가 start·off를 안 보내도 같은 값)
  const gS=D.gymCfg.start||GYM_START,gOff=D.gymCfg.off||GYM_OFF;
  (D.gymCfg.slots||[]).forEach(sl=>{const d=dAdd(W,sl.dow-1);if(sl.dow<1||sl.dow>6||d<gS)return;const p=sl.t.split('-');out.push({k:'gym',sl:sl,d:d,s:p[0],e:p[1],off:gOff.indexOf(d)>=0,ppl:D.gym.filter(g=>g.d===d&&g.s===sl.id)});});
  return out;
@@ -221,9 +221,9 @@ function render(){
   h+='<div class="day'+(d===today?' today':'')+(i===selDay?' sel':'')+'" style="height:'+((T1-T0)*pp)+'px">';
   list.forEach((e,ix)=>{const top=(e.a-T0)*pp,ht=Math.max((e.b-e.a)*pp-3,24),w=100/e.n;
    const pos='top:'+top+'px;height:'+ht+'px;left:calc('+(e.l*w)+'% + 3px);right:auto;width:calc('+w+'% - 6px)';
-   if(e.k==='gym'&&e.off){h+='<div class="ev gym closed" style="'+pos+'"><span class="tm">'+esc(e.s)+'-'+esc(e.e)+'</span><span class="nm">오픈 짐 '+GN(e.sl.id)+' · 쉬는 날</span><span class="sb">'+(e.d.slice(5)==='01-01'?'신정 · ':'')+'오픈 짐 없음</span></div>';return;}
+   if(e.k==='gym'&&e.off){h+='<div class="ev gym closed" style="'+pos+'"><span class="tm">'+esc(e.s)+'-'+esc(e.e)+'</span><span class="nm">패치톡 '+GN(e.sl.id)+' · 쉬는 날</span><span class="sb">'+(e.d.slice(5)==='01-01'?'신정 · ':'')+'패치톡 없음</span></div>';return;}
    if(e.k==='gym'){const ins=e.ppl.filter(p=>p.st==='신청'),ws=e.ppl.filter(p=>p.st==='대기');
-    h+='<button type="button" class="ev gym" style="'+pos+'" data-g="'+d+'|'+e.sl.id+'"><span class="tm">'+esc(e.s)+'-'+esc(e.e)+'</span><span class="nm">오픈 짐 '+GN(e.sl.id)+' · '+ins.length+'/'+D.gymCfg.cap+(ws.length?' · 대기 '+ws.length:'')+'</span>'+(e.sl.lv?'<span class="sb">'+esc(e.sl.lv)+'</span>':'')+(D.gymCfg.live?'':'<span class="sb">신청 12/25 18시 오픈</span>')+'<span class="ch">'+ins.map(p=>'<i>'+esc(p.n)+'</i>').join('')+'</span></button>';return;}
+    h+='<button type="button" class="ev gym" style="'+pos+'" data-g="'+d+'|'+e.sl.id+'"><span class="tm">'+esc(e.s)+'-'+esc(e.e)+'</span><span class="nm">패치톡 '+GN(e.sl.id)+' · '+ins.length+'/'+D.gymCfg.cap+(ws.length?' · 대기 '+ws.length:'')+'</span>'+(e.sl.lv?'<span class="sb">'+esc(e.sl.lv)+'</span>':'')+(D.gymCfg.live?'':'<span class="sb">신청 12/25 18시 오픈</span>')+'<span class="ch">'+ins.map(p=>'<i>'+esc(p.n)+'</i>').join('')+'</span></button>';return;}
    const c=e.c,att=D.att.filter(a=>a['반id']===c.id&&a['날짜']===d),note=e.k==='cls'?D.ex.find(x=>x['종류']==='내용'&&x['반id']===c.id&&x['날짜']===d):null,ex2=note?studs(note['학생']):[],ss=studs(c['학생']).concat(ex2.filter(n=>!studs(c['학생']).includes(n)));
    const chips=ss.map(n=>{const a=att.find(x=>x['학생']===n);const v=a?a['출석']:'';return '<i class="'+(v==='O'?'o':v==='X'?'x':v==='지각'?'l':'')+(fl(n)?' f':'')+'">'+(ex2.includes(n)?'+':'')+esc(n)+'</i>';}).join('');
    const memo=att.some(a=>a['메모'])||c['메모'];
@@ -276,7 +276,7 @@ function addMd(){openMd('<h2 id="mdT">수업 추가</h2><h3>매주 하는 수업
  '<h3>이번 주 한 번만 (보강·상담·일정)</h3><div class="fm"><label for="aD">날짜</label><input type="date" id="aD" value="'+dAdd(W,selDay)+'">'+qDays('aD',dAdd(W,selDay))+'<label for="aS">시간</label>'+tPair('aS','aE','','')+'<label for="aT">제목</label><input id="aT" placeholder="예: 키릴 면접 시험지 봐주기"><label for="aP">학생</label><input id="aP" placeholder="쉼표로"></div><div class="row"><button class="btn k" type="button" data-once="1">한 번만 추가</button></div>');}
 function addExMd(id){const e=D.ex.find(x=>x.id===id);if(!e)return;openMd('<h2 id="mdT">'+esc(e['제목'])+'</h2><div class="sub">'+DOWK[dow(e['새 날짜'])]+' '+md(e['새 날짜'])+' · '+esc(e['시작'])+'-'+esc(e['끝'])+' · 한 번만</div>'+(e['학생']?'<p>'+esc(e['학생'])+'</p>':'')+(e['메모']?'<p class="sub">'+esc(e['메모'])+'</p>':'')+'<div class="row"><button class="btn r" type="button" data-exdel="'+esc(id)+'">지우기</button></div>');}
 function gymMd(d,s){const sl=D.gymCfg.slots.find(x=>x.id===s);const ppl=D.gym.filter(g=>g.d===d&&g.s===s);
- openMd('<h2 id="mdT">패치 오픈 짐 '+GN(s)+'</h2><div class="sub">'+DOWK[dow(d)]+' '+md(d)+' · '+esc(sl?sl.t:'')+' 프리토킹'+(sl&&sl.lv?' · '+esc(sl.lv):'')+' · 정원 '+D.gymCfg.cap+'명'+(D.gymCfg.live?'':' · 학생 신청 열기 전(점검 중)')+'</div><h3>신청자</h3>'+(ppl.length?ppl.map(p=>'<div class="st"><div><b>'+esc(p.n)+'</b> <span class="sub">'+esc(p.c)+(p.st==='대기'?' · 대기':'')+'</span>'+shLine(p.n)+'</div></div>').join(''):'<p class="sub">아직 신청 없음</p>')+'<p class="sub">학생 넣기·빼기는 <a href="dash.html">현황판</a>의 오픈 짐 칸에서 할 수 있어요.</p>');}
+ openMd('<h2 id="mdT">패치톡 '+GN(s)+'</h2><div class="sub">'+DOWK[dow(d)]+' '+md(d)+' · '+esc(sl?sl.t:'')+' 프리토킹'+(sl&&sl.lv?' · '+esc(sl.lv):'')+' · 정원 '+D.gymCfg.cap+'명'+(D.gymCfg.live?'':' · 학생 신청 열기 전(점검 중)')+'</div><h3>신청자</h3>'+(ppl.length?ppl.map(p=>'<div class="st"><div><b>'+esc(p.n)+'</b> <span class="sub">'+esc(p.c)+(p.st==='대기'?' · 대기':'')+'</span>'+shLine(p.n)+'</div></div>').join(''):'<p class="sub">아직 신청 없음</p>')+'<p class="sub">학생 넣기·빼기는 <a href="dash.html">현황판</a>의 패치톡 칸에서 할 수 있어요.</p>');}
 let PEND=0;const nid=()=>Array.from(crypto.getRandomValues(new Uint8Array(4)),x=>x.toString(16).padStart(2,'0')).join('');
 const upEx=v=>{const i=D.ex.findIndex(x=>x.id===v.id);if(i>=0)D.ex[i]=Object.assign({},D.ex[i],v);else D.ex.push(v);};
 // 화면은 바로 바꾸고, 서버 저장은 뒤에서 (끝나면 조용히 다시 불러와 맞춤)
