@@ -47,6 +47,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .foot{text-align:center;color:var(--sub);font:700 10px Montserrat,sans-serif;letter-spacing:.12em;margin-top:28px}
 .plan{border:2px solid #FFE200;border-radius:14px;padding:10px 14px;margin:8px 0;font-size:15px}.plan b.pb{display:inline-block;background:#FFE200;color:#231815;border-radius:8px;padding:1px 10px;margin-right:6px;font-family:Montserrat,sans-serif}.plan b.pb.bk{background:#231815;color:#FFE200;outline:1px solid #FFE200}
 .wkh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin:18px 0 6px;font-weight:700}.wkh span{font-size:14px;color:var(--sub)}.wkh span.full{color:var(--ok)}
+.lv{display:inline-block;border-radius:999px;background:var(--ink);color:var(--bg);font:700 12px/1.6 "Noto Sans KR",sans-serif;padding:0 9px;margin-left:6px;vertical-align:middle}.lv.no{background:none;color:var(--sub);outline:1px solid var(--line)}
 .busy{opacity:.55;pointer-events:none}
 [hidden]{display:none!important}
 .k4{display:flex;gap:8px;margin:8px 0 4px}
@@ -87,7 +88,7 @@ addEventListener('pageshow',()=>{const d=document.getElementById('pbusy');if(d)d
 <section class="hero" aria-labelledby="hT">
  <span class="en">PATCH OPEN GYM</span>
  <h1 id="hT">패치 오픈 짐</h1>
- <p>자유 수영처럼, 비어 있는 영어 시간이에요. 와서 레벨별 미션을 하고 원장님과 1:1 PT 10분! 초급은 단어 암기·시험, 문법 교재, 주제 글쓰기, 말하기 연습. 초중급 이상은 단어 암기·시험, 딕테이션·미믹킹, 주제 글쓰기, 말하기 연습. 늦게 와도 괜찮아요(PT는 도착 순).</p>
+ <p>60분 동안 영어로 신나게 떠드는 프리토킹 시간이에요. 숙제도 시험도 없어요. 와서 원장님, 친구들과 즐겁게 이야기해요!</p>
  <ul class="rules" id="rules"></ul>
 </section>
 
@@ -135,9 +136,11 @@ try{U=JSON.parse(localStorage.getItem('patch-user')||'null');}catch(_){U=null;}
 
 function say(t,k){const m=$('msg');m.textContent=t||'';m.className='msg'+(k?' '+k:'');}
 const GN=s=>{const i=((D&&D.cfg&&D.cfg.slots)||[]).findIndex(x=>x.id===s);return i<0?'':'오픈 짐 '+(i+1);};
+// 타임별 레벨 표시: 원장님이 현황판에서 적음. 다른 레벨이어도 신청은 막지 않음 (원장님 12-22)
+const LV=s=>{const x=((D&&D.cfg&&D.cfg.slots)||[]).find(x=>x.id===s);return x&&x.lv?'<span class="lv">'+esc(x.lv)+'</span>':'<span class="lv no">레벨 곧 안내</span>';};
 function rules(cfg){
- const lines=cfg.slots.map((s,i)=>(i+1)+'번 '+DOW[s.dow]+' '+s.t).join(' · ');
- $('rules').innerHTML=['<b>'+esc(lines)+'</b>','한 타임 '+cfg.cap+'명까지, 차면 대기 신청','신청·취소는 전날 밤 '+esc(cfg.cut)+'까지','2주 앞 날짜까지 열려요','첫 오픈 짐 '+md(GYM_FIRST)+(offs(cfg).filter(o=>o>=GYM_FIRST).length?' · '+offs(cfg).filter(o=>o>=GYM_FIRST).map(md).join(', ')+'은 쉬어요':''),'BASIC 주 1회 무료 · BLACK 주 최대 3회 (한 주 = 월요일~일요일)','결석·공휴일로 빠진 주: BASIC은 그 달 안에 오픈 짐 1회 추가'].map(x=>'<li>'+x+'</li>').join('');
+ const lines=cfg.slots.map((s,i)=>(i+1)+'번 '+DOW[s.dow]+' '+s.t+(s.lv?' ('+s.lv+')':'')).join(' · ');
+ $('rules').innerHTML=['<b>'+esc(lines)+'</b>','한 타임 60분 프리토킹, '+cfg.cap+'명까지. 차면 대기 신청','대화는 타임마다 표시된 레벨에 맞춰 진행돼요'+(cfg.slots.some(s=>!s.lv)?' (레벨은 곧 안내해요)':''),'신청·취소는 전날 밤 '+esc(cfg.cut)+'까지','2주 앞 날짜까지 열려요','첫 오픈 짐 '+md(GYM_FIRST)+(offs(cfg).filter(o=>o>=GYM_FIRST).length?' · '+offs(cfg).filter(o=>o>=GYM_FIRST).map(md).join(', ')+'은 쉬어요':''),'BASIC 주 1회 무료 · BLACK 주 최대 3회 (한 주 = 월요일~일요일)','결석·공휴일로 빠진 주: BASIC은 그 달 안에 오픈 짐 1회 추가'].map(x=>'<li>'+x+'</li>').join('');
 }
 function render(){
  const cfg=D.cfg;rules(cfg);
@@ -172,7 +175,7 @@ function render(){
     else if(s.can==='')btn='<button disabled aria-label="'+esc(lab)+', 이번 주 횟수를 다 써서 신청할 수 없어요">횟수 다 씀</button>';
     else if(s.n>=cfg.cap)btn='<button class="wt" data-b="'+s.d+'|'+s.s+'" aria-label="'+esc(lab)+' 대기 신청">대기 신청</button>';
     else btn='<button data-b="'+s.d+'|'+s.s+'" aria-label="'+esc(lab)+' 신청">'+(s.can==='extra'?'추가로 신청':'신청하기')+'</button>';
-    return '<div class="slot'+(s.me==='신청'?' on':s.me==='대기'?' wait':'')+'"><div><span class="tm"><small style="display:block;font-size:13px;font-weight:800;color:#1E4D3B">'+GN(s.s)+'</small>'+esc(s.t)+'</span><span class="st">'+st+'</span></div>'+btn+'</div>';}).join('')+'</div>';};
+    return '<div class="slot'+(s.me==='신청'?' on':s.me==='대기'?' wait':'')+'"><div><span class="tm"><small style="display:block;font-size:13px;font-weight:800;color:#1E4D3B">'+GN(s.s)+LV(s.s)+'</small>'+esc(s.t)+'</span><span class="st">'+st+'</span></div>'+btn+'</div>';}).join('')+'</div>';};
   $('days').innerHTML=pre+Object.keys(by).sort().map(d=>wh(d)+day(d)).join('');
  }
 }
