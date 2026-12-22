@@ -87,8 +87,9 @@ addEventListener('pageshow',()=>{const d=document.getElementById('pbusy');if(d)d
 
 <section class="hero" aria-labelledby="hT">
  <span class="en">PATCH OPEN GYM</span>
- <h1 id="hT">패치 오픈 짐</h1>
- <p>60분 동안 영어로 신나게 떠드는 프리토킹 시간이에요. 숙제도 시험도 없어요. 와서 원장님, 친구들과 즐겁게 이야기해요!</p>
+ <h1 id="hT">오픈 짐</h1>
+ <p style="font-weight:700;font-size:17px;opacity:1;margin-bottom:6px">클로드 영어 코치와 함께하는 60분 프리토킹</p>
+ <p>영어로 즐겁게 대화하고 친구가 되는 시간이에요. 클로드 영어 코치가 처음부터 끝까지 함께하고, 대화가 끝날 즈음 피드백도 드려요.</p>
  <ul class="rules" id="rules"></ul>
 </section>
 
@@ -140,7 +141,7 @@ const GN=s=>{const i=((D&&D.cfg&&D.cfg.slots)||[]).findIndex(x=>x.id===s);return
 const LV=s=>{const x=((D&&D.cfg&&D.cfg.slots)||[]).find(x=>x.id===s);return x&&x.lv?'<span class="lv">'+esc(x.lv)+'</span>':'<span class="lv no">레벨 곧 안내</span>';};
 function rules(cfg){
  const lines=cfg.slots.map((s,i)=>(i+1)+'번 '+DOW[s.dow]+' '+s.t+(s.lv?' ('+s.lv+')':'')).join(' · ');
- $('rules').innerHTML=['<b>'+esc(lines)+'</b>','한 타임 60분 프리토킹, '+cfg.cap+'명까지. 차면 대기 신청','대화는 타임마다 표시된 레벨에 맞춰 진행돼요'+(cfg.slots.some(s=>!s.lv)?' (레벨은 곧 안내해요)':''),'신청·취소는 전날 밤 '+esc(cfg.cut)+'까지','2주 앞 날짜까지 열려요','첫 오픈 짐 '+md(GYM_FIRST)+(offs(cfg).filter(o=>o>=GYM_FIRST).length?' · '+offs(cfg).filter(o=>o>=GYM_FIRST).map(md).join(', ')+'은 쉬어요':''),'BASIC 주 1회 무료 · BLACK 주 최대 3회 (한 주 = 월요일~일요일)','결석·공휴일로 빠진 주: BASIC은 그 달 안에 오픈 짐 1회 추가'].map(x=>'<li>'+x+'</li>').join('');
+ $('rules').innerHTML=['<b>'+esc(lines)+'</b>','한 타임 '+cfg.cap+'명까지, 차면 대기 신청','대화는 타임마다 표시된 레벨에 맞춰 진행돼요'+(cfg.slots.some(s=>!s.lv)?' (레벨은 곧 안내해요)':''),'신청·취소는 전날 밤 '+esc(cfg.cut)+'까지','2주 앞 날짜까지 열려요','첫 오픈 짐 '+md(GYM_FIRST)+(offs(cfg).filter(o=>o>=GYM_FIRST).length?' · '+offs(cfg).filter(o=>o>=GYM_FIRST).map(md).join(', ')+'은 쉬어요':''),'BASIC 주 1회 무료 · BLACK 주 최대 3회 (한 주 = 월요일~일요일)','결석·공휴일로 빠진 주: BASIC은 그 달 안에 오픈 짐 1회 추가'].map(x=>'<li>'+x+'</li>').join('');
 }
 function render(){
  const cfg=D.cfg;rules(cfg);
