@@ -143,8 +143,11 @@ const GN=s=>{const i=((D&&D.cfg&&D.cfg.slots)||[]).findIndex(x=>x.id===s);return
 const LV=s=>{const x=((D&&D.cfg&&D.cfg.slots)||[]).find(x=>x.id===s);return x&&x.lv?'<span class="lv">'+esc(x.lv)+'</span>':'<span class="lv no">레벨 곧 안내</span>';};
 function rules(cfg){
  const lines=cfg.slots.map((s,i)=>(i+1)+'번 '+DOW[s.dow]+' '+s.t+(s.lv?' ('+s.lv+')':'')).join(' · ');
- $('rules').innerHTML=['<b>'+esc(lines)+'</b>','한 타임 '+cfg.cap+'명까지, 차면 대기 신청','대화는 타임마다 표시된 레벨에 맞춰 진행돼요'+(cfg.slots.some(s=>!s.lv)?' (레벨은 곧 안내해요)':''),'신청·취소는 전날 밤 '+esc(cfg.cut)+'까지','2주 앞 날짜까지 열려요','첫 패치톡 '+md(GYM_FIRST)+(offs(cfg).filter(o=>o>=GYM_FIRST).length?' · '+offs(cfg).filter(o=>o>=GYM_FIRST).map(md).join(', ')+'은 쉬어요':''),'한 달 횟수: BASIC 4번(5주 달 5번) 무료 · BLACK 12번(5주 달 15번)','그 달 안에 원하는 날 자유롭게 써요. 남은 횟수는 다음 달로 넘어가지 않아요','BASIC이 결석·공휴일로 수업을 빠진 주에는 그 달 안에 1번 추가'].map(x=>'<li>'+x+'</li>').join('');
+ const hold=(((D&&D.months)||{})['2027-01']||{}).hold; // 서버 GYM.special의 hold를 0으로 바꾸면 문구도 사라짐
+ $('rules').innerHTML=['<b>'+esc(lines)+'</b>','한 타임 '+cfg.cap+'명까지, 차면 대기 신청','대화는 타임마다 표시된 레벨에 맞춰 진행돼요'+(cfg.slots.some(s=>!s.lv)?' (레벨은 곧 안내해요)':''),'신청·취소는 전날 밤 '+esc(cfg.cut)+'까지','2주 앞 날짜까지 열려요','첫 패치톡 '+md(GYM_FIRST)+(offs(cfg).filter(o=>o>=GYM_FIRST).length?' · '+offs(cfg).filter(o=>o>=GYM_FIRST).map(md).join(', ')+'은 쉬어요':''),'<b>🎁 1월은 모두 BLACK! 패치톡 5회 무료</b>'].concat(hold?['1월 예약은 '+hold+'개까지 잡아 둘 수 있어요. 하나를 다녀오면 다음 걸 예약할 수 있어요']:[]).concat(['12월 29일은 맛보기로 한 타임, 1월 5회에서 빠지지 않아요','2월부터 BLACK(월 +4만 원)은 패치톡 월 5회, BASIC은 원하는 날 1회 2만 원','2월에 따로 신청하지 않으면 지금 그대로 BASIC이에요','결석하거나 공휴일로 정규 수업이 빠지면 그 달에 쓰는 패치톡 1회권을 드려요','남은 횟수는 다음 달로 넘어가지 않아요']).map(x=>'<li>'+x+'</li>').join('');
 }
+// 달별 횟수 한 줄. 2월부터 BASIC은 기본 횟수가 없음(1회권이 있으면 그만큼)
+const cnt=x=>x.q+x.ex?(x.q+x.ex)+'번 중 '+x.used+'번 신청':'BASIC은 1회 2만 원';
 function render(){
  const cfg=D.cfg;rules(cfg);
  // 원장님 12-22: 첫 패치톡(12/29) 전 날짜(12/22·12/25 크리스마스 등)와 쉬는 날은 '마감'이 아니라 아예 없음 (점검 모드도 같게)
@@ -152,8 +155,11 @@ function render(){
  const pre=D.today<GYM_FIRST?'<div class="box">💬 12월 29일(화) 전에는 패치톡이 없어요. 아직 오픈 전이에요!<br><span class="sub">12월 25일(금)은 크리스마스라 쉬어요. 첫 패치톡은 <b>'+md(GYM_FIRST)+'</b>이에요.</span></div>':'';
  const mine=D.slots.filter(s=>s.me);
  $('mine').innerHTML=mine.length?mine.map(s=>(s.me==='신청'?'<b>✓</b> ':'⏳ ')+md(s.d)+' '+GN(s.s)+' ('+esc(s.t)+')'+(s.me==='대기'?' · 대기 '+s.pos+'번':'')).join('<br>'):'<span class="sub">아직 신청한 날이 없어요.</span>';
- if(D.months){$('plan').hidden=false;$('plan').innerHTML='<b class="pb'+(D.plan==='BLACK'?' bk':'')+'">'+esc(D.plan)+'</b>'+
-   '그 달 안에 자유롭게 쓰세요. 대기도 1번으로 세요.<div class="mos">'+Object.keys(D.months||{}).sort().map(m=>{const x=D.months[m],t=x.q+x.ex;return '<div class="mo'+(x.used>=t?' full':'')+'"><b>'+Number(m.slice(5))+'월</b> <strong>'+t+'번 중 '+x.used+'번 신청</strong><span>'+(x.used>=t?'다 썼어요':(t-x.used)+'번 남음')+(x.ex>0?' · 🎁 추가 '+x.ex+'번 포함':'')+'</span></div>';}).join('')+'</div>';}
+ if(D.months){const jan=D.today<'2027-02-01',bk=jan||D.plan==='BLACK';
+  $('plan').hidden=false;$('plan').innerHTML='<b class="pb'+(bk?' bk':'')+'">'+(bk?'BLACK':'BASIC')+'</b>'+
+   (jan?'1월은 모두 BLACK! 패치톡 5회를 무료로 체험하세요.':bk?'패치톡을 한 달에 5번 쓸 수 있어요.':'패치톡은 원하는 날 1회 2만 원이에요. BLACK(월 +4만 원)으로 바꾸면 한 달에 5번 쓸 수 있어요.')+' 대기도 1번으로 세요.'+
+   '<div class="mos">'+Object.keys(D.months).sort().map(m=>{const x=D.months[m],t=x.q+x.ex,full=t>0&&x.used>=t;
+    return '<div class="mo'+(full?' full':'')+'"><b>'+Number(m.slice(5))+'월'+(x.kind==='taste'?' 맛보기':'')+'</b> <strong>'+cnt(x)+'</strong><span>'+(!t?'BLACK은 월 5번':full?'다 썼어요':(t-x.used)+'번 남음')+(x.hold&&!full?(x.now>=x.hold?' · 하나를 다녀오면 다음 예약 가능':''):'')+(x.ex>0?' · 🎁 1회권 '+x.ex+'장 포함':'')+'</span></div>';}).join('')+'</div>';}
  let wk='';
  if(!D.slots.length){
   const open=cfg.open?cfg.open.slice(0,10):addDay(cfg.start,-cfg.ahead);
@@ -162,9 +168,8 @@ function render(){
   const by={};D.slots.forEach(s=>(by[s.d]=by[s.d]||[]).push(s));
   // 보이는 날짜 사이에 쉬는 날(1/1 등)이 있으면 '쉬어요' 칸으로 알려 줌
   const ks=Object.keys(by).sort(),last=ks[ks.length-1];offs(cfg).forEach(o=>{if(o>=ks[0]&&o<=last&&!by[o])by[o]='off';});
-  // 주가 바뀔 때마다 '12월 28일 ~ 1월 3일 · 1번 중 0번 신청' 줄
   // 달이 바뀔 때 '1월 · 4번 중 1번 신청'
-  const wh=d=>{const m=d.slice(0,7),x=(D.months||{})[m];if(!x||m===wk)return '';wk=m;const t=x.q+x.ex;return '<div class="wkh">'+Number(m.slice(5))+'월<span'+(x.used>=t?' class="full"':'')+'>'+(x.used>=t?'✓ ':'')+t+'번 중 '+x.used+'번 신청</span></div>';};
+  const wh=d=>{const m=d.slice(0,7),x=(D.months||{})[m];if(!x||m===wk)return '';wk=m;const t=x.q+x.ex,full=t>0&&x.used>=t;return '<div class="wkh">'+Number(m.slice(5))+'월'+(x.kind==='taste'?' 맛보기':'')+'<span'+(full?' class="full"':'')+'>'+(full?'✓ ':'')+cnt(x)+'</span></div>';};
   const day=d=>{
    if(by[d]==='off')return '<div class="day off"><h2>'+md(d)+'<small>쉬는 날</small></h2><p class="sub" style="margin:6px 0 0">'+(d.slice(5)==='01-01'?'신정이라 ':'')+'이날은 패치톡이 없어요.</p></div>';
    const left=by[d][0].closed?'<small>마감</small>':'<small>'+md(addDay(d,-1)).replace(/^\d+월 /,'')+' 밤 '+esc(cfg.cut)+' 마감</small>';
@@ -176,6 +181,8 @@ function render(){
     else if(s.me==='대기'){st='⏳ 대기 '+s.pos+'번 · 자리가 나면 자동 신청';btn=s.closed?'<button disabled>마감</button>':'<button class="cx" data-x="'+s.d+'|'+s.s+'" aria-label="'+esc(lab)+' 대기 취소">대기 취소</button>';}
     else if(s.closed)btn='<button disabled>마감</button>';
     else if(s.can==='')btn='<button disabled aria-label="'+esc(lab)+', 횟수를 다 써서 신청할 수 없어요">횟수 다 씀</button>';
+    else if(s.can==='hold')btn='<button disabled aria-label="'+esc(lab)+', 예약해 둔 패치톡을 다녀오면 신청할 수 있어요">다녀온 뒤 가능</button>';
+    else if(s.can==='pay')btn='<button class="wt" data-b="'+s.d+'|'+s.s+'" aria-label="'+esc(lab)+', BASIC은 1회 2만 원 안내 보기">1회 2만 원</button>'; // 누르면 서버가 입금 안내를 보냄
     else if(s.n>=cfg.cap)btn='<button class="wt" data-b="'+s.d+'|'+s.s+'" aria-label="'+esc(lab)+' 대기 신청">대기 신청</button>';
     else btn='<button data-b="'+s.d+'|'+s.s+'" aria-label="'+esc(lab)+' 신청">신청하기</button>';
     return '<div class="slot'+(s.me==='신청'?' on':s.me==='대기'?' wait':'')+'"><div><span class="tm"><small style="display:block;font-size:13px;font-weight:800;color:#1E4D3B">'+GN(s.s)+LV(s.s)+'</small>'+esc(s.t)+'</span><span class="st">'+st+'</span></div>'+btn+'</div>';}).join('')+'</div>';};
@@ -185,7 +192,7 @@ function render(){
 function act(o,busyEl){
  if(busyEl)busyEl.classList.add('busy');say('잠깐만요…');
  return post(Object.assign(who(),o)).then(j=>{
-  if(!j.ok){if(j.err==='login'){need('login');return;}say(j.err||'다시 시도해 주세요','err');return;}
+  if(!j.ok){if(j.err==='login'){need('login');return;}say(j.err||'다시 시도해 주세요','err');$('msg').scrollIntoView({block:'center',behavior:'smooth'});return;}
   D=j;render();say(j.msg||'',j.msg?'good':'');
  }).catch(()=>say('인터넷 연결을 확인하고 다시 시도해 주세요','err')).finally(()=>{if(busyEl)busyEl.classList.remove('busy');});
 }
@@ -193,7 +200,7 @@ function who(){return U.m?{k:KEY,plan:TP}:{c:U.c,n:U.n,t:U.t};}
 function need(k){
  $('app').hidden=true;$('need').hidden=false;say('');
  if(k==='key'){$('need').innerHTML='<b>원장님 열쇠 번호</b>(현황판과 같은 숫자 4자리)를 넣으면 점검할 수 있어요.<div id="k4box" style="display:flex;flex-direction:column;align-items:center"></div>';k4($('k4box'),k=>{KEY=k;start();});return;}
- if(k==='soon'){$('need').innerHTML='<b style="font-size:18px">💬 12월 25일(금) 저녁 6시 신청 오픈</b><br><br>패치톡은 12월 29일(화)부터 문을 열어요.<br>신청은 12월 25일(금) 저녁 6시부터 할 수 있어요!<br>1월 1일(금)은 쉬고, 1월 5일 주부터 본격 시작해요.<br><br><a href="index.html">◀ 쉐도잉 미션으로</a>';return;}
+ if(k==='soon'){$('need').innerHTML='<b style="font-size:18px">💬 12월 25일(금) 저녁 6시 신청 오픈</b><br><br>패치톡은 12월 29일(화)부터 문을 열어요.<br>신청은 12월 25일(금) 저녁 6시부터 할 수 있어요!<br>1월 1일(금)은 쉬고, 1월 5일 주부터 본격 시작해요.<br><b>🎁 1월은 모두 BLACK! 패치톡 5회 무료</b><br><br><a href="index.html">◀ 쉐도잉 미션으로</a>';return;}
  $('need').innerHTML='패치톡은 쉐도잉 미션 계정으로 신청해요.<br><br><a href="index.html">로그인하러 가기 ▶</a>';
 }
 document.addEventListener('click',e=>{
