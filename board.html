@@ -45,26 +45,30 @@ details summary{cursor:pointer;color:var(--sub);font-weight:700;margin-top:8px}
 .tcol{position:relative}.tcol div{height:var(--H);font:700 11px Montserrat,sans-serif;color:var(--sub);text-align:right;padding:1px 6px 0 0}
 .day{position:relative;border-left:1px solid var(--line);background-image:repeating-linear-gradient(to bottom,transparent 0 calc(var(--H)*2 - 1px),var(--line) calc(var(--H)*2 - 1px) calc(var(--H)*2)),repeating-linear-gradient(to bottom,transparent 0 calc(var(--H) - 1px),light-dark(#f3f0ec,#241e1a) calc(var(--H) - 1px) var(--H))}
 .day.today{background-color:light-dark(#fffde8,#221f10)}
-.ev{position:absolute;left:3px;right:3px;border-radius:9px;padding:4px 6px;overflow:hidden;border:2px solid transparent;text-align:left;font-size:12px;line-height:1.3;background:var(--c,#eee);color:#231815;box-shadow:0 1px 0 rgba(0,0,0,.06)}
+.ev{position:absolute;left:3px;right:3px;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;overflow-wrap:anywhere;border-radius:9px;padding:3px 6px;overflow:hidden;border:2px solid transparent;text-align:left;font-size:12px;line-height:1.3;background:var(--c,#eee);color:#231815;box-shadow:0 1px 0 rgba(0,0,0,.06)}
 .ev:hover,.ev:focus-visible{outline:3px solid var(--blue);z-index:5}
 .ev .tm{font:800 11px Montserrat,sans-serif;opacity:.75}
 .ev .nm{display:block;font-weight:800;font-size:13px}
 .ev .sb{display:block;opacity:.75;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ev .ch{display:flex;flex-wrap:wrap;gap:2px;margin-top:3px}
+.ev .ch{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-top:2px}
 .ev .ch i{font-style:normal;background:rgba(255,255,255,.7);border-radius:999px;padding:0 6px;font-size:11px;font-weight:700}
 .ev .ch i.o{background:#0b8a4a;color:#fff}.ev .ch i.x{background:#c62828;color:#fff;text-decoration:line-through}.ev .ch i.l{background:#ff9f1c;color:#231815}
 .ev .ch i.f::after{content:"!";color:#c62828;font-weight:800;margin-left:1px}
 .ev.off{opacity:.45;background:repeating-linear-gradient(45deg,var(--c) 0 8px,#fff 8px 12px)}
 .ev.off .nm::after{content:" · 이번 주 휴강";font-weight:700;color:#c62828}
+/* 칸이 좁으면 fit()이 f1 → f2 → f3 차례로 줄여서 학생 이름과 정리·출석이 다 보이게 함 */
+.ev.f1 .nm{display:inline-block}.ev.f1 .sb{display:inline}.ev.f1 .tm{margin-right:4px}.ev.f1 .sb{white-space:normal;margin-left:4px}.ev.f1 .mvt{display:none}.ev.f1.off .nm::after{content:" · 휴강"}
+.ev.f2{padding:1px 4px}.ev.f2 .ty{display:none}.ev.f2 .hd>*{margin-right:4px}.ev.f2 .ch{margin-top:1px}.ev.f2 .ch i{padding:0 4px}
+.ev.f3{line-height:1.15}.ev.f3 .sb{display:none}.ev.f3 .ck>span{padding:0 3px}.ev.f3 .ck .w{display:none}
 .ev.mv{border:2px dashed #231815}
 .ev.add{border:2px dashed #00A1E9}
 .ev.gym{background:var(--grn);color:#fff}.ev.gym .ch i{background:rgba(255,255,255,.22);color:#fff}
 .ev.gym.closed{opacity:.55}
-.ev .flag{position:absolute;top:3px;right:5px;font-size:11px}
-.ev .ck{position:absolute;right:4px;bottom:3px;display:flex;gap:3px;filter:drop-shadow(0 0 2px rgba(255,255,255,.9))}
-.ev .ck span{font:800 10px Montserrat,"Noto Sans KR",sans-serif;border-radius:5px;padding:1px 5px;background:rgba(255,255,255,.75);color:#6b625c;border:1px solid rgba(0,0,0,.15);cursor:pointer}
-.ev .ck span.on{background:#0b8a4a;color:#fff;border-color:#0b8a4a}
-.ev .ck span.due{background:#c62828;color:#fff;border-color:#c62828}
+.ev .flag{float:right;font-size:11px}
+.ev .ck{display:flex;gap:3px;margin-left:auto;flex-wrap:wrap}
+.ev .ck>span{font:800 10px Montserrat,"Noto Sans KR",sans-serif;border-radius:5px;padding:1px 5px;background:rgba(255,255,255,.75);color:#6b625c;border:1px solid rgba(0,0,0,.15);cursor:pointer}
+.ev .ck>span.on{background:#0b8a4a;color:#fff;border-color:#0b8a4a}
+.ev .ck>span.due{background:#c62828;color:#fff;border-color:#c62828}
 .ckb{display:flex;gap:6px;flex-wrap:wrap}.ckb button{min-height:42px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-weight:800;padding:0 12px}
 .ckb button[aria-pressed=true]{background:#0b8a4a;border-color:#0b8a4a;color:#fff}
 #due{font-weight:800;border-radius:10px;padding:6px 10px;background:#c62828;color:#fff;border:0}#due.zero{background:var(--soft);color:var(--ok)}
@@ -208,19 +212,31 @@ function ended(d,e){const t=kd(new Date());if(d<t)return true;if(d>t)return fals
 const needCk=e=>e.k==='cls'&&!e.off&&e.c['TYPE']!=='일정'&&studs(e.c['학생']).length>0;
 function dueList(){return events().filter(e=>needCk(e)&&ended(e.d,e.e)&&CK.some(k=>!ckOn(e.c.id,e.d,k[0]))).sort((a,b)=>(a.d+a.s).localeCompare(b.d+b.s));}
 function flagged(){const t=D.issues.filter(i=>i['완료']!=='Y').map(i=>i['내용']).join('\n');return n=>n.length>=2&&t.includes(n);}
+/* 글자가 칸 밖으로 잘리지 않게: 칸마다 f1~f3으로 줄여 보고, 그래도 안 들어가는 수업이 있으면 30분 높이(--H)를 키움 */
+const H0=34,HMAX=56;
+function fit(){
+ const all=[...$('grid').querySelectorAll('.ev')].filter(e=>e.offsetParent),root=document.documentElement.style;
+ for(let H=H0;H<=HMAX;H+=2){root.setProperty('--H',H+'px');let left=all;all.forEach(e=>e.classList.remove('f1','f2','f3'));
+  for(let k=0;k<4&&left.length;k++){if(k)left.forEach(e=>e.classList.add('f'+k));left=left.filter(e=>e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1);}
+  if(!left.some(e=>!e.classList.contains('off')))break;}
+}
+let fitT;window.addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(()=>{if(D)fit();},120);});
+if(document.fonts)document.fonts.ready.then(()=>{if(D)fit();});
 function render(){
  const today=kd(new Date());$('wk').textContent=md(W)+' ~ '+md(dAdd(W,5));
- const H=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--H'))||34,pp=H/30;
+ const px=m=>'calc(var(--H)*'+(m/30)+')';  // 분 → 높이. --H(30분 높이)는 fit()이 정함
  const evs=events(),fl=flagged();
  let h='<div class="gh corner"></div>'+DAYS.map((_,i)=>{const d=dAdd(W,i);return '<div class="gh'+(d===today?' today':'')+(i===selDay?' sel':'')+'">'+DK[i]+'<small>'+md(d)+'</small></div>';}).join('');
  h+='<div class="tcol">'+Array.from({length:(T1-T0)/30},(_,k)=>{const m=T0+k*30;return '<div>'+(m%60?'':String(m/60).padStart(2,'0')+':00')+'</div>';}).join('')+'</div>';
  DAYS.forEach((_,i)=>{const d=dAdd(W,i);const list=evs.filter(e=>e.d===d&&mins(e.s)!=null).map(e=>Object.assign(e,{a:mins(e.s),b:Math.max(mins(e.e)||mins(e.s)+60,mins(e.s)+30)})).sort((x,y)=>x.a-y.a||y.b-x.b);
   // 겹치면 나란히
-  const lanes=[];list.forEach(e=>{let l=lanes.findIndex(z=>z<=e.a);if(l<0){l=lanes.length;lanes.push(0);}lanes[l]=e.b;e.l=l;});
-  list.forEach(e=>{e.n=1;list.forEach(f=>{if(f!==e&&f.a<e.b&&e.a<f.b)e.n=Math.max(e.n,Math.max(e.l,f.l)+1);});});
-  h+='<div class="day'+(d===today?' today':'')+(i===selDay?' sel':'')+'" style="height:'+((T1-T0)*pp)+'px">';
-  list.forEach((e,ix)=>{const top=(e.a-T0)*pp,ht=Math.max((e.b-e.a)*pp-3,24),w=100/e.n;
-   const pos='top:'+top+'px;height:'+ht+'px;left:calc('+(e.l*w)+'% + 3px);right:auto;width:calc('+w+'% - 6px)';
+  // 서로 이어져 겹치는 것끼리 한 묶음. 휴강만 있는 줄은 좁게 해서 실제 수업 칸을 넓힘
+  const groups=[];let end=-1;list.forEach(e=>{if(e.a>=end)groups.push([]);groups[groups.length-1].push(e);end=Math.max(end,e.b);});
+  groups.forEach(g=>{const lanes=[];g.forEach(e=>{let l=lanes.findIndex(z=>z.end<=e.a);if(l<0){l=lanes.length;lanes.push({w:.6});}lanes[l].end=e.b;if(!e.off)lanes[l].w=1;e.l=l;});
+   const sum=lanes.reduce((n,z)=>n+z.w,0);g.forEach(e=>{e.x=lanes.slice(0,e.l).reduce((n,z)=>n+z.w,0)/sum*100;e.w=lanes[e.l].w/sum*100;});});
+  h+='<div class="day'+(d===today?' today':'')+(i===selDay?' sel':'')+'" style="height:'+px(T1-T0)+'">';
+  list.forEach((e,ix)=>{
+   const pos='top:'+px(e.a-T0)+';height:calc('+px(e.b-e.a)+' - 3px);left:calc('+e.x+'% + 3px);right:auto;width:calc('+e.w+'% - 6px)';
    if(e.k==='gym'&&e.off){h+='<div class="ev gym closed" style="'+pos+'"><span class="tm">'+esc(e.s)+'-'+esc(e.e)+'</span><span class="nm">패치톡 '+GN(e.sl.id)+' · 쉬는 날</span><span class="sb">'+(e.d.slice(5)==='01-01'?'신정 · ':'')+'패치톡 없음</span></div>';return;}
    if(e.k==='gym'){const ins=e.ppl.filter(p=>p.st==='신청'),ws=e.ppl.filter(p=>p.st==='대기');
     h+='<button type="button" class="ev gym" style="'+pos+'" data-g="'+d+'|'+e.sl.id+'"><span class="tm">'+esc(e.s)+'-'+esc(e.e)+'</span><span class="nm">패치톡 '+GN(e.sl.id)+' · '+ins.length+'/'+D.gymCfg.cap+(ws.length?' · 대기 '+ws.length:'')+'</span>'+(e.sl.lv?'<span class="sb">'+esc(e.sl.lv)+'</span>':'')+(D.gymCfg.live?'':'<span class="sb">신청 12/25 18시 오픈</span>')+'<span class="ch">'+ins.map(p=>'<i>'+esc(p.n)+'</i>').join('')+'</span></button>';return;}
@@ -229,10 +245,10 @@ function render(){
    const memo=att.some(a=>a['메모'])||c['메모'];
    const tip=(c['TYPE']?c['TYPE']+' · ':'')+e.s+'-'+e.e+' '+c['반']+(c['제목']?' ('+c['제목']+')':'')+(ss.length?' · '+ss.join(', '):'')+(c['메모']?' · 📝 '+c['메모']:'');
    h+='<button type="button" title="'+esc(tip)+'" class="ev'+(e.off?' off':'')+(e.mv?' mv':'')+(e.k==='add'?' add':'')+'" style="--c:'+color(c)+';'+pos+'" data-'+(e.k==='add'?'x="'+esc(e.x.id):'c="'+esc(c.id)+'|'+d)+'">'+
-    (memo?'<span class="flag" title="메모 있음">📝</span>':'')+'<span class="tm">'+(c['TYPE']&&c['TYPE']!=='일정'?esc(c['TYPE'])+' · ':'')+esc(e.s)+'-'+esc(e.e)+(e.mv?' (옮김)':'')+'</span><span class="nm">'+esc(c['반'])+'</span>'+(c['제목']?'<span class="sb">'+esc(c['제목'])+'</span>':'')+(note&&note['메모']?'<span class="sb" style="opacity:1;font-weight:700">📖 '+esc(note['메모'])+'</span>':'')+'<span class="ch">'+chips+'</span>'+(needCk(e)?'<span class="ck">'+CK.map(k=>{const on=ckOn(c.id,d,k[0]);return '<span data-ck="'+esc(c.id)+'|'+d+'|'+k[0]+'" class="'+(on?'on':ended(d,e.e)?'due':'')+'" title="'+k[2]+(on?' ✓ (누르면 취소)':' (누르면 체크)')+'">'+(on?'✓':'')+k[1]+'</span>';}).join('')+'</span>':'')+'</button>';});
-  if(d===today){const nm=(()=>{const t=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Seoul',hour12:false});return mins(t);})();if(nm>=T0&&nm<=T1)h+='<div class="now" style="top:'+((nm-T0)*pp)+'px"></div>';}
+    '<span class="hd">'+(memo?'<span class="flag" title="메모 있음">📝</span>':'')+'<span class="tm">'+(c['TYPE']&&c['TYPE']!=='일정'?'<span class="ty">'+esc(c['TYPE'])+' · </span>':'')+esc(e.s)+'-'+esc(e.e)+(e.mv?'<span class="mvt"> (옮김)</span>':'')+'</span><span class="nm">'+esc(c['반'])+'</span>'+(c['제목']?'<span class="sb">'+esc(c['제목'])+'</span>':'')+(note&&note['메모']?'<span class="sb" style="opacity:1;font-weight:700">📖 '+esc(note['메모'])+'</span>':'')+'</span><span class="ch">'+chips+(needCk(e)?'<span class="ck">'+CK.map(k=>{const on=ckOn(c.id,d,k[0]);return '<span data-ck="'+esc(c.id)+'|'+d+'|'+k[0]+'" class="'+(on?'on':ended(d,e.e)?'due':'')+'" title="'+k[2]+(on?' ✓ (누르면 취소)':' (누르면 체크)')+'">'+(on?'✓':'')+k[1].charAt(0)+'<span class="w">'+k[1].slice(1)+'</span></span>';}).join('')+'</span>':'')+'</span></button>';});
+  if(d===today){const nm=(()=>{const t=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Seoul',hour12:false});return mins(t);})();if(nm>=T0&&nm<=T1)h+='<div class="now" style="top:'+px(nm-T0)+'"></div>';}
   h+='</div>';});
- $('grid').innerHTML=h;
+ $('grid').innerHTML=h;fit();
  const du=dueList();$('due').hidden=false;$('due').className=du.length?'':'zero';$('due').textContent=du.length?'체크 남음 '+du.length:'✓ 체크 끝';
  $('mtabs').innerHTML=DAYS.map((_,i)=>'<button type="button" class="btn" data-day="'+i+'" aria-pressed="'+(i===selDay)+'">'+DK[i]+' '+md(dAdd(W,i))+'</button>').join('');
  renderIss();
