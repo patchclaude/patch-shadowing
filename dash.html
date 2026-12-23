@@ -92,7 +92,7 @@ tr.rest td{background:light-dark(#fff4f6,#2a1418)}
  <div class="kpi" id="kpi"></div>
  <h2>패치톡 신청 현황 <span class="sub">타임별 신청자 · 정원·마감 규칙은 서버 GYM에서</span></h2><div id="gym"><p class="none">불러오는 중…</p></div>
  <h2>패치톡 타임별 레벨 <span class="sub">학생 신청 화면에 표시만 돼요. 신청은 막지 않아요</span></h2><p class="sub">칸을 누르면 고를 수 있고 직접 적어도 돼요. 비워 두면 ‘레벨 곧 안내’로 보여요.</p><div id="gymLv"><p class="none">불러오는 중…</p></div><datalist id="lvOpt"><option value="초급"><option value="초중급"><option value="중급"><option value="초급·초중급"><option value="초중급·중급"><option value="모든 레벨"></datalist>
- <h2 id="hMem">패치톡 멤버십 <span class="sub">12/29~1월은 모두 5번 무료 · 2월부터 BLACK 월 5번, BASIC 1회 2만 원</span></h2><p class="sub">BASIC/BLACK은 <b>2월 패치톡부터</b> 적용돼요. 2월에 BLACK을 원하는 학생만 BLACK으로 눌러 주세요. 결석하거나 공휴일로 정규 수업이 빠진 학생, 2만 원을 입금한 BASIC 학생에게는 그 달 칸의 +1을 눌러 1회권을 주세요. 그러면 학생이 직접 신청할 수 있어요. 위 ‘학생 넣기’로 원장님이 직접 넣을 때는 횟수 제한이 없어요.</p><div class="scroll" id="mem"><p class="none">불러오는 중…</p></div>
+ <h2 id="hMem">패치톡 멤버십 <span class="sub" id="memN"></span></h2><p class="sub">BASIC/BLACK은 <b>2월 패치톡부터</b> 적용돼요. 2월에 BLACK을 원하는 학생만 BLACK으로 눌러 주세요. 결석하거나 공휴일로 정규 수업이 빠진 학생, 2만 원을 입금한 BASIC 학생에게는 그 달 칸의 +1을 눌러 1회권을 주세요. 그러면 학생이 직접 신청할 수 있어요. 위 ‘학생 넣기’로 원장님이 직접 넣을 때는 횟수 제한이 없어요.</p><div class="scroll" id="mem"><p class="none">불러오는 중…</p></div>
  <h2>학생 오류 보고 <span id="repCnt"></span> <span class="sub">접수 → 처리 중 → 해결. 처리 내용을 적어 두면 여기 남아요(최근 두 달)</span></h2><div class="scroll" id="reps"></div>
  <h2 id="hWeek">주간 리포트 <span class="sub">원장님만 보는 화면이에요</span></h2>
  <p class="wknav"><button type="button" id="wkPrev">◀ 지난주</button> <b id="wkRange"></b> <button type="button" id="wkNext">다음 주 ▶</button> <span class="sub">노란 점 = 그날 공부함 · 받아쓰기/미믹킹 = 그 주에 새로 끝낸 문장 수</span></p>
@@ -204,13 +204,14 @@ async function loadGym(){let j;try{j=await post({a:'gymDash',k:KEY});}catch(e){$
   return '<div class="gs'+(x.past?' past':'')+'"><h3>'+GN(x.s)+md(x.d)+'('+DOW[new Date(x.d+'T12:00:00Z').getUTCDay()]+') '+esc(x.t)+' <span class="sub">'+ins.length+'/'+cap+'명'+(ws.length?' · 대기 '+ws.length:'')+(x.closed&&!x.past?' · 마감(확정)':'')+'</span></h3>'+
   (x.ppl.length?'<ul>'+x.ppl.map(p=>'<li><b>'+esc(p.n)+'</b> <span class="sub">'+esc(p.c)+'</span> '+(p.st==='대기'?'<span class="tag wait">대기</span>':'')+(x.past?'':' <button data-gx="'+x.d+'|'+x.s+'" data-c="'+esc(p.c)+'" data-n="'+esc(p.n)+'">빼기</button>')+'</li>').join('')+'</ul>':'<p class="none">아직 신청 없음</p>')+
   (x.past?'':'<select data-gi="'+x.d+'|'+x.s+'" aria-label="'+md(x.d)+' '+esc(x.t)+'에 학생 넣기">'+opts+'</select>')+'</div>';};
- $('gym').innerHTML=(up.length?up.map(card).join(''):'<p class="none">열린 날짜가 아직 없어요. '+esc(j.cfg.start)+' 주부터 시작, 2주 전부터 신청이 열려요.</p>')+(past.length?'<h3 class="sub">지난 타임</h3>'+past.map(card).join(''):'');}
+ $('gym').innerHTML=(up.length?up.map(card).join(''):'<p class="none">열린 날짜가 아직 없어요. '+esc(j.cfg.start)+' 주부터 시작해요. 매달 25일 저녁 6시에 다음 달이 열려요.</p>')+(past.length?'<h3 class="sub">지난 타임</h3>'+past.map(card).join(''):'');}
 /* 패치톡 타임별 레벨(원장님 12-22): 표시만, 신청은 안 막음 */
 function renderLv(sl){$('gymLv').innerHTML=sl.map((s,i)=>'<form data-lv="'+esc(s.id)+'"><label for="lv'+i+'">패치톡 '+(i+1)+'<br><span class="sub">'+DOW[s.dow]+' '+esc(s.t)+'</span></label><input id="lv'+i+'" maxlength="20" list="lvOpt" placeholder="레벨 곧 안내" value="'+esc(s.lv||'')+'"><button>저장</button></form>').join('');}
 $('gymLv').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,v=f.querySelector('input').value.trim();
  await act(f.querySelector('button'),()=>post({a:'gymLevel',k:KEY,s:f.dataset.lv,lv:v}),'타임 레벨을 '+(v?'‘'+v+'’(으)로 저장했어요':'비웠어요'),'레벨 저장');});
 /* 패치톡 멤버십: BASIC/BLACK 바꾸기 + 결석·공휴일 추가 횟수 */
 function renderMem(j){if(!j.ok||!j.mem){$('mem').innerHTML='<p class="none">서버 업데이트 뒤에 보여요.</p>';return;}
+ $('memN').textContent='12/29~1월은 모두 '+j.cfg.n+'번 무료 · 2월부터 BLACK 월 '+j.cfg.n+'번, BASIC 1회 2만 원';
  const M=j.mem.slice().sort((a,b)=>String(a.c+a.n).localeCompare(String(b.c+b.n),'ko'));
  // 달마다 '쓴 횟수 / 전체 횟수' + 추가 주기
  const mo=(s,x,i,at)=>{const m=j.yms[i],lb=esc(s.n)+' '+Number(m.slice(5))+'월 1회권 ',t=x.q+x.ex,bt=(k,l,w)=>' <button type="button" data-ex="'+k+'" data-ym="'+m+'"'+at+' aria-label="'+lb+w+'">'+l+'</button>';

@@ -143,7 +143,7 @@ const GN=s=>{const i=((D&&D.cfg&&D.cfg.slots)||[]).findIndex(x=>x.id===s);return
 const LV=s=>{const x=((D&&D.cfg&&D.cfg.slots)||[]).find(x=>x.id===s);return x&&x.lv?'<span class="lv">'+esc(x.lv)+'</span>':'<span class="lv no">레벨 곧 안내</span>';};
 function rules(cfg){
  const lines=cfg.slots.map((s,i)=>(i+1)+'번 '+DOW[s.dow]+' '+s.t+(s.lv?' ('+s.lv+')':'')).join(' · ');
- $('rules').innerHTML=['<b>'+esc(lines)+'</b>','한 타임 '+cfg.cap+'명까지, 차면 대기 신청','대화는 타임마다 표시된 레벨에 맞춰 진행돼요'+(cfg.slots.some(s=>!s.lv)?' (레벨은 곧 안내해요)':''),'신청·취소는 전날 밤 '+esc(cfg.cut)+'까지','1월 날짜는 처음부터 모두 예약할 수 있어요. 2월부터는 2주 앞 날짜까지 열려요','첫 패치톡 '+md(GYM_FIRST)+(offs(cfg).filter(o=>o>=GYM_FIRST).length?' · '+offs(cfg).filter(o=>o>=GYM_FIRST).map(md).join(', ')+'은 쉬어요':''),'<b>🎁 1월까지 모두 BLACK! 패치톡 5회 무료</b> (12월 29일 포함)','2월부터 BLACK(월 +4만 원)은 패치톡 월 5회, BASIC은 원하는 날 1회 2만 원','2월에 따로 신청하지 않으면 지금 그대로 BASIC이에요','결석하거나 공휴일로 정규 수업이 빠지면 그 달에 쓰는 패치톡 1회권을 드려요','남은 횟수는 다음 달로 넘어가지 않아요'].map(x=>'<li>'+x+'</li>').join('');
+ $('rules').innerHTML=['<b>'+esc(lines)+'</b>','한 타임 '+cfg.cap+'명까지, 차면 대기 신청','대화는 타임마다 표시된 레벨에 맞춰 진행돼요'+(cfg.slots.some(s=>!s.lv)?' (레벨은 곧 안내해요)':''),'신청·취소는 전날 밤 '+esc(cfg.cut)+'까지','12월 29일부터 1월 말까지 모든 날짜를 바로 예약할 수 있어요','매달 25일 저녁 6시에 다음 달 신청이 한 번에 열려요 (2월은 1월 25일)','첫 패치톡 '+md(GYM_FIRST)+(offs(cfg).filter(o=>o>=GYM_FIRST).length?' · '+offs(cfg).filter(o=>o>=GYM_FIRST).map(md).join(', ')+'은 쉬어요':''),'<b>🎁 1월까지 모두 BLACK! 패치톡 '+cfg.n+'회 무료</b> (12월 29일 포함)','2월부터 BLACK(월 +4만 원)은 패치톡 월 '+cfg.n+'회, BASIC은 원하는 날 1회 2만 원','2월에 따로 신청하지 않으면 지금 그대로 BASIC이에요','결석하거나 공휴일로 정규 수업이 빠지면 그 달에 쓰는 패치톡 1회권을 드려요','남은 횟수는 다음 달로 넘어가지 않아요'].map(x=>'<li>'+x+'</li>').join('');
 }
 // 달별 횟수 한 줄. 2월부터 BASIC은 기본 횟수가 없음(1회권이 있으면 그만큼)
 const cnt=x=>x.q+x.ex?(x.q+x.ex)+'번 중 '+x.used+'번 신청':'BASIC은 1회 2만 원';
@@ -159,12 +159,12 @@ function render(){
  $('mine').innerHTML=mine.length?mine.map(s=>(s.me==='신청'?'<b>✓</b> ':'⏳ ')+md(s.d)+' '+GN(s.s)+' ('+esc(s.t)+')'+(s.me==='대기'?' · 대기 '+s.pos+'번':'')).join('<br>'):'<span class="sub">아직 신청한 날이 없어요.</span>';
  if(D.months){const jan=D.today<'2027-02-01',bk=jan||D.plan==='BLACK';
   $('plan').hidden=false;$('plan').innerHTML='<b class="pb'+(bk?' bk':'')+'">'+(bk?'BLACK':'BASIC')+'</b>'+
-   (jan?'1월까지 모두 BLACK! 패치톡 5회를 무료로 체험하세요.':bk?'패치톡을 한 달에 5번 쓸 수 있어요.':'패치톡은 원하는 날 1회 2만 원이에요. BLACK(월 +4만 원)으로 바꾸면 한 달에 5번 쓸 수 있어요.')+' 대기도 1번으로 세요.'+
+   (jan?'1월까지 모두 BLACK! 패치톡 '+cfg.n+'회를 무료로 체험하세요.':bk?'패치톡을 한 달에 '+cfg.n+'번 쓸 수 있어요.':'패치톡은 원하는 날 1회 2만 원이에요. BLACK(월 +4만 원)으로 바꾸면 한 달에 '+cfg.n+'번 쓸 수 있어요.')+' 대기도 1번으로 세요.'+
    '<div class="mos">'+Object.keys(D.months).sort().map(m=>{const x=D.months[m],t=x.q+x.ex,full=t>0&&x.used>=t;
-    return '<div class="mo'+(full?' full':'')+'"><b>'+ml(m,x)+'</b> <strong>'+cnt(x)+'</strong><span>'+(!t?'BLACK은 월 5번':full?'다 썼어요':(t-x.used)+'번 남음')+(x.ex>0?' · 🎁 1회권 '+x.ex+'장 포함':'')+'</span></div>';}).join('')+'</div>';}
+    return '<div class="mo'+(full?' full':'')+'"><b>'+ml(m,x)+'</b> <strong>'+cnt(x)+'</strong><span>'+(!t?'BLACK은 월 '+cfg.n+'번':full?'다 썼어요':(t-x.used)+'번 남음')+(x.ex>0?' · 🎁 1회권 '+x.ex+'장 포함':'')+'</span></div>';}).join('')+'</div>';}
  let wk='';
  if(!D.slots.length){
-  const open=cfg.open?cfg.open.slice(0,10):addDay(cfg.start,-cfg.ahead);
+  const open=cfg.open.slice(0,10);
   $('days').innerHTML='<div class="box">'+(D.today<GYM_FIRST?'첫 패치톡은 <b>'+md(GYM_FIRST)+'</b>이에요.<br>신청은 <b>'+md(open)+' 저녁 6시</b>부터 열려요.':'지금은 열린 날짜가 없어요.')+'</div>';
  }else{
   const by={};D.slots.forEach(s=>(by[s.d]=by[s.d]||[]).push(s));
@@ -201,7 +201,7 @@ function who(){return U.m?{k:KEY,plan:TP}:{c:U.c,n:U.n,t:U.t};}
 function need(k){
  $('app').hidden=true;$('need').hidden=false;say('');
  if(k==='key'){$('need').innerHTML='<b>원장님 열쇠 번호</b>(현황판과 같은 숫자 4자리)를 넣으면 점검할 수 있어요.<div id="k4box" style="display:flex;flex-direction:column;align-items:center"></div>';k4($('k4box'),k=>{KEY=k;start();});return;}
- if(k==='soon'){$('need').innerHTML='<b style="font-size:18px">💬 12월 25일(금) 저녁 6시 신청 오픈</b><br><br>패치톡은 12월 29일(화)부터 문을 열어요.<br>신청은 12월 25일(금) 저녁 6시부터 할 수 있어요!<br>1월 1일(금)은 쉬고, 1월 5일 주부터 본격 시작해요.<br><b>🎁 1월까지 모두 BLACK! 패치톡 5회 무료</b> (12월 29일 포함)<br><br><a href="index.html">◀ 쉐도잉 미션으로</a>';return;}
+ if(k==='soon'){$('need').innerHTML='<b style="font-size:18px">💬 12월 25일(금) 저녁 6시 신청 오픈</b><br><br>패치톡은 12월 29일(화)부터 문을 열어요.<br>신청은 12월 25일(금) 저녁 6시부터 할 수 있어요!<br>1월 1일(금)은 쉬고, 1월 5일 주부터 본격 시작해요.<br><b>🎁 1월까지 모두 BLACK! 패치톡 '+D.cfg.n+'회 무료</b> (12월 29일 포함)<br><br><a href="index.html">◀ 쉐도잉 미션으로</a>';return;}
  $('need').innerHTML='패치톡은 쉐도잉 미션 계정으로 신청해요.<br><br><a href="index.html">로그인하러 가기 ▶</a>';
 }
 document.addEventListener('click',e=>{
