@@ -252,6 +252,19 @@ addEventListener('pageshow',()=>{const d=document.getElementById('pbusy');if(d)d
  <p class="rmsg" id="rptMsg" role="status"></p>
  <button class="big" id="rptSend" type="button">보내기</button><button class="rx" id="rptX" type="button">닫기</button>
 </div></div>
+<div class="ovl" id="me" role="dialog" aria-modal="true" aria-labelledby="meT"><div class="rbox">
+ <h2 id="meT">내 정보</h2><p class="sub" id="meWho" style="text-align:center;margin:0"></p>
+ <form id="meF" autocomplete="off" novalidate>
+  <span class="step" style="margin-top:14px">비밀번호 바꾸기</span>
+  <label for="mp0">지금 비밀번호</label><input type="password" id="mp0" inputmode="numeric" maxlength="4" autocomplete="off">
+  <label for="mp1">새 비밀번호 (숫자 4자리)</label><input type="password" id="mp1" inputmode="numeric" maxlength="4" autocomplete="off">
+  <label for="mp2">새 비밀번호 한 번 더</label><input type="password" id="mp2" inputmode="numeric" maxlength="4" autocomplete="off">
+  <p class="msg" id="meMsg" role="status"></p>
+  <button class="big" id="meGo" type="submit" style="margin-top:4px">비밀번호 바꾸기</button>
+ </form>
+ <button class="rx" id="meX" type="button">닫기</button>
+ <p class="sub" style="font-size:13px;margin:10px 0 0">지금 비밀번호가 생각나지 않으면 원장님께 말씀해 주세요.</p>
+</div></div>
 <p class="foot">PATCH YOUR ENGLISH · CHANGE YOUR STORY</p>
 </div>
 <script>
@@ -402,11 +415,28 @@ function goHashEp(){const m=location.hash.match(/ep=([\w-]+)/);if(!m)return fals
  for(const d of DRAMAS){const e=d.items.find(x=>x.ep===ep);if(!e)continue;if((e.soon&&!(U&&U.m))||partLock(e)){try{sessionStorage.setItem('patch-dr',d.id);}catch(_){}return false;}(window.patchLoading&&patchLoading()),location.href=e.href;return true;}return false;}
 function unlockByDate(){const now=Date.now();for(const d of DRAMAS)for(const e of d.items)if(e.soon&&e.at&&now>=Date.parse(e.at))delete e.soon;}
 function showMain(){unlockByDate();grantParts();if(goHashEp())return;gymBtn();wrBtn();{let nx=null;try{nx=sessionStorage.getItem('patch-next');sessionStorage.removeItem('patch-next');}catch(_){}if(nx==='hb-t01.html'){location.href=nx;return;}}document.body.classList.add('in');$('mtStudy').onclick=()=>setView('study');$('mtRec').onclick=()=>setView('rec');$('auth').hidden=true;$('who').hidden=false;
- $('who').innerHTML=(U.m?'수업용 · <b>master</b><br><small>기록 안 남음</small><br>':esc(U.c)+' · <b>'+esc(U.n)+'</b><br>')+'<button type="button" id="out">로그아웃</button>';$('out').onclick=logout;
+ $('who').innerHTML=(U.m?'수업용 · <b>master</b><br><small>기록 안 남음</small><br>':esc(U.c)+' · <b>'+esc(U.n)+'</b><br><button type="button" id="meOpen">내 정보</button> ')+'<button type="button" id="out">로그아웃</button>';$('out').onclick=logout;if(!U.m)$('meOpen').onclick=openMe;
  $('dramas').innerHTML=DRAMAS.map(d=>'<button class="dr" type="button" data-c="'+(d.c||'p')+'" data-id="'+d.id+'">'+(d.img?'<img class="th" src="'+d.img+'" alt="" loading="lazy">':'')+'<span class="tx"><b>'+esc(d.show)+' <small>'+esc(d.en)+'</small></b><span class="d">'+esc(d.d)+' · '+d.items.length+'개 회차</span></span></button>').join('');
  document.querySelectorAll('button.dr').forEach(b=>b.onclick=()=>pickDr(b.dataset.id));
  let last=null,vw=null;try{last=sessionStorage.getItem('patch-dr');vw=sessionStorage.getItem('patch-view');}catch(_){}if(last&&DRAMAS.some(d=>d.id===last))pickDr(last);setView(vw==='rec'?'rec':'study');
  let hm=null;try{hm=sessionStorage.getItem('patch-home');}catch(_){}if(hm==='mim')openMim();else showMenu();}  // 회차에서 돌아오면 미믹킹 화면 그대로
+/* ---------- 내 정보: 학생이 직접 비밀번호 바꾸기(12-24 원장님) ---------- */
+function meSay(t,cls){$('meMsg').textContent=t;$('meMsg').className='msg '+(cls||'');}
+function openMe(){$('meF').reset();meSay('');$('meGo').disabled=false;$('meWho').textContent=U.c+' · '+U.n;$('me').classList.add('show');$('mp0').focus();}
+function closeMe(){$('me').classList.remove('show');$('meF').reset();const b=$('meOpen');if(b)b.focus();}
+$('meX').onclick=closeMe;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('me').classList.contains('show'))closeMe();});
+$('meF').addEventListener('submit',async e=>{e.preventDefault();if($('meGo').disabled)return;const p=$('mp0').value,np=$('mp1').value;const bad=(id,t)=>{meSay(t,'bad');$(id).focus();$(id).select();};
+ if(!/^\d{4}$/.test(p))return bad('mp0','지금 비밀번호 숫자 4자리를 넣어 주세요');
+ if(!/^\d{4}$/.test(np))return bad('mp1','새 비밀번호는 숫자 4자리예요');
+ if($('mp2').value!==np)return bad('mp2','새 비밀번호 두 개가 달라요');
+ if(np===p)return bad('mp1','지금과 다른 번호로 정해 주세요');
+ $('meGo').disabled=true;meSay('잠깐만요…');
+ try{const j=await post({a:'changepin',c:U.c,n:U.n,t:U.t,p:p,np:np});
+  if(j.ok){$('meF').reset();meSay('바꿨어요! 다음 로그인부터 새 비밀번호를 쓰세요','ok');$('meX').focus();$('meGo').disabled=false;return;}
+  $('meGo').disabled=false;if(j.err==='login'){closeMe();logout();return;}
+  if(j.f)bad(j.f==='p'?'mp0':'mp1',j.err);else meSay('못 바꿨어요. 잠시 뒤 다시 해 주세요','bad');}
+ catch(_){$('meGo').disabled=false;meSay('인터넷 연결을 확인하고 다시 해 주세요','bad');}});
 /* ---------- 오류 보고 (앱 전체) ---------- */
 let rptKind='';
 function openRpt(){rptKind='';document.querySelectorAll('#rptK button').forEach(b=>b.setAttribute('aria-pressed','false'));$('rptM').value='';$('rptMsg').textContent='';$('rptSend').disabled=false;$('rpt').classList.add('show');$('rptK').querySelector('button').focus();}
