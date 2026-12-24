@@ -167,7 +167,7 @@ async function load(){$('kmsg').textContent='불러오는 중…';let j;try{j=aw
  const today=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,10);
  const week=new Date(Date.now()-7*864e5).toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,10);
  const act7=new Set(P.filter(p=>p.last.slice(0,10)>=week).map(p=>p.c+'|'+p.n)).size;
- const clr=P.filter(p=>{const [a,b]=frac(p.m);return b&&a>=b;}).length;
+ const clr=P.filter(p=>{if(p.clr!=null)return p.clr;const [a,b]=frac(p.m);return b&&a>=b;}).length; /* clr = 서버 epClr_ (DDD 퀴즈까지) */
  {const nw=S.filter(s=>s.s==='대기').length,kp=(go,t,n,hot)=>'<div data-go="'+go+'" role="button" tabindex="0"'+(hot?' class="hot"':'')+' aria-label="'+t+' '+n+', 누르면 그 목록으로 가요">'+t+'<b>'+n+'</b><small>눌러서 보기 ▾</small></div>';
  $('kpi').innerHTML=kp('hCls','승인된 학생',appr.length)+kp('hWait','승인 대기',nw,nw>0)+kp('hWeek','최근 7일 학습',act7)+kp('hCls','회차 클리어',clr);}
  const W=S.filter(s=>s.s==='대기');
@@ -176,9 +176,9 @@ async function load(){$('kmsg').textContent='불러오는 중…';let j;try{j=aw
  $('classes').innerHTML=Object.keys(byC).sort().map(c=>{const rows=[];byC[c].sort((a,b)=>String(a.n).localeCompare(b.n,'ko')).forEach(s=>{const ps=P.filter(p=>p.c===s.c&&p.n===s.n);
    const head='<td><b>'+esc(s.n)+'</b> '+(s.s!=='승인'?tag(s.s):'')+'</td>';
    const tools='<td><input class="pin" placeholder="새 4자리" maxlength="4" inputmode="numeric" data-c="'+esc(s.c)+'" data-n="'+esc(s.n)+'"> <button data-pin="1">비번 바꾸기</button> '+mvBox(s)+(s.s!=='승인'?' <button class="y" data-ap="승인" data-c="'+esc(s.c)+'" data-n="'+esc(s.n)+'">승인</button>':' <button class="n" data-ap="대기" data-c="'+esc(s.c)+'" data-n="'+esc(s.n)+'">막기</button>')+'</td>';
-   if(!ps.length)rows.push('<tr>'+head+'<td colspan="7" class="none">아직 시작 안 함'+(s.last?' · 마지막 접속 '+esc(s.last):'')+'</td>'+tools+'</tr>');
-   else ps.forEach((p,k)=>rows.push('<tr>'+(k?'<td></td>':head)+'<td>'+esc(epName(p.ep))+'</td><td>'+esc(p.lv)+'</td><td class="num">'+bar(p.d)+'</td><td class="num">'+bar(p.m)+'</td><td class="num">'+esc(p.avg)+'</td><td class="num">'+esc(p.rv)+' / '+esc(p.tries)+'</td><td class="num">'+esc(p.last)+'</td>'+(k?'<td></td>':tools)+'</tr>'));});
-  return '<h3>'+esc(c)+' <span class="sub">'+byC[c].length+'명</span></h3><div class="scroll"><table><tr><th>이름</th><th>회차</th><th>레벨</th><th>딕테이션</th><th>미믹킹</th><th>평균 점수</th><th>답 보기 / 도전</th><th>마지막 학습</th><th>관리</th></tr>'+rows.join('')+'</table></div>';}).join('')||'<p class="none">아직 가입한 학생이 없어요.</p>';
+   if(!ps.length)rows.push('<tr>'+head+'<td colspan="8" class="none">아직 시작 안 함'+(s.last?' · 마지막 접속 '+esc(s.last):'')+'</td>'+tools+'</tr>');
+   else ps.forEach((p,k)=>rows.push('<tr>'+(k?'<td></td>':head)+'<td>'+esc(epName(p.ep))+'</td><td>'+esc(p.lv)+'</td><td class="num">'+bar(p.d)+'</td><td class="num">'+bar(p.m)+'</td><td class="num">'+(p.q?bar(p.q):'-')+(p.clr?' <b>완료 ✓</b>':'')+'</td><td class="num">'+esc(p.avg)+'</td><td class="num">'+esc(p.rv)+' / '+esc(p.tries)+'</td><td class="num">'+esc(p.last)+'</td>'+(k?'<td></td>':tools)+'</tr>'));});
+  return '<h3>'+esc(c)+' <span class="sub">'+byC[c].length+'명</span></h3><div class="scroll"><table><tr><th>이름</th><th>회차</th><th>레벨</th><th>딕테이션</th><th>미믹킹</th><th>DDD · 회차</th><th>평균 점수</th><th>답 보기 / 도전</th><th>마지막 학습</th><th>관리</th></tr>'+rows.join('')+'</table></div>';}).join('')||'<p class="none">아직 가입한 학생이 없어요.</p>';
  $('weak').innerHTML=j.weak.length?'<table><tr><th>회차</th><th>문장</th><th>답 보기</th><th>80점 못 넘음</th><th>학생 수</th></tr>'+j.weak.map(w=>'<tr><td>'+esc(epName(w.ep))+'</td><td>'+w.i+'. '+esc((LINES[w.ep]&&LINES[w.ep].l[w.i-1])||'')+'</td><td class="num">'+w.rv+'</td><td class="num">'+w.fail+'</td><td class="num">'+w.stu+'</td></tr>').join('')+'</table>':'<p class="none">아직 기록이 없어요.</p>';}
 /* 버튼 눌림 표시: 처리 중 → ✓ 완료 / ✕ 실패 + 아래 알림 */
 function toast(t,ok){const d=document.createElement('div');d.className=ok?'ok':'err';d.textContent=t;$('toast').appendChild(d);setTimeout(()=>d.remove(),ok?3500:6000);}

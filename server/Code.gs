@@ -79,7 +79,7 @@ const API={
     addLog_(ss_(),u,ep,[e]);try{notifyReport_(u,ep,[e]);}catch(x){}return {ok:true};},
   dash:function(b){if(String(b.k)!==P.getProperty('TEACHER_KEY'))return {ok:false,err:'key'};const ss=ss_();
     const stu=ss.getSheetByName('학생').getDataRange().getValues().slice(1).map(r=>({c:r[0],n:r[1],s:r[2],j:String(r[3]),a:String(r[4]),last:String(r[5]),memo:r[6],plan:plan_(r[9])}));
-    const prog=ss.getSheetByName('진도').getDataRange().getValues().slice(1).map(r=>({c:r[0],n:r[1],ep:r[2],lv:r[3],d:r[4],m:r[5],avg:r[6],rv:r[7],wr:r[8],tries:r[9],last:String(r[10])}));
+    const prog=ss.getSheetByName('진도').getDataRange().getValues().slice(1).map(r=>Object.assign({c:r[0],n:r[1],ep:r[2],lv:r[3],d:r[4],m:r[5],avg:r[6],rv:r[7],wr:r[8],tries:r[9],last:String(r[10])},epClr_(r[5],r[11])));
     const lg=ss.getSheetByName('기록');const last=lg.getLastRow();const weak={};
     if(last>1){const v=lg.getRange(Math.max(2,last-5000),1,last-Math.max(2,last-5000)+1,9).getValues();
       v.forEach(r=>{const key=r[3]+'|'+r[6];if(!r[6])return;const w=weak[key]=weak[key]||{ep:r[3],i:r[6],rv:0,wr:0,fail:0,tries:0,stu:{}};
@@ -112,6 +112,14 @@ const API={
   resetpin:function(b){if(String(b.k)!==P.getProperty('TEACHER_KEY'))return {ok:false,err:'key'};const sh=ss_().getSheetByName('학생');const c=norm_(b.c),n=norm_(b.n);const st=findStu_(sh,c,n);
     if(!st||!/^\d{4}$/.test(String(b.p)))return {ok:false,err:'확인'};sh.getRange(st.row,8).setValue(ph_(c,n,String(b.p)));return {ok:true};}
 };
+
+// 회차 완료(원장님 2026-12-24): 딕테이션 → 미믹킹 → DDD 퀴즈까지. DDD_FROM(서울 시각) 전에 미믹킹까지 끝낸 기록은 그대로 완료.
+// 회차 html(epClear)·index.html(curOf)과 같은 규칙이라 고칠 땐 세 곳 같이. q = 'DDD 맞힌 수/문제 수', clr = 회차 완료
+const DDD_FROM=202612241030;
+function oldClr(g){const s=String((g&&g.clearedAt)||'');if(!s)return true;const m=s.match(/(\d{4})\D+(\d+)\D+(\d+)\D+?(오전|오후|AM|PM)?\s*(\d+):(\d+)/i);if(!m)return true;const h=m[4]?(+m[5]%12)+(/오후|PM/i.test(m[4])?12:0):+m[5];return m[1]*1e8+m[2]*1e6+m[3]*1e4+h*100+ +m[6]<DDD_FROM;}
+function epClr_(mt,js){const x=String(mt||'').match(/(\d+)\/(\d+)/),mim=!!x&&+x[2]>0&&+x[1]>=+x[2];let st=null;try{st=JSON.parse(js);}catch(e){}if(!st)return {q:'',clr:mim};
+  const q=st.q||{},a=(q.a||[]).length,n=(q.set||[]).length,ps=!!(q.ok||q.fin||(n&&a>=n));
+  return {q:n?(ps?n:a)+'/'+n:'',clr:mim&&(ps||oldClr((st.p||{})[String(Math.max(0,st.lv||0))]))};}
 
 // ===== 패치톡 (영어 프리토킹 60분, 원장님 12-22) 신청 =====
 // 타임·정원·마감 규칙은 여기 GYM 한 곳에서만 바꾸면 돼요.
