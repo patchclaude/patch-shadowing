@@ -290,7 +290,7 @@ addEventListener('pageshow',()=>{const d=document.getElementById('pbusy');if(d)d
 
 <div class="row"><div class="lab">속도 (내 레벨보다 느리게는 안 돼요)</div><div class="seg" id="spd"></div></div>
 
-<p class="note">딕테이션: 듣고 빈칸을 채워요. 모르겠으면 ‘답 보기’. 26문장을 다 채우면 미믹킹이 열려요. 미믹킹: 듣고 ‘도전’을 눌러 따라 말해요. 미믹킹은 1단계(0.5배·영어+한국어 자막) · 2단계(0.75배·영어 자막) · 3단계(1배·자막 없음)가 있고, 초급은 1단계, 초중급은 2단계를 통과하면 미션 클리어예요(초중급은 3단계 도전을 권해요). 중급은 2단계 후 3단계까지 해야 미션 클리어예요. 80% 이상이면 통과! 녹음은 크롬(안드로이드·PC)이나 사파리(아이폰)에서 해 주세요. 카카오톡 안에서 열렸다면 ‘다른 브라우저로 열기’를 눌러 주세요. DDD 퀴즈: 미션 클리어 뒤에 열려요. 책 DDD 쪽의 단어 뜻과 표현을 퀴즈로 맞히고 넘어가요.</p>
+<p class="note">딕테이션: 듣고 빈칸을 채워요. 모르겠으면 ‘답 보기’. 26문장을 다 채우면 미믹킹이 열려요. 미믹킹: 듣고 ‘도전’을 눌러 따라 말해요. 미믹킹은 1단계(0.5배·영어+한국어 자막) · 2단계(0.75배·영어 자막) · 3단계(1배·자막 없음)가 있고, 초급은 1단계, 초중급은 2단계(3단계 도전을 권해요), 중급은 2단계 후 3단계까지 통과하면 DDD 퀴즈가 열려요. 80% 이상이면 통과! 녹음은 크롬(안드로이드·PC)이나 사파리(아이폰)에서 해 주세요. 카카오톡 안에서 열렸다면 ‘다른 브라우저로 열기’를 눌러 주세요. DDD 퀴즈: 책 DDD 쪽의 단어 뜻과 표현을 맞혀요. 딕테이션 → 미믹킹 → DDD 퀴즈까지 다 끝내야 미션 클리어예요.</p>
 </div>
 
 <div class="ovl" id="lvo" role="dialog" aria-modal="true" aria-labelledby="lvt">
@@ -303,7 +303,7 @@ addEventListener('pageshow',()=>{const d=document.getElementById('pbusy');if(d)d
       <button type="button" data-v="1"><b>초중급</b><span>딕테이션: 빈칸 70% · 한국어 자막 · 0.75배</span><span class="mm">미믹킹: 2단계 (+ 3단계 도전 권고 ⭐)</span></button>
       <button type="button" data-v="2"><b>중급</b><span>딕테이션: 전부 빈칸 · 자막 없음 · 1배</span><span class="mm">미믹킹: 2단계 → 3단계 둘 다 해야 클리어</span></button>
     </div>
-    <details class="guide"><summary>📖 이렇게 공부해요</summary><ol class="gl"><li><b>Step 1.</b><span>진도에 맞는 컨텐츠를 열고, 본인 수준에 맞는 난이도를 선택합니다. (반과 일치하는 수준 선택을 권고하나, 개인적으로 더 편한 난이도를 골라주세요)</span></li><li><b>Step 2.</b><span>딕테이션을 진행합니다.</span></li><li><b>Step 3.</b><span>미믹킹을 진행합니다. 초중급 반은 중급 난이도까지 클리어 해보는 것을 권고합니다!</span></li></ol><ul class="gt"><li>미믹킹은 가능하신 분들은 짧게라도 '매일 매일' 도전 해보시면 더 큰 효과를 보실 수 있습니다!</li><li>OTT를 통해 해당 드라마를 함께 시청하며 공부하시면, 좀 더 즐겁게 학습이 가능합니다.</li></ul></details>
+    <details class="guide"><summary>📖 이렇게 공부해요</summary><ol class="gl"><li><b>Step 1.</b><span>진도에 맞는 컨텐츠를 열고, 본인 수준에 맞는 난이도를 선택합니다. (반과 일치하는 수준 선택을 권고하나, 개인적으로 더 편한 난이도를 골라주세요)</span></li><li><b>Step 2.</b><span>딕테이션을 진행합니다.</span></li><li><b>Step 3.</b><span>미믹킹을 진행합니다. 초중급 반은 중급 난이도까지 클리어 해보는 것을 권고합니다!</span></li><li><b>Step 4.</b><span>DDD 퀴즈까지 끝내면 그 회차가 완료됩니다.</span></li></ol><ul class="gt"><li>미믹킹은 가능하신 분들은 짧게라도 '매일 매일' 도전 해보시면 더 큰 효과를 보실 수 있습니다!</li><li>OTT를 통해 해당 드라마를 함께 시청하며 공부하시면, 좀 더 즐겁게 학습이 가능합니다.</li></ul></details>
   </div>
 </div>
 
@@ -419,6 +419,11 @@ const cnt=step=>(step===0?B(st.lv).d:B(MS()).m).length;
 const firstOpen=step=>{for(let i=0;i<S.length;i++)if(!done(step,i))return i;return S.length-1;};
 const canGo=i=>i>=0&&i<S.length&&(MASTER||done(st.step,i)||i<=firstOpen(st.step));
 const stClear=k=>{const g=st.p[String(k)];return !!(g&&g.m&&g.m.length===S.length);};
+/* 2026-12-24 원장님: 딕테이션 → 미믹킹 → DDD 퀴즈까지 끝내야 미션 클리어. DDD_FROM(서울 시각) 전에 미믹킹까지 끝낸 기록은 그대로 클리어 인정.
+   같은 규칙이 index.html(curOf)과 server/Code.gs(epClr_)에도 있음 → 고칠 땐 세 곳 같이 */
+const DDD_FROM=202612241030;
+function oldClr(g){const s=String((g&&g.clearedAt)||'');if(!s)return true;const m=s.match(/(\d{4})\D+(\d+)\D+(\d+)\D+?(오전|오후|AM|PM)?\s*(\d+):(\d+)/i);if(!m)return true;const h=m[4]?(+m[5]%12)+(/오후|PM/i.test(m[4])?12:0):+m[5];return m[1]*1e8+m[2]*1e6+m[3]*1e4+h*100+ +m[6]<DDD_FROM;}
+const epClear=()=>stClear(FIN())&&(qzPass()||oldClr(st.p[String(FIN())])); /* 회차 완료 */
 /* 딕테이션은 한 번만: 어느 레벨이든 딕테이션을 다 했거나 미믹킹 기록이 있으면 미믹킹 열림 */
 const mimOpen=()=>MASTER||Object.values(st.p||{}).some(g=>g&&((g.d||[]).length===S.length||(g.m||[]).length>0));
 const stOpen=k=>MASTER||k<=MYS()||stClear(k-1)||mlen(k)>0;
@@ -455,8 +460,9 @@ function show(){const s=S[st.i];
  $('prev').disabled=st.i===0;$('next').disabled=!(st.i<S.length-1&&(MASTER||done(st.step,st.i)));
  $('pd').hidden=st.step!==0;$('pm').hidden=st.step!==1;$('pq').hidden=st.step!==2;document.body.classList.toggle('qz',st.step===2);$('tab2').setAttribute('aria-selected',String(st.step===2));$('tab2').disabled=!qzOpen();$('c2').textContent=qzOpen()?(qzDone()?'✓ ':'')+QS().a.length+'/'+QI.length:'🔒';
  $('entog').setAttribute('aria-pressed',String(st.en));$('entog').hidden=LV[MS()].msub!=='none';
- $('ladder').innerHTML=LV.map((v,k)=>{const n=(B(k).m||[]).length,op=stOpen(k),cl=n===S.length;return '<button type="button" data-k="'+k+'" class="'+(k>=MYS()&&k<=FIN()?'must':'')+(k===2&&REC3()&&MS()!==2?' glow':'')+'" aria-pressed="'+(k===MS())+'"'+(op?'':' disabled')+'><b>'+(op?'':'🔒 ')+(k+1)+'단계'+(cl?' ✓':'')+'</b><em>'+(k<MYS()?'연습':k<=FIN()?(st.lv===2?(k===1?'필수 ①':'필수 ②'):'내 단계'):(st.lv===1?'⭐ 도전 권고':'보너스'))+'</em><span>'+MSD[k]+'</span><i style="width:'+Math.round(100*n/S.length)+'%"></i></button>';}).join('');
- {const pt=$('path');if(st.lv===2){pt.hidden=false;pt.className='path';pt.textContent=stClear(2)?'✓ 3단계까지 끝냈어요. 미션 클리어!':stClear(1)?'2단계 ✓ → 이제 3단계(자막 없이)까지 끝내야 미션 클리어!':'중급은 2단계 → 3단계 순서로 둘 다 끝내야 미션 클리어!';}
+ $('ladder').innerHTML=LV.map((v,k)=>{const n=(B(k).m||[]).length,op=stOpen(k),cl=n===S.length;return '<button type="button" data-k="'+k+'" class="'+(k>=MYS()&&k<=FIN()?'must':'')+(k===2&&REC3()&&epClear()&&MS()!==2?' glow':'')+'" aria-pressed="'+(k===MS())+'"'+(op?'':' disabled')+'><b>'+(op?'':'🔒 ')+(k+1)+'단계'+(cl?' ✓':'')+'</b><em>'+(k<MYS()?'연습':k<=FIN()?(st.lv===2?(k===1?'필수 ①':'필수 ②'):'내 단계'):(st.lv===1?'⭐ 도전 권고':'보너스'))+'</em><span>'+MSD[k]+'</span><i style="width:'+Math.round(100*n/S.length)+'%"></i></button>';}).join('');
+ {const pt=$('path');if(st.lv===2){pt.hidden=false;pt.className='path';pt.textContent=epClear()?'✓ 미션 클리어!':stClear(2)?'미믹킹 ✓ → 이제 DDD 퀴즈까지 끝내야 미션 클리어!':stClear(1)?'2단계 ✓ → 이제 3단계(자막 없이), 그다음 DDD 퀴즈까지 끝내야 미션 클리어!':'중급은 2단계 → 3단계 → DDD 퀴즈까지 끝내야 미션 클리어!';}
+  else if(st.lv>=0&&stClear(FIN())&&!epClear()){pt.hidden=false;pt.className='path';pt.textContent='미믹킹 ✓ → 이제 DDD 퀴즈까지 끝내야 미션 클리어!';}
   else if(REC3()){pt.hidden=false;pt.className='path rec';pt.textContent='⭐ 미션 클리어! 의무는 아니지만 3단계(1배 · 자막 없이) 도전을 권해요.';}else pt.hidden=true;}
  $('keys').innerHTML=st.step===0?'키보드: 빈칸에서 <b>Enter</b> 확인 · <b>Shift+Enter</b> 다시 듣기 · 빈칸 밖에서 <b>A</b> 이전 · <b>S</b> 듣기 · <b>D</b> 다음':'키보드: <b>A</b> 이전 · <b>S</b> 듣기 · <b>D</b> 다음 · <b>F</b> 도전(녹음) · <b>E</b> 영어 자막 · <b>R</b> 내 목소리 비교 · <b>Space</b> 멈춤 (한글 상태에서도 돼요)';
  speedSeg();}
@@ -649,7 +655,7 @@ $('rptSend').onclick=async()=>{const m=$('rptM').value.trim();if(!rptKind&&!m){$
 const CT0=$('ct').textContent;
 function openClear(){sClear();const k=MS(),fin=FIN(),g=B(k),nx=k<LV.length-1,lv=st.lv;let nt='',glow=false;
  if(k===fin){$('ct').textContent=CT0;$('cd').textContent=(lv===2?'2단계와 3단계를 모두 통과해서 이 회차를 끝냈어요!':'미믹킹 '+(k+1)+'단계를 모두 통과해서 이 회차를 끝냈어요!')+(lv===1?' ⭐ 의무는 아니지만, 자막 없이 1배로 하는 3단계 도전을 권해요!':nx?' 더 해 보고 싶으면 보너스 '+(k+2)+'단계에 도전해 봐요.':'')+(g.clearedAt?' · '+g.clearedAt:'');if(lv===1){nt='⭐ 3단계 도전하기 (권고) ▶';glow=true;}}
- else if(lv===2&&k===1){$('ct').textContent='2단계 클리어! 아직 끝이 아니에요';$('cd').textContent='중급은 3단계(1배 · 자막 없이)까지 끝내야 미션 클리어예요. 바로 이어서 해요!';nt='3단계 시작하기 (필수) ▶';}
+ else if(lv===2&&k===1){$('ct').textContent='2단계 클리어! 아직 끝이 아니에요';$('cd').textContent='중급은 3단계(1배 · 자막 없이)와 DDD 퀴즈까지 끝내야 미션 클리어예요. 바로 이어서 해요!';nt='3단계 시작하기 (필수) ▶';}
  else if(k<MYS()){$('ct').textContent='연습 '+(k+1)+'단계 클리어!';$('cd').textContent='이제 내 단계로 올라가 봐요.';}
  else{$('ct').textContent=(lv===1?'⭐ 도전 ':'보너스 ')+(k+1)+'단계 클리어! 대단해요';$('cd').textContent=S.length+'문장을 '+MSD[k].replace(/ · /g,', ')+' 조건으로 모두 통과했어요.'+(nx?' 다음 보너스에도 도전해 볼까요?':'');}
  document.querySelector('#clear .stamp').textContent=k===fin?'MISSION CLEAR':'STAGE '+(k+1)+' CLEAR';$('cnext').hidden=!nx;$('cnext').classList.toggle('glow',glow);if(nx)$('cnext').textContent=nt||((k+1<MYS()?'연습 ':k+1<=fin?'내 단계 ':'보너스 ')+(k+2)+'단계 도전하기 ▶');$('cclose').classList.toggle('main',!nx);$('clear').classList.add('show');(nx?$('cnext'):$('cclose')).focus();}
@@ -690,6 +696,8 @@ function qSet(fresh){const q=QS();let ids=fresh?[]:(q.set||[]).filter(id=>QBY[id
  QI=ids.map(id=>QBY[id]);}
 function QS(){if(!st.q||typeof st.q!=='object')st.q={};st.q.a=st.q.a||[];st.q.w=st.q.w||{};return st.q;}
 const qzDone=()=>QS().a.length>=QI.length;
+/* 한 번이라도 다 맞혔으면 통과(ok): '처음부터 다시 풀기'를 눌러도 통과는 유지 */
+function qzPass(){const q=QS();return !!(q.ok||q.fin||qzDone());}
 const qzOpen=()=>MASTER||stClear(FIN())||QS().a.length>0;
 let qQueue=[],qRep={},qCur=null,qGot=false,qOpts=[],qMi=0; /* master: 통과 없이 qMi로 앞뒤 이동 */
 function qShuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -728,14 +736,17 @@ function qPick(j){if(!qCur||qGot)return;const b=document.querySelector('#qzCh bu
   $('qzMsg').textContent='아쉬워요! 다시 골라 보세요. 이 문제는 마지막에 한 번 더 나와요.';}}
 function qNext(){if(MASTER){if(qMi>=QI.length-1){qMi=QI.length;qCur=null;qFin();return;}qMi++;qRender();return;}if(!qGot)return;qRender();}
 function qPrev(){if(!MASTER||qMi<=0)return;qMi=Math.min(qMi,QI.length)-1;qRender();}
-function qFin(){const q=QS();if(!q.fin){q.fin=new Date().toLocaleString('ko-KR');ev('퀴즈완료','');save();sClear();}
+function qFin(){const q=QS();if(!q.fin&&!MASTER){q.fin=new Date().toLocaleString('ko-KR');q.ok=q.ok||q.fin;ev('퀴즈완료','');save();show();sClear();}
+ const clr=epClear(),r3=clr&&REC3();
  const hard=QI.filter(x=>q.w[x.id]);$('qzKind').textContent='🎉 DDD 퀴즈';$('qzKind').className='qz-kind';
- $('qzBody').innerHTML='<div class="qz-done"><div class="stamp">DDD CLEAR</div><p class="qz-q">책의 단어·표현 '+QI.length+'개를 모두 맞혔어요!</p>'
+ $('qzBody').innerHTML='<div class="qz-done"><div class="stamp">'+(clr?'MISSION CLEAR':'DDD CLEAR')+'</div><p class="qz-q">'+(clr?esc(CT0)+'</p><p>딕테이션 ✓ 미믹킹 ✓ DDD ✓ 모두 끝냈어요!':'책의 단어·표현 '+QI.length+'개를 모두 맞혔어요!')+'</p>'
+  +(clr||MASTER?'':'<p><b>내 단계 미믹킹까지 끝내면 미션 클리어예요.</b></p>')
   +(hard.length?'<p>헷갈렸던 '+hard.length+'개는 책 DDD 쪽에서 한 번 더 보고 가요.</p><ul>'+hard.map(x=>'<li><b>'+esc(x.tp==='v'?x.w:x.t)+'</b> = '+esc(x.tp==='v'?x.m:x.h)+'</li>').join('')+'</ul>':'<p>한 번도 안 틀렸어요. 완벽해요! 👏</p>')
-  +'<p>이제 책의 <b>DDD</b> 쪽을 펴고 예문을 소리 내어 읽어 보세요.</p><button class="big" id="qzAgain" type="button">처음부터 다시 풀기</button></div>';}
+  +'<p>이제 책의 <b>DDD</b> 쪽을 펴고 예문을 소리 내어 읽어 보세요.</p>'+(r3?'<button class="big" id="qzR3" type="button">⭐ 미믹킹 3단계 도전하기 (권고) ▶</button> ':'')+'<button class="big" id="qzAgain" type="button">처음부터 다시 풀기</button></div>';}
 $('pq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.j!=null)qPick(Number(b.dataset.j));else if(b.id==='qzPlay'){if(qHas(qCur)){stop();start();}}else if(b.id==='qzNext')qNext();else if(b.id==='qzPrev')qPrev();
- else if(b.id==='qzAgain'){qMi=0;const q=QS();q.a=[];q.w={};q.fin='';qSet(true);save();show();qBuild();}});
+ else if(b.id==='qzR3')setStage(2);
+ else if(b.id==='qzAgain'){qMi=0;const q=QS();q.ok=q.ok||q.fin;q.a=[];q.w={};q.fin='';qSet(true);save();show();qBuild();}});
 $('tab2').addEventListener('click',()=>setStep(2));
 qSet();
 function qKey(e){const c=e.code,k=e.key;
@@ -744,7 +755,9 @@ function qKey(e){const c=e.code,k=e.key;
  else if(c==='Space'){e.preventDefault();if(playing)stop();else if(qHas(qCur))start();}
  else if(c==='KeyD'||k==='ㅇ'||k==='ArrowRight'){e.preventDefault();qNext();}
  else if(c==='KeyA'||k==='ㅁ'||k==='ArrowLeft'){e.preventDefault();qPrev();}}
-const _openClear=openClear;openClear=function(){_openClear();const on=MS()===FIN()&&!qzDone();$('cqz').hidden=!on;if(on)$('cqz').focus();};
+const _openClear=openClear;openClear=function(){_openClear();const on=MS()===FIN()&&!qzPass(),must=on&&!epClear();$('cqz').hidden=!on;$('cqz').textContent=must?'📘 DDD 퀴즈 시작하기 (필수) ▶':'📘 책 DDD 퀴즈 하러 가기 ▶';
+ if(must){$('ct').textContent='미믹킹 클리어! 이제 DDD만 남았어요';$('cd').textContent='DDD 퀴즈까지 끝내야 이 회차가 완료돼요. 바로 이어서 해요!';document.querySelector('#clear .stamp').textContent='MIMICKING CLEAR';$('cnext').hidden=true;$('cclose').classList.remove('main');$('cclose').textContent='나중에 할게요';$('cclose').before($('cqz'));}else $('cclose').textContent='확인';
+ if(on)$('cqz').focus();};
 $('cqz').addEventListener('click',()=>{$('clear').classList.remove('show');setStep(2);});
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
  if(e.key==='Escape'){if($('rpt').classList.contains('show')){closeRpt();return;}$('clear').classList.remove('show');if(st.lv>=0)$('lvo').classList.remove('show');if(document.activeElement&&document.activeElement.tagName==='INPUT')document.activeElement.blur();return;}
@@ -763,9 +776,9 @@ try{window.focus();}catch(e){}
 if(st.step===1&&!mimOpen())st.step=0;if(st.step===2&&!qzOpen())st.step=0;if(st.step!==2&&!canGo(st.i))st.i=firstOpen(st.step);
 (function(){const h=new URLSearchParams(location.hash.slice(1));const lv=Number(h.get('lv'));
  if(h.has('lv')&&lv>=0&&lv<LV.length){st.spd=0;st.en=false;st.step=Number(h.get('step'))===1?1:0;
-  if(st.step===1){const k=h.has('ms')?Number(h.get('ms')):lv;if(st.lv<0)st.lv=0;if(k>=0&&k<LV.length&&stOpen(k))st.ms=k;}else st.lv=lv;if(st.step===1&&!mimOpen())st.step=0;
+  if(st.step===1){const k=h.has('ms')?Number(h.get('ms')):lv;if(st.lv<0)st.lv=0;if(k>=0&&k<LV.length&&stOpen(k))st.ms=k;}else st.lv=lv;if(h.get('step')==='2'&&qzOpen())st.step=2;if(st.step===1&&!mimOpen())st.step=0;
   const i=Number(h.get('i'));st.i=(h.has('i')&&canGo(i))?i:firstOpen(st.step);save();try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
-  show();buildDict();repText((st.i+1)+'번 문장부터 다시 해 봐요');}
+  show();buildDict();if(st.step!==2)repText((st.i+1)+'번 문장부터 다시 해 봐요');}
  else{show();buildDict();openLv();}})();if(!SR)micLabel('이 브라우저는 녹음이 안 돼요');
 
 window.onYouTubeIframeAPIReady=function(){const s=S[st.i];curVid=s[0];
