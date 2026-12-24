@@ -24,6 +24,10 @@ function out_(o){return ContentService.createTextOutput(JSON.stringify(o)).setMi
 function hex_(b){return b.map(x=>('0'+((x+256)%256).toString(16)).slice(-2)).join('');}
 function sig_(s){return hex_(Utilities.computeHmacSha256Signature(s,P.getProperty('SECRET'))).slice(0,32);}
 function ph_(c,n,pin){return sig_('pin|'+c+'|'+n+'|'+pin);}
+// 비번 확인: 지금 반 기준, 또는 반을 옮긴 학생은 I열 '가입 반'(비번을 정할 때의 반) 기준
+function pinOk_(st,c,n,pin){return st.v[7]===ph_(c,n,pin)||!!(st.v[8]&&st.v[7]===ph_(norm_(st.v[8]),n,pin));}
+// 새 비번 저장. '가입 반'이 있으면 지금 반으로 맞춰야 나중에 반을 또 옮겨도 비번이 계속 맞음
+function setPin_(sh,st,c,n,pin){sh.getRange(st.row,8).setValue(ph_(c,n,pin));if(st.v[8])sh.getRange(st.row,9).setValue(c);}
 function tok_(c,n){return sig_('tok|'+c+'|'+n);}
 function norm_(s){return String(s||'').trim().replace(/\s+/g,' ');}
 function now_(){return Utilities.formatDate(new Date(),'Asia/Seoul','yyyy-MM-dd HH:mm');}
@@ -55,10 +59,16 @@ const API={
     if(ex)return {ok:false,err:'이미 가입한 이름이에요. 로그인해 주세요'};
     sh.appendRow([c,n,'대기',now_(),'','','',ph_(c,n,pin)]);try{notifySignup_(c,n);}catch(x){}return {ok:true,state:'대기'};},
   login:function(b){const c=norm_(b.c),n=norm_(b.n),pin=String(b.p||'');const sh=ss_().getSheetByName('학생');const st=findStu_(sh,c,n);
-    if(!st||(st.v[7]!==ph_(c,n,pin)&&!(st.v[8]&&st.v[7]===ph_(norm_(st.v[8]),n,pin))))return {ok:false,err:'반, 이름, 숫자 4자리를 다시 확인해 주세요'};
+    if(!st||!pinOk_(st,c,n,pin))return {ok:false,err:'반, 이름, 숫자 4자리를 다시 확인해 주세요'};
     if(st.v[2]==='대기')return {ok:false,state:'대기',err:'원장님 승인을 기다리는 중이에요'};
     if(st.v[2]!=='승인')return {ok:false,state:st.v[2],err:'지금은 쓸 수 없는 계정이에요. 원장님께 물어보세요'};
     sh.getRange(st.row,6).setValue(now_());return {ok:true,c:c,n:n,t:tok_(c,n)};},
+  // 학생이 '내 정보'에서 직접 비번 바꾸기: 로그인한 상태 + 지금 비번이 맞아야 함
+  changepin:function(b){const u=auth_(b);if(!u)return {ok:false,err:'login'};const p=String(b.p||''),np=String(b.np||'');const sh=ss_().getSheetByName('학생');const st=findStu_(sh,u.c,u.n);
+    if(!pinOk_(st,u.c,u.n,p))return {ok:false,f:'p',err:'지금 비밀번호가 달라요'};
+    if(!/^\d{4}$/.test(np))return {ok:false,f:'np',err:'새 비밀번호는 숫자 4자리예요'};
+    if(np===p)return {ok:false,f:'np',err:'지금과 다른 번호로 정해 주세요'};
+    setPin_(sh,st,u.c,u.n,np);return {ok:true};},
   check:function(b){const u=auth_(b);return {ok:!!u};},
   load:function(b){const u=auth_(b);if(!u)return {ok:false,err:'login'};const v=ss_().getSheetByName('진도').getDataRange().getValues();const res={};
     for(let r=1;r<v.length;r++){if(norm_(v[r][0])===u.c&&norm_(v[r][1])===u.n){if(!b.ep||v[r][2]===b.ep){try{res[v[r][2]]=JSON.parse(v[r][11]);}catch(x){}}}}
@@ -110,7 +120,7 @@ const API={
       if(ch)s2.getRange(2,ci+1,last-1,1).setValues(col.map(r=>[r[0]]));});
     return {ok:true};},
   resetpin:function(b){if(String(b.k)!==P.getProperty('TEACHER_KEY'))return {ok:false,err:'key'};const sh=ss_().getSheetByName('학생');const c=norm_(b.c),n=norm_(b.n);const st=findStu_(sh,c,n);
-    if(!st||!/^\d{4}$/.test(String(b.p)))return {ok:false,err:'확인'};sh.getRange(st.row,8).setValue(ph_(c,n,String(b.p)));return {ok:true};}
+    if(!st||!/^\d{4}$/.test(String(b.p)))return {ok:false,err:'확인'};setPin_(sh,st,c,n,String(b.p));return {ok:true};}
 };
 
 // 회차 완료(원장님 2026-12-24): 딕테이션 → 미믹킹 → DDD 퀴즈까지. DDD_FROM(서울 시각) 전에 미믹킹까지 끝낸 기록은 그대로 완료.
