@@ -495,13 +495,17 @@ function buildDict(){if(st.step===2){qBuild();return;}if(st.step!==0)return;cons
   return pre+'<input data-k="'+k+'" size="'+Math.max(2,t.core.length)+'" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="빈칸 '+(k+1)+'번째 단어" class="'+cls+'" value="'+esc(val)+'"'+(val?' readonly':'')+'>'+suf;}).join(' ');
  reveal=false;$('dans').textContent='답 보기';$('dchk').disabled=false;
  $('dmsg').textContent=isDone?'완료! 다음 문장으로 가요':'';$('dmsg').className='pmsg'+(isDone?' ok':'');}
+/* 더듬는 말(not-not, I-I, Y-y-you)은 한 번만 적어도 정답. 치는 도중에 넘어가지 않게, 확인을 누르거나 잠깐 멈췄을 때 인정 */
+const once=w=>{const p=w.split('-');return p.filter((x,i)=>!(x&&p[i+1]&&p[i+1].toLowerCase().startsWith(x.toLowerCase()))).join('');};
+let onceT=null;
 function checkInput(inp,silent){const T=toks(S[st.i][4]);const k=Number(inp.dataset.k);if(inp.readOnly)return true;
  if(nz(inp.value)===nz(T[k].core)||(/^\d+$/.test(inp.value.trim())&&nz(n2w(+inp.value.trim()).replace(/ /g,''))===nz(T[k].core))){inp.value=T[k].core;inp.classList.add('ok');inp.readOnly=true;const dv=prog().dv;(dv[st.i]=dv[st.i]||{})[k]='ok';save();return true;}
+ if(!silent&&inp.value&&nz(inp.value)===nz(once(T[k].core))){inp.value=T[k].core;return checkInput(inp);}
  if(!silent&&inp.value)inp.classList.remove('ok');return false;}
 function afterDict(){const ins=[...document.querySelectorAll('#dict input')];if(ins.every(x=>x.readOnly)&&!done(0,st.i)){prog().d.push(st.i);ev('완료','');save();sSmall();
  $('dmsg').textContent='완료! 다음 문장으로 가요';$('dmsg').className='pmsg ok';show();if(cnt(0)===S.length){repText('딕테이션 끝! 미믹킹이 열렸어요');}}
  else{const nx=ins.find(x=>!x.readOnly);if(nx&&document.activeElement&&document.activeElement.readOnly)nx.focus();}}
-$('dict').addEventListener('input',e=>{const t=e.target;if(t.tagName!=='INPUT')return;if(checkInput(t,true)){const nx=[...document.querySelectorAll('#dict input')].find(x=>!x.readOnly);if(nx)nx.focus();afterDict();}});
+$('dict').addEventListener('input',e=>{const t=e.target;if(t.tagName!=='INPUT')return;clearTimeout(onceT);{const c=toks(S[st.i][4])[Number(t.dataset.k)].core;if(once(c)!==c.replace(/-/g,'')&&nz(t.value)===nz(once(c))){const v=t.value;onceT=setTimeout(()=>{if(t.isConnected&&!t.readOnly&&t.value===v&&checkInput(t))afterDict();},900);}}if(checkInput(t,true)){const nx=[...document.querySelectorAll('#dict input')].find(x=>!x.readOnly);if(nx)nx.focus();afterDict();}});
 $('dict').addEventListener('keydown',e=>{if(e.target.tagName!=='INPUT')return;if(e.key==='Enter'){e.preventDefault();if(e.shiftKey){start();return;}dcheck();}});
 function dcheck(){const ins=[...document.querySelectorAll('#dict input')];let wrong=0;ins.forEach(x=>{if(!checkInput(x)){wrong++;}});
  if(wrong){const g=prog();g.wr[st.i]=(g.wr[st.i]||0)+1;ev('틀림',wrong);save();$('dmsg').textContent=wrong+'개가 아직 달라요. 다시 들어 보세요';$('dmsg').className='pmsg';const nx=ins.find(x=>!x.readOnly);if(nx)nx.focus();}afterDict();}
