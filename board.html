@@ -185,7 +185,7 @@ function color(c){const s=String(c['반']||'').toLowerCase();if(c['TYPE']==='일
 async function load(keep){
  say(keep?'':'불러오는 중…');let j;try{j=await post({a:'boardGet',k:KEY,w:W});}catch(e){say('연결 실패. 새로고침해 주세요',1);return;}
  if(!j.ok){if(j.err==='key'){localStorage.removeItem('patch-teacher');$('app').hidden=true;$('keyBox').hidden=false;$('kmsg').textContent=KEY?'열쇠 번호가 달라요':'';return;}say(j.err||'오류',1);return;}
- localStorage.setItem('patch-teacher',KEY);$('keyBox').hidden=true;$('app').hidden=false;D=j;render();say('');
+ localStorage.setItem('patch-teacher',KEY);$('keyBox').hidden=true;$('app').hidden=false;D=j;lvFill(j.gymCfg);render();say('');
  if(!Object.keys(SH).length)loadShadow();
 }
 async function loadShadow(){try{const j=await post({a:'dash',k:KEY});if(j.ok){SH={};Object.keys(j.wk||{}).forEach(k=>{const n=k.split('|')[1];SH[n]=Object.assign(SH[n]||{},j.wk[k]);});render();}}catch(_){}}
@@ -205,6 +205,8 @@ function events(){
  return out;
 }
 const GYM_START='2026-12-29',GYM_OFF=['2027-01-01'];  // 서버 GYM.start·off와 같게
+// 타임별 기본 레벨(원장님 12-25). 현황판에서 저장한 레벨이 있으면 그 값이 먼저, 비어 있으면 이 값. gym.html·dash.html·board.html 세 곳을 같이 고칠 것
+const LV_DEF={T1:'왕초보-초급',T2:'초중급이상',F1:'초중급이상',F2:'왕초보-초급'};const lvFill=c=>{((c&&c.slots)||[]).forEach(s=>{if(!s.lv)s.lv=LV_DEF[s.id]||'';});return c;};
 const GN=s=>{const i=((D&&D.gymCfg&&D.gymCfg.slots)||[]).findIndex(x=>x.id===s);return i<0?'':String(i+1);};
 const CK=[['#정리','정리','수업 정리 보냄'],['#출석','출석','출석·결제 현황 체크']];
 const ckOn=(id,d,k)=>D.att.some(a=>a['반id']===id&&a['날짜']===d&&a['학생']===k&&a['출석']==='O');
