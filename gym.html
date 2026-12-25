@@ -140,6 +140,8 @@ try{U=JSON.parse(localStorage.getItem('patch-user')||'null');}catch(_){U=null;}
 function say(t,k){const m=$('msg');m.textContent=t||'';m.className='msg'+(k?' '+k:'');}
 const GN=s=>{const i=((D&&D.cfg&&D.cfg.slots)||[]).findIndex(x=>x.id===s);return i<0?'':'패치톡 '+(i+1);};
 // 타임별 레벨 표시: 원장님이 현황판에서 적음. 다른 레벨이어도 신청은 막지 않음 (원장님 12-22)
+// 타임별 기본 레벨(원장님 12-25). 현황판에서 저장한 레벨이 있으면 그 값이 먼저, 비어 있으면 이 값. gym.html·dash.html·board.html 세 곳을 같이 고칠 것
+const LV_DEF={T1:'왕초보-초급',T2:'초중급이상',F1:'초중급이상',F2:'왕초보-초급'};const lvFill=c=>{((c&&c.slots)||[]).forEach(s=>{if(!s.lv)s.lv=LV_DEF[s.id]||'';});return c;};
 const LV=s=>{const x=((D&&D.cfg&&D.cfg.slots)||[]).find(x=>x.id===s);return x&&x.lv?'<span class="lv">'+esc(x.lv)+'</span>':'<span class="lv no">레벨 곧 안내</span>';};
 function rules(cfg){
  const lines=cfg.slots.map((s,i)=>(i+1)+'번 '+DOW[s.dow]+' '+s.t+(s.lv?' ('+s.lv+')':'')).join(' · ');
@@ -194,7 +196,7 @@ function act(o,busyEl){
  if(busyEl)busyEl.classList.add('busy');say('잠깐만요…');
  return post(Object.assign(who(),o)).then(j=>{
   if(!j.ok){if(j.err==='login'){need('login');return;}say(j.err||'다시 시도해 주세요','err');$('msg').scrollIntoView({block:'center',behavior:'smooth'});return;}
-  D=j;render();say(j.msg||'',j.msg?'good':'');
+  D=j;lvFill(j.cfg);render();say(j.msg||'',j.msg?'good':'');
  }).catch(()=>say('인터넷 연결을 확인하고 다시 시도해 주세요','err')).finally(()=>{if(busyEl)busyEl.classList.remove('busy');});
 }
 function who(){return U.m?{k:KEY,plan:TP}:{c:U.c,n:U.n,t:U.t};}
@@ -214,7 +216,7 @@ function start(){
  post(Object.assign({a:'gymList'},who())).then(j=>{
   if(!j.ok){if(U.m&&j.err==='login'){try{localStorage.removeItem('patch-teacher');}catch(_){}say('열쇠 번호가 달라요','err');need('key');return;}need(j.err==='login'?'login':'');if(j.err&&j.err!=='login')say(j.err,'err');return;}
   if(U.m)try{localStorage.setItem('patch-teacher',KEY);}catch(_){}
-  D=j;rules(j.cfg);if(!j.live&&!j.test){need('soon');say('');return;}
+  D=j;lvFill(j.cfg);rules(j.cfg);if(!j.live&&!j.test){need('soon');say('');return;}
   $('test').hidden=!j.test;$('app').hidden=false;render();say('');
  }).catch(()=>say('인터넷 연결을 확인하고 새로고침해 주세요','err'));
 }
