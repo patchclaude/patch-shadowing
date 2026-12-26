@@ -709,7 +709,7 @@ const qzOpen=()=>MASTER||stClear(FIN())||QS().a.length>0;
 let qQueue=[],qRep={},qCur=null,qGot=false,qOpts=[],qMi=0; /* master: 통과 없이 qMi로 앞뒤 이동 */
 function qShuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function qBuild(){if(st.step!==2)return;const q=QS();if(MASTER){qMi=Math.min(qMi,QI.length-1);qRender();return;}qQueue=QI.filter(x=>!q.a.includes(x.id)).map(x=>x.id);qRep={};qRender();}
-function qProg(){const n=QS().a.length;$('qzBar').style.width=Math.round(100*n/QI.length)+'%';$('qzPos').textContent=n+' / '+QI.length+' 맞힘';}
+function qProg(){const n=QS().a.length;$('qzBar').style.width=Math.round(100*n/QI.length)+'%';$('qzPos').textContent=(MASTER&&qMi<QI.length?(qMi+1)+'번째 문제 · ':'')+n+' / '+QI.length+' 맞힘';}
 function qRender(){qProg();qGot=false;qCur=MASTER?QI[qMi]:(qQueue.length?QBY[qQueue[0]]:null);
  if(!qCur){qFin();return;}
  const c=qCur;$('qzKind').textContent=c.tp==='v'?'📘 Vocabulary · 단어 뜻':c.tp==='l'?'💬 Today\'s Lines · 표현':'💬 Today\'s Lines · 표현 뜻';$('qzKind').className='qz-kind'+(c.tp==='v'?' v':'');
@@ -730,7 +730,7 @@ function qRender(){qProg();qGot=false;qCur=MASTER?QI[qMi]:(qQueue.length?QBY[qQu
 function qPick(j){if(!qCur||qGot)return;const b=document.querySelector('#qzCh button[data-j="'+j+'"]');if(!b||b.disabled)return;const x=qOpts[j],q=QS(),c=qCur;ac();
  if(x.id===c.id){qGot=true;b.classList.add('yes');document.querySelectorAll('#qzCh button').forEach(e=>e.disabled=true);qQueue.shift();
   let more='';
-  if(MASTER){}else if(qRep[c.id]){delete qRep[c.id];qQueue.push(c.id);more='<p><b>틀렸던 문제라 마지막에 한 번 더 나와요.</b></p>';}
+  if(!MASTER&&qRep[c.id]){delete qRep[c.id];qQueue.push(c.id);more='<p><b>틀렸던 문제라 마지막에 한 번 더 나와요.</b></p>';}
   else if(!q.a.includes(c.id))q.a.push(c.id);
   ev('퀴즈',c.id);save();sSmall();qProg();
   if(c.tp==='l')$('qzBlank').textContent=c.a;
