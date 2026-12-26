@@ -53,7 +53,7 @@ a.ep b,button.dr b{font:800 18px Montserrat,"Noto Sans KR",sans-serif}
 .tabs button{min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px "Noto Sans KR",sans-serif}
 .tabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
-select,input[type=text],input[type=password]{width:100%;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;font:16px "Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink)}
+select,input[type=text],input[type=email],input[type=password]{width:100%;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;font:16px "Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink)}
 select:focus,input:focus{outline:none;border-color:var(--blue)}
 .agree{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;background:var(--card);border-radius:12px;padding:12px;margin-top:14px}
 .agree input{width:22px;height:22px;flex:none;margin-top:2px}
@@ -158,6 +158,8 @@ body{padding-bottom:64px}
 .mc.lock:hover{outline:none!important;filter:none!important}
 .gnote{border:2px dashed var(--line);border-radius:14px;padding:10px 12px;font-size:13px;margin:4px 0 8px}
 .gnote b{font-size:14px}
+.emask{margin:14px 0;font-size:14px}.emask div{display:flex;gap:8px;margin-top:8px}.emask button{min-height:44px;padding:4px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:700 14px "Noto Sans KR",sans-serif}.emask #emAskGo{background:#FFE200;border-color:#FFE200;color:#231815}
+#me .rbox,#nt .rbox{max-height:85vh;overflow:auto}#ntL{list-style:none;margin:12px 0;padding:0}#ntL li{background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:15px}#ntL small{display:block;color:var(--sub);font-weight:700}
 .gsch{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:6px 0 0;padding:0}
 .gsch li{font-size:12px;font-weight:700;border-radius:8px;padding:2px 7px;background:light-dark(#e7f1ec,#1d2b24);color:light-dark(#1E4D3B,#9fd9bd)}.gsch li.off{background:var(--line);color:var(--sub);font-weight:400}
 .home{border:0;background:none;color:var(--blue);font:700 15px "Noto Sans KR",sans-serif;padding:2px 0 8px}
@@ -208,7 +210,9 @@ addEventListener('pageshow',()=>{const d=document.getElementById('pbusy');if(d)d
   <label for="p">비밀번호 (숫자 4자리)</label><input type="password" id="p" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required>
   <div id="signOnly" hidden>
    <label for="p2">비밀번호 한 번 더</label><input type="password" id="p2" inputmode="numeric" pattern="[0-9]{4}" maxlength="4">
-   <label class="agree"><input type="checkbox" id="ag"><span><b>개인정보 안내</b> · PATCH English는 학습 관리를 위해 반, 이름, 학습 기록(진도, 점수, 답 보기 횟수, 학습 시각)을 원장님 구글 드라이브에 저장해요. 녹음한 목소리는 저장하지 않고, 글자로 바꾸는 데만 브라우저(크롬은 구글, 사파리는 애플)의 음성 인식을 써요. 기록은 수업 관리에만 쓰고, 그만두면 요청하실 때 지워 드려요. 만 14세 미만은 보호자와 함께 읽고 동의해 주세요.</span></label>
+   <label for="em">이메일</label><input type="email" id="em" maxlength="100" autocapitalize="off" spellcheck="false" placeholder="예: patch@gmail.com">
+   <p class="sub" style="font-size:13px;margin:6px 0 0">가입이 승인되면 이 메일로 알려 드려요. 안 보이면 스팸함도 확인해 주세요.</p>
+   <label class="agree"><input type="checkbox" id="ag"><span><b>개인정보 안내</b> · PATCH English는 학습 관리를 위해 반, 이름, 이메일, 학습 기록(진도, 점수, 답 보기 횟수, 학습 시각)을 원장님 구글 드라이브에 저장해요. 이메일은 가입 승인과 오류 처리를 알려 드릴 때만 써요. 녹음한 목소리는 저장하지 않고, 글자로 바꾸는 데만 브라우저(크롬은 구글, 사파리는 애플)의 음성 인식을 써요. 기록은 수업 관리에만 쓰고, 그만두면 요청하실 때 지워 드려요. 만 14세 미만은 보호자와 함께 읽고 동의해 주세요.</span></label>
   </div>
   <button class="big" id="go" type="submit">로그인</button>
   <p class="msg" id="msg" role="status"></p>
@@ -216,6 +220,7 @@ addEventListener('pageshow',()=>{const d=document.getElementById('pbusy');if(d)d
 </section>
 
 <section id="menu" hidden aria-label="무엇을 할까요?">
+ <div class="gnote emask" id="emAsk" hidden><b>📮 이메일을 넣어 주세요</b><br>오류를 고치면 메일로 알려 드려요.<div><button type="button" id="emAskGo">이메일 넣기</button><button type="button" id="emAskNo">나중에</button></div></div>
  <span class="step">무엇을 할까요?</span>
  <div class="menu">
   <button type="button" class="mc m1" id="mnMim"><span class="ic" aria-hidden="true">🎬</span><b>미믹킹 훈련</b></button>
@@ -252,8 +257,19 @@ addEventListener('pageshow',()=>{const d=document.getElementById('pbusy');if(d)d
  <p class="rmsg" id="rptMsg" role="status"></p>
  <button class="big" id="rptSend" type="button">보내기</button><button class="rx" id="rptX" type="button">닫기</button>
 </div></div>
+<div class="ovl" id="nt" role="dialog" aria-modal="true" aria-labelledby="ntT"><div class="rbox">
+ <h2 id="ntT">오류를 처리했어요 ✓</h2><p class="sub" style="text-align:center;margin:0">알려 주셔서 고마워요!</p>
+ <ul id="ntL"></ul><button class="big" id="ntOk" type="button">확인했어요</button>
+</div></div>
 <div class="ovl" id="me" role="dialog" aria-modal="true" aria-labelledby="meT"><div class="rbox">
  <h2 id="meT">내 정보</h2><p class="sub" id="meWho" style="text-align:center;margin:0"></p>
+ <form id="meE" autocomplete="off" novalidate>
+  <span class="step" style="margin-top:14px">알림 받을 이메일</span>
+  <label for="me0">이메일</label><input type="email" id="me0" maxlength="100" autocapitalize="off" spellcheck="false" placeholder="예: patch@gmail.com">
+  <p class="sub" style="font-size:13px;margin:6px 0 0">보내 주신 오류를 고치면 알려 드려요. 이 안내에만 쓰고, 칸을 비우고 저장하면 지워져요.</p>
+  <p class="msg" id="meEMsg" role="status"></p>
+  <button class="big" id="meEGo" type="submit" style="margin-top:4px">이메일 저장</button>
+ </form>
  <form id="meF" autocomplete="off" novalidate>
   <span class="step" style="margin-top:14px">비밀번호 바꾸기</span>
   <label for="mp0">지금 비밀번호</label><input type="password" id="mp0" inputmode="numeric" maxlength="4" autocomplete="off">
@@ -363,6 +379,7 @@ function fillClasses(list){const sel=$('c'),cur=sel.value||localStorage.getItem(
 function setMode(m){mode=m;$('tLogin').setAttribute('aria-selected',String(m==='login'));$('tSign').setAttribute('aria-selected',String(m==='sign'));$('signOnly').hidden=m!=='sign';$('go').textContent=m==='login'?'로그인':'가입 신청';$('msg').textContent='';}
 $('n').addEventListener('input',()=>{const m=mode==='login'&&/^master$/i.test($('n').value.trim());$('cL').hidden=m;$('c').hidden=m;});
 $('tLogin').onclick=()=>setMode('login');$('tSign').onclick=()=>setMode('sign');
+const mailOk=s=>s.length<=100&&/^[A-Za-z0-9][A-Za-z0-9._%+-]*@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(s); // 서버 mail_과 같은 규칙
 function say(t,cls){$('msg').textContent=t;$('msg').className='msg '+(cls||'');}
 $('f').addEventListener('submit',async e=>{e.preventDefault();const c=$('c').value,n=$('n').value.trim(),p=$('p').value;
  if(mode==='login'&&/^master$/i.test(n)){if(p!=='1234')return say('비밀번호가 달라요','bad');U={c:'수업',n:'master',t:'master',m:1};localStorage.setItem('patch-user',JSON.stringify(U));$('p').value='';showMain();return;}
@@ -371,18 +388,20 @@ $('f').addEventListener('submit',async e=>{e.preventDefault();const c=$('c').val
  $('go').disabled=true;say('잠깐만요…');
  try{if(mode==='sign'){if($('p2').value!==p){$('go').disabled=false;return say('비밀번호 두 개가 달라요','bad');}
    if(!$('ag').checked){$('go').disabled=false;return say('개인정보 안내에 동의해 주세요','bad');}
-   const j=await post({a:'signup',c,n,p,agree:true});
-   if(j.ok){setMode('login');$('p').value='';say('가입 신청 완료! 원장님이 승인하면 로그인할 수 있어요','ok');}else say(j.err||'다시 해 주세요','bad');}
+   const em=$('em').value.trim();if(!mailOk(em)){$('go').disabled=false;say(em?'이메일 주소를 다시 확인해 주세요':'이메일을 넣어 주세요','bad');$('em').focus();return;}
+   const j=await post({a:'signup',c,n,p,em,agree:true});
+   if(j.ok){setMode('login');['p','p2','em'].forEach(i=>$(i).value='');say('가입 신청 완료! 승인되면 '+em+' 메일로 알려 드려요. 안 보이면 스팸함도 확인해 주세요','ok');}else say(j.err||'다시 해 주세요','bad');}
   else{const j=await post({a:'login',c,n,p});
    if(j.ok){U={c:j.c,n:j.n,t:j.t};localStorage.setItem('patch-user',JSON.stringify(U));$('p').value='';await pull();showMain();}
    else say(j.err||'다시 해 주세요','bad');}}
  catch(x){say('인터넷 연결을 확인해 주세요','bad');}
  $('go').disabled=false;});
 async function pull(){if(U&&U.m)return;try{const j=await post({a:'load',c:U.c,n:U.n,t:U.t});if(!j.ok){if(j.err==='login')logout();return;}
+ MAIL=j.em==null?null:j.em;emAsk();showNt(j.nt||[]);
  for(const ep in j.states){const k='patch-mission-'+ep+':'+U.c+'|'+U.n;let loc={};try{loc=JSON.parse(localStorage.getItem(k)||'{}')}catch(e){}
   if((j.states[ep].u||0)>(loc.u||0))localStorage.setItem(k,JSON.stringify(j.states[ep]));}
  if(!$('main').hidden){renderEps();renderStreak();if(!$('recView').hidden)renderRec();}}catch(e){}}
-function logout(){localStorage.removeItem('patch-user');U=null;showAuth();}
+function logout(){MAIL=null;$('nt').classList.remove('show');localStorage.removeItem('patch-user');U=null;showAuth();}
 function showAuth(){document.body.classList.remove('in');$('auth').hidden=false;$('main').hidden=true;$('menu').hidden=true;$('who').hidden=true;
  fillClasses(CLASSES);post({a:'classes'}).then(j=>{if(j.ok&&j.classes.length)fillClasses(j.classes);}).catch(()=>{});}
 let curDr=null;
@@ -420,9 +439,25 @@ function showMain(){unlockByDate();grantParts();if(goHashEp())return;gymBtn();wr
  document.querySelectorAll('button.dr').forEach(b=>b.onclick=()=>pickDr(b.dataset.id));
  let last=null,vw=null;try{last=sessionStorage.getItem('patch-dr');vw=sessionStorage.getItem('patch-view');}catch(_){}if(last&&DRAMAS.some(d=>d.id===last))pickDr(last);setView(vw==='rec'?'rec':'study');
  let hm=null;try{hm=sessionStorage.getItem('patch-home');}catch(_){}if(hm==='mim')openMim();else showMenu();}  // 회차에서 돌아오면 미믹킹 화면 그대로
+/* ---------- 이메일 + 오류 해결 알림 (12-27 원장님) ---------- */
+let MAIL=null,NT=[]; // MAIL: null = 아직 모름(서버 응답 전), '' = 없음
+const EK=()=>'patch-emask:'+U.c+'|'+U.n;
+function emAsk(){let no=0;try{no=+localStorage.getItem(EK())||0;}catch(_){}$('emAsk').hidden=!(U&&!U.m&&MAIL===''&&Date.now()-no>7*864e5);} // '나중에'는 7일 쉼
+$('emAskGo').onclick=()=>{openMe();$('me0').focus();};
+$('emAskNo').onclick=()=>{try{localStorage.setItem(EK(),String(Date.now()));}catch(_){}emAsk();};
+function meESay(t,cls){$('meEMsg').textContent=t;$('meEMsg').className='msg '+(cls||'');}
+$('meE').addEventListener('submit',async e=>{e.preventDefault();if($('meEGo').disabled)return;const em=$('me0').value.trim();
+ if(em&&!mailOk(em)||!em&&!MAIL){meESay(em?'이메일 주소를 다시 확인해 주세요':'이메일을 넣어 주세요','bad');$('me0').focus();return;}
+ $('meEGo').disabled=true;meESay('잠깐만요…');
+ try{const j=await post({a:'setmail',c:U.c,n:U.n,t:U.t,em});if(j.ok){MAIL=em;emAsk();meESay(em?'저장했어요! '+em+' 메일로 알려 드릴게요':'이메일을 지웠어요','ok');}
+  else if(j.err==='login'){closeMe();logout();}else meESay(j.f?j.err:'저장하지 못했어요. 잠시 뒤 다시 해 주세요','bad');}
+ catch(_){meESay('인터넷 연결을 확인하고 다시 해 주세요','bad');}$('meEGo').disabled=false;});
+function epT(ep){for(const d of DRAMAS)for(const x of d.items)if(x.ep===ep)return d.show+' '+x.t;return ep==='hb-t01'?'글쓰기':'앱 화면';}
+function showNt(l){NT=l;if(!l.length)return;$('ntL').innerHTML=l.map(x=>'<li><small>'+Number(x.d.slice(5,7))+'/'+Number(x.d.slice(8,10))+'에 보낸 보고 · '+esc(epT(x.ep))+(x.i&&x.ep!=='_app'?' '+esc(x.i)+'번':'')+'</small>'+esc(x.msg)+'</li>').join('');$('nt').classList.add('show');$('ntOk').focus();}
+$('ntOk').onclick=()=>{$('nt').classList.remove('show');if(U&&NT.length)post({a:'noticeseen',c:U.c,n:U.n,t:U.t,ids:NT.map(x=>x.id)}).catch(()=>{});NT=[];};
 /* ---------- 내 정보: 학생이 직접 비밀번호 바꾸기(12-24 원장님) ---------- */
 function meSay(t,cls){$('meMsg').textContent=t;$('meMsg').className='msg '+(cls||'');}
-function openMe(){$('meF').reset();meSay('');$('meGo').disabled=false;$('meWho').textContent=U.c+' · '+U.n;$('me').classList.add('show');$('mp0').focus();}
+function openMe(){$('meF').reset();meSay('');meESay('');$('me0').value=MAIL||'';$('meGo').disabled=false;$('meWho').textContent=U.c+' · '+U.n;$('me').classList.add('show');$('meX').focus({preventScroll:true});}
 function closeMe(){$('me').classList.remove('show');$('meF').reset();const b=$('meOpen');if(b)b.focus();}
 $('meX').onclick=closeMe;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('me').classList.contains('show'))closeMe();});
