@@ -290,7 +290,7 @@ addEventListener('pageshow',()=>{const d=document.getElementById('pbusy');if(d)d
 
 <div class="row"><div class="lab">속도 (내 레벨보다 느리게는 안 돼요)</div><div class="seg" id="spd"></div></div>
 
-<p class="note">딕테이션: 듣고 빈칸을 채워요. 모르겠으면 ‘답 보기’. 14문장을 다 채우면 미믹킹이 열려요. 미믹킹: 듣고 ‘도전’을 눌러 따라 말해요. 미믹킹은 1단계(0.5배·영어+한국어 자막) · 2단계(0.75배·영어 자막) · 3단계(1배·자막 없음)가 있고, 초급은 1단계, 초중급은 2단계(3단계 도전을 권해요), 중급은 2단계 후 3단계까지 통과하면 DDD 퀴즈가 열려요. 80% 이상이면 통과! 녹음은 크롬(안드로이드·PC)이나 사파리(아이폰)에서 해 주세요. 카카오톡 안에서 열렸다면 ‘다른 브라우저로 열기’를 눌러 주세요. DDD 퀴즈: 책 DDD 쪽의 단어 뜻과 표현을 맞혀요. 딕테이션 → 미믹킹 → DDD 퀴즈까지 다 끝내야 미션 클리어예요.</p>
+<p class="note">딕테이션: 듣고 빈칸을 채워요. 모르겠으면 ‘답 보기’. 14문장을 다 채우면 미믹킹이 열려요. 미믹킹: 듣고 ‘도전’을 눌러 따라 말해요. 미믹킹은 1단계(0.5배·영어+한국어 자막) · 2단계(0.75배·영어 자막) · 3단계(1배·자막 없음)가 있고, 초급은 1단계, 초중급은 2단계(3단계 도전을 권해요), 중급은 2단계 후 3단계까지 통과하면 DDD 퀴즈가 열려요. 80% 이상이면 통과! 한 문장을 10번 도전하면 그다음부터는 60%만 넘어도 통과예요. 녹음은 크롬(안드로이드·PC)이나 사파리(아이폰)에서 해 주세요. 카카오톡 안에서 열렸다면 ‘다른 브라우저로 열기’를 눌러 주세요. DDD 퀴즈: 책 DDD 쪽의 단어 뜻과 표현을 맞혀요. 딕테이션 → 미믹킹 → DDD 퀴즈까지 다 끝내야 미션 클리어예요.</p>
 </div>
 
 <div class="ovl" id="lvo" role="dialog" aria-modal="true" aria-labelledby="lvt">
@@ -525,7 +525,7 @@ function wsim(a,b){if(a===b)return 1;if(a.length<3||b.length<3)return 0;const ka
    3) ALT: 자주 잘못 받아 적는 말. 새 보고가 오면 여기에 추가  4) msim: 한 단어를 두세 단어로 나눠 적거나 그 반대 */
 const SAME={};['to two too','for four','no know','right write','by buy bye','hi high','one won','our hour','eight ate','so sew','see sea','here hear','there their','whole hole','new knew','way weigh','wear where','would wood','son sun','whose whos','whoa woe','jim gym','low lo','mister mr','ok okay','jeez geez','in inn','be bee'].forEach(g=>{const l=g.split(' ');l.forEach(w=>SAME[w]=l[0]);});
 const RUDE=/^(bitch|shit|fuck|ass|dick|cock|pussy|damn|crap|hell|whore|whorish|bastard|slut)/;
-const ALT={braids:['breezewood','breeze','breeds','braces'],uncool:['encore','uncle','oncall'],bbs:['bbs','bb','bibis','bees','pbs','vbs'],our:['are'],their:['theyare'],your:['youare'],its:['itis'],whatcha:['watcha']};
+const ALT={braid:['prayer','bread'],braids:['breezewood','breeze','breeds','braces'],uncool:['encore','uncle','oncall'],bbs:['bbs','bb','bibis','bees','pbs','vbs'],our:['are'],their:['theyare'],your:['youare'],its:['itis'],whatcha:['watcha']};
 /* 받아쓰기가 아예 모르는 이름·지어낸 말 (2026-12-23 보고: Darth → there, Padawan → put on).
    그 자리에 무슨 말이든 했으면 .8로 인정, 빼먹으면 0. 새 회차에 이런 이름이 나오면 여기에 추가 */
 const NAME=new Set('darth padawan sidious jedi boba auggie beesly dunder floopy defracticated tribbianis pheebs lamauge shiguo xin dou incentivizer beeyatches patine patines pinochle'.split(' '));
@@ -546,8 +546,11 @@ function score(target,said){const T=words(target),H=words(said);if(!T.length)ret
  const r=lcs(T,H);const w=r.k/T.length;const a=T.join(''),b=H.join('');const c=b.length?1-lev(a,b)/Math.max(a.length,b.length):0;
  const pen=H.length>T.length*1.6?0.85:1;
  return {pct:Math.min(100,Math.round(100*Math.max(w,c*0.95)*pen)),hit:r.hit};}
-function showRes(target,said,res){const T=words(target);const pass=res.pct>=PASS;const box=$('res');box.className='res show '+(pass?'pass':'fail');
- $('num').textContent=res.pct+'%';$('msg').textContent=pass?'통과! 다음 문장이 열렸어요':PASS+'% 이상이면 통과예요. 다시 도전!';
+/* 한 문장을 EASYN번 도전해도 못 넘으면 그다음 도전부터 EASY%만 넘어도 통과 (2026-12-28, 한 문장에 30~90번씩 막힌 학생이 있었음) */
+const EASYN=10,EASY=60;
+const need=()=>((prog().tr||{})[st.i]||0)>=EASYN?EASY:PASS;
+function showRes(target,said,res,bar){bar=bar||PASS;const T=words(target);const pass=res.pct>=bar;const box=$('res');box.className='res show '+(pass?'pass':'fail');
+ $('num').textContent=res.pct+'%';{const n=(prog().tr[st.i]||0)+(said?1:0);$('msg').textContent=pass?(res.pct<PASS?'끝까지 도전해서 통과! 다음 문장이 열렸어요':'통과! 다음 문장이 열렸어요'):n>=EASYN?n+'번 도전했어요! 이제 '+EASY+'%만 넘어도 통과예요. 한 번 더!':bar+'% 이상이면 통과예요. 다시 도전!';}
  $('words').innerHTML=T.map((w,i)=>'<span class="'+(res.hit[i]?'m':'x')+'">'+esc(w)+'</span>').join(' ');
  $('heard').textContent='들린 말: '+(said||'(없음)');cmpShow();}
 function hideRes(){$('res').className='res';if(typeof cmpStop==='function'){if(myAud){myAud.pause();myAud=null;}cmpOff();$('cmp').hidden=true;}}
@@ -596,7 +599,7 @@ function challenge(){
  if(recOn||recWant){stopRec();return;}
  if(!SR){micLabel('이 브라우저는 녹음이 안 돼요');repText('크롬이나 사파리로 열어 주세요');return;}
  ac();if(playing)stop();$('veil').hidden=true;
- const s=S[st.i];let best={pct:-1,hit:[]},bestSaid='',gotAny=false,errAudio=false,fatal=false,acc=[''],sess=[''],noSpeech=false,mOn=false,started=false;
+ const s=S[st.i],bar=need();let best={pct:-1,hit:[]},bestSaid='',gotAny=false,errAudio=false,fatal=false,acc=[''],sess=[''],noSpeech=false,mOn=false,started=false;
  /* 녹음 시간 = 이 문장 영상 길이(지금 속도) × 1.5, 최소 5초. 브라우저가 말이 멈췄다고 일찍 끝내도 시간이 남으면 이어서 들음 */
  recWant=true;recEnd=Date.now()+recSecs(s)*1000;hideRes();
  const label=()=>{const left=Math.max(0,Math.ceil((recEnd-Date.now())/1000));micLabel('듣는 중… '+left+'초 (누르면 끝)');if(left<=0)stopRec();};
@@ -604,8 +607,8 @@ function challenge(){
  const finish=()=>{recWant=false;clearInterval(recTick);meterStop();$('mic').classList.remove('on');micLabel('다시 도전! (녹음)');
   if(errAudio&&!noMeter){noMeter=true;$('mtx').textContent='이 기기에선 게이지 없이 녹음해요';repText('한 번 더 눌러 주세요');return;}
   if(!gotAny){if(!fatal){showRes(s[4],'',{pct:0,hit:[]});$('msg').textContent='목소리가 안 들렸어요. 마이크 가까이에서 또박또박 다시 도전!';repText('목소리가 안 들렸어요. 다시 도전을 눌러 주세요');}return;}
-  showRes(s[4],bestSaid,best);const pg=prog();pg.best[st.i]=Math.max(pg.best[st.i]||0,best.pct);pg.tr[st.i]=(pg.tr[st.i]||0)+1;if(best.pct<PASS){const TW=words(s[4]);pg.mw[st.i]=TW.filter((w,k)=>!best.hit[k]).slice(0,10);}ev('도전',best.pct);if(best.pct>=PASS&&!done(1,st.i))ev('통과',best.pct);
-  if(best.pct>=PASS){sPass();if(!done(1,st.i)){pg.m.push(st.i);repText('통과!');if(pg.m.length===S.length&&!pg.clearedAt)pg.clearedAt=new Date().toLocaleString('ko-KR');save();show();if(pg.m.length===S.length)setTimeout(openClear,700);}else{save();show();}}
+  showRes(s[4],bestSaid,best,bar);const pg=prog();pg.best[st.i]=Math.max(pg.best[st.i]||0,best.pct);pg.tr[st.i]=(pg.tr[st.i]||0)+1;if(best.pct<PASS){const TW=words(s[4]);pg.mw[st.i]=TW.filter((w,k)=>!best.hit[k]).slice(0,10);}ev('도전',best.pct);if(best.pct>=bar&&!done(1,st.i))ev('통과',best.pct);
+  if(best.pct>=bar){sPass();if(!done(1,st.i)){pg.m.push(st.i);repText('통과!');if(pg.m.length===S.length&&!pg.clearedAt)pg.clearedAt=new Date().toLocaleString('ko-KR');save();show();if(pg.m.length===S.length)setTimeout(openClear,700);}else{save();show();}}
   else{save();show();}};
  const session=()=>{
   rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.maxAlternatives=5;rec.continuous=false;sess=acc.slice();
