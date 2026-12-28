@@ -5,7 +5,7 @@ const P=PropertiesService.getScriptProperties();
 function setup(){
   let id=P.getProperty('SHEET_ID'),ss;
   if(id){ss=SpreadsheetApp.openById(id);}else{ss=SpreadsheetApp.create('PATCH 쉐도잉 학습 기록');P.setProperty('SHEET_ID',ss.getId());}
-  const need={'학생':['반','이름','상태','가입일','승인일','마지막 접속','메모','비번해시','가입 반','멤버십','이메일'],
+  const need={'학생':['반','이름','상태','가입일','승인일','마지막 접속','메모','비번해시','가입 반','멤버십','이메일','휴대폰'],
               '진도':['반','이름','회차','레벨','딕테이션 완료','미믹킹 통과','평균 점수','답 보기 횟수','틀린 확인 횟수','미믹킹 시도','마지막 학습','상태JSON'],
               '기록':['시각','반','이름','회차','레벨','단계','문장','종류','값'],
               '반':['반 이름(이 목록이 가입 화면에 나와요)']};
@@ -33,7 +33,7 @@ function norm_(s){return String(s||'').trim().replace(/\s+/g,' ');}
 function now_(){return Utilities.formatDate(new Date(),'Asia/Seoul','yyyy-MM-dd HH:mm');}
 function findStu_(sh,c,n){const v=sh.getDataRange().getValues();for(let r=1;r<v.length;r++){if(norm_(v[r][0])===c&&norm_(v[r][1])===n)return {row:r+1,v:v[r]};}return null;}
 function auth_(b){const c=norm_(b.c),n=norm_(b.n);if(!c||!n||b.t!==tok_(c,n))return null;
-  const st=findStu_(ss_().getSheetByName('학생'),c,n);if(!st||st.v[2]!=='승인')return null;return {c:c,n:n,row:st.row,plan:plan_(st.v[9]),em:mail_(st.v[10])};}
+  const st=findStu_(ss_().getSheetByName('학생'),c,n);if(!st||st.v[2]!=='승인')return null;return {c:c,n:n,row:st.row,plan:plan_(st.v[9]),em:mail_(st.v[10]),ph:phone_(st.v[11])};}
 
 function doGet(e){return out_({ok:true,msg:'PATCH shadowing server'});}
 function doPost(e){
@@ -50,17 +50,18 @@ function addLog_(ss,u,ep,ev){const lg=ss.getSheetByName('기록');const t=now_()
   lg.getRange(at,1,ev.length,9).setValues(ev.map(e=>[e.time||t,u.c,u.n,ep,e.lv||'',e.step||'',e.i==null?'':e.i+1,e.k||'',e.v==null?'':e.v]));}
 
 const API={
-  classes:function(b){const v=ss_().getSheetByName('반').getDataRange().getValues().slice(1).map(r=>norm_(r[0])).filter(String);return {ok:true,classes:v};},
+  classes:function(b){const v=ss_().getSheetByName('반').getDataRange().getValues().slice(1).map(r=>norm_(r[0])).filter(String);return {ok:true,classes:v,kk:kkOn_()};},
   signup:function(b){const c=norm_(b.c),n=norm_(b.n),pin=String(b.p||'');
     if(!c||!n||!/^\d{4}$/.test(pin))return {ok:false,err:'반, 이름, 숫자 4자리를 모두 넣어 주세요'};
     if(n.length>30)return {ok:false,err:'이름이 너무 길어요'};
     if(!b.agree)return {ok:false,err:'개인정보 안내에 동의해 주세요'};
     const em=mail_(b.em);if(b.em&&!em)return {ok:false,f:'em',err:'이메일 주소를 다시 확인해 주세요'};
+    const ph=kkOn_()?phone_(b.ph):'';if(kkOn_()&&b.ph&&!ph)return {ok:false,f:'ph',err:'휴대폰 번호를 다시 확인해 주세요'};
     const sh=ss_().getSheetByName('학생');const ex=findStu_(sh,c,n);
-    // 승인을 기다리는 학생이 다시 신청하면(비번이 맞을 때만) 이메일만 넣어 줌
-    if(ex&&ex.v[2]==='대기'&&em&&pinOk_(ex,c,n,pin)){setMail_(sh,ex.row,em);return {ok:true,state:'대기',again:true};}
+    // 승인을 기다리는 학생이 다시 신청하면(비번이 맞을 때만) 이메일·휴대폰만 넣어 줌
+    if(ex&&ex.v[2]==='대기'&&(em||ph)&&pinOk_(ex,c,n,pin)){if(em)setMail_(sh,ex.row,em);if(ph)setPhone_(sh,ex.row,ph);return {ok:true,state:'대기',again:true};}
     if(ex)return {ok:false,err:'이미 가입한 이름이에요. 로그인해 주세요'};
-    mailCol_(sh);sh.appendRow([c,n,'대기',now_(),'','','',ph_(c,n,pin),'','',em]);try{notifySignup_(c,n);}catch(x){}return {ok:true,state:'대기'};},
+    mailCol_(sh);if(ph)phoneCol_(sh);sh.appendRow([c,n,'대기',now_(),'','','',ph_(c,n,pin),'','',em].concat(ph?[ph]:[]));try{notifySignup_(c,n);}catch(x){}return {ok:true,state:'대기'};},
   login:function(b){const c=norm_(b.c),n=norm_(b.n),pin=String(b.p||'');const sh=ss_().getSheetByName('학생');const st=findStu_(sh,c,n);
     if(!st||!pinOk_(st,c,n,pin))return {ok:false,err:'반, 이름, 숫자 4자리를 다시 확인해 주세요'};
     if(st.v[2]==='대기')return {ok:false,state:'대기',err:'원장님 승인을 기다리는 중이에요'};
@@ -72,9 +73,10 @@ const API={
     if(!/^\d{4}$/.test(np))return {ok:false,f:'np',err:'새 비밀번호는 숫자 4자리예요'};
     if(np===p)return {ok:false,f:'np',err:'지금과 다른 번호로 정해 주세요'};
     setPin_(sh,st,u.c,u.n,np);return {ok:true};},
-  // 학생이 '내 정보'에서 이메일 넣기·바꾸기·지우기(빈칸이면 지움)
+  // 학생이 '내 정보'에서 이메일·휴대폰 넣기·바꾸기·지우기(빈칸이면 지움). ph를 안 보내는 옛 화면은 휴대폰을 그대로 둠
   setmail:function(b){const u=auth_(b);if(!u)return {ok:false,err:'login'};const em=mail_(b.em);if(String(b.em||'').trim()&&!em)return {ok:false,f:'em',err:'이메일 주소를 다시 확인해 주세요'};
-    setMail_(ss_().getSheetByName('학생'),u.row,em);return {ok:true,em:em};},
+    const hasPh=b.ph!=null,ph=phone_(b.ph);if(hasPh&&String(b.ph).trim()&&!ph)return {ok:false,f:'ph',err:'휴대폰 번호를 다시 확인해 주세요'};
+    const sh=ss_().getSheetByName('학생');setMail_(sh,u.row,em);if(hasPh&&ph!==u.ph)setPhone_(sh,u.row,ph);return {ok:true,em:em,ph:hasPh?ph:u.ph};},
   // 해결 알림 창에서 '확인했어요': 그 학생의 보고만 '앱에서 봄'으로
   noticeseen:function(b){const u=auth_(b);if(!u)return {ok:false,err:'login'};const ids=(Array.isArray(b.ids)?b.ids:[]).map(String);const sh=repSh_();
     repRows_(sh).forEach(r=>{if(r.c===u.c&&r.n===u.n&&ids.indexOf(r.id)>=0&&!r.seen)sh.getRange(r.row,7).setValue(now_());});return {ok:true};},
@@ -82,7 +84,7 @@ const API={
   load:function(b){const u=auth_(b);if(!u)return {ok:false,err:'login'};const v=ss_().getSheetByName('진도').getDataRange().getValues();const res={};
     for(let r=1;r<v.length;r++){if(norm_(v[r][0])===u.c&&norm_(v[r][1])===u.n){if(!b.ep||v[r][2]===b.ep){try{res[v[r][2]]=JSON.parse(v[r][11]);}catch(x){}}}}
     if(b.ep)return {ok:true,states:res};let nt=[];try{nt=notices_(u);}catch(x){}
-    return {ok:true,states:res,em:u.em,nt:nt};},
+    return {ok:true,states:res,em:u.em,ph:u.ph,kk:kkOn_(),nt:nt};},
   save:function(b){const u=auth_(b);if(!u)return {ok:false,err:'login'};const ss=ss_();
     const s=b.sum||{};const sh=ss.getSheetByName('진도');const v=sh.getDataRange().getValues();let row=0;
     for(let r=1;r<v.length;r++){if(norm_(v[r][0])===u.c&&norm_(v[r][1])===u.n&&v[r][2]===b.ep){row=r+1;break;}}
@@ -98,7 +100,7 @@ const API={
     const u={c:'수업',n:'master'},e={k:'오류보고',lv:tx(b.lv,10),step:tx(b.step,20),i:ep!=='_app'&&b.i!=null&&i>=0&&i<500?Math.floor(i):null,v:tx(v,700)};
     addLog_(ss_(),u,ep,[e]);try{notifyReport_(u,ep,[e]);}catch(x){}return {ok:true};},
   dash:function(b){if(String(b.k)!==P.getProperty('TEACHER_KEY'))return {ok:false,err:'key'};const ss=ss_();
-    const stu=ss.getSheetByName('학생').getDataRange().getValues().slice(1).map(r=>({c:r[0],n:r[1],s:r[2],j:String(r[3]),a:String(r[4]),last:String(r[5]),memo:r[6],plan:plan_(r[9]),em:maskMail_(r[10])}));
+    const stu=ss.getSheetByName('학생').getDataRange().getValues().slice(1).map(r=>({c:r[0],n:r[1],s:r[2],j:String(r[3]),a:String(r[4]),last:String(r[5]),memo:r[6],plan:plan_(r[9]),em:maskMail_(r[10]),ph:maskPhone_(r[11])}));
     const prog=ss.getSheetByName('진도').getDataRange().getValues().slice(1).map(r=>Object.assign({c:r[0],n:r[1],ep:r[2],lv:r[3],d:r[4],m:r[5],avg:r[6],rv:r[7],wr:r[8],tries:r[9],last:String(r[10])},epClr_(r[5],r[11])));
     const lg=ss.getSheetByName('기록');const last=lg.getLastRow();const weak={};
     if(last>1){const v=lg.getRange(Math.max(2,last-5000),1,last-Math.max(2,last-5000)+1,9).getValues();
@@ -113,7 +115,7 @@ const API={
         if(stop)break;r0-=n;}}
     const wl=Object.keys(weak).map(k=>{const w=weak[k];w.stu=Object.keys(w.stu).length;return w;}).sort((a,b)=>(b.rv+b.fail)-(a.rv+a.fail)).slice(0,30);
     const cls=ss.getSheetByName('반').getDataRange().getValues().slice(1).map(r=>norm_(r[0])).filter(String);
-    return {ok:true,students:stu,prog:prog,weak:wl,wk:wk,rep:rep,classes:cls,sheet:ss.getUrl()};},
+    return {ok:true,students:stu,prog:prog,weak:wl,wk:wk,rep:rep,classes:cls,kk:kkOn_(),sheet:ss.getUrl()};},
   // 오류 보고 처리 상태(접수/처리 중/해결)와 처리 내용: '오류 처리' 탭에 id별로 한 줄
   repset:function(b){if(String(b.k)!==P.getProperty('TEACHER_KEY'))return {ok:false,err:'key'};const id=String(b.id||'');if(!id)return {ok:false,err:'id'};
     const st=['접수','처리 중','해결'].indexOf(b.st)>=0?b.st:'접수';const sh=repSh_();const old=repRows_(sh).filter(r=>r.id===id)[0];
@@ -124,7 +126,7 @@ const API={
     let sent='';if(st==='해결'){try{notifySolved_(id);}catch(x){}const r=repRows_(sh).filter(r=>r.id===id)[0];sent=r?r.sent:'';}return {ok:true,sent:sent};},
   approve:function(b){if(String(b.k)!==P.getProperty('TEACHER_KEY'))return {ok:false,err:'key'};const sh=ss_().getSheetByName('학생');const st=findStu_(sh,norm_(b.c),norm_(b.n));
     if(!st)return {ok:false,err:'없음'};const s=b.s==='승인'?'승인':(b.s==='거절'?'거절':'대기');sh.getRange(st.row,3).setValue(s);if(s!=='승인')return {ok:true};sh.getRange(st.row,5).setValue(now_());
-    if(st.v[2]==='승인')return {ok:true};return {ok:true,mail:mailApproved_(norm_(b.c),norm_(b.n),mail_(st.v[10]))};},
+    if(st.v[2]==='승인')return {ok:true};const c=norm_(b.c),n=norm_(b.n);return {ok:true,mail:mailApproved_(c,n,mail_(st.v[10])),talk:talkApproved_(c,n,phone_(st.v[11]))};},
   // 원장님이 학생 반 바꾸기: 학생·진도·기록·짐 신청·짐 추가 탭의 반을 모두 바꿈. 비번은 처음 가입한 반 기준으로 계속 맞게 I열(가입 반)에 남김.
   setclass:function(b){if(String(b.k)!==P.getProperty('TEACHER_KEY'))return {ok:false,err:'key'};const ss=ss_();const sh=ss.getSheetByName('학생');
     const c=norm_(b.c),n=norm_(b.n),nc=norm_(b.nc);if(!nc||nc===c)return {ok:false,err:'새 반을 골라 주세요'};
@@ -341,7 +343,7 @@ function repSh_(){const ss=ss_();let sh=ss.getSheetByName('오류 처리');if(!s
   else if(sh.getLastColumn()<7)sh.getRange(1,1,1,7).setValues([REP_H]);return sh;}
 function tm_(x){if(x instanceof Date)return Utilities.formatDate(x,'Asia/Seoul','yyyy-MM-dd HH:mm');const m=String(x||'').match(/^(\d{4}-\d\d-\d\d)[ T](\d{1,2}):(\d\d)/);return m?m[1]+' '+('0'+m[2]).slice(-2)+':'+m[3]:String(x||'');}
 function repRows_(sh){return sh.getDataRange().getValues().map((r,i)=>{const id=String(r[0]||''),p=id.split('|');
-  return {row:i+1,id:id,c:norm_(p[1]),n:norm_(p[2]),ep:p[3]||'',i:p[4]||'',st:String(r[1]||'접수'),note:String(r[2]||''),at:tm_(r[3]),msg:String(r[4]||'').trim(),sent:tm_(r[5]),seen:tm_(r[6])};}).slice(1).filter(r=>r.id);}
+  return {row:i+1,id:id,c:norm_(p[1]),n:norm_(p[2]),ep:p[3]||'',i:p[4]||'',st:String(r[1]||'접수'),note:String(r[2]||''),at:tm_(r[3]),msg:String(r[4]||'').trim(),sent:r[5] instanceof Date?tm_(r[5]):String(r[5]||''),seen:tm_(r[6])};}).slice(1).filter(r=>r.id);}
 function repStates_(){const o={};repRows_(repSh_()).forEach(r=>{o[r.id]=r;});return o;}
 
 // ===== 학생에게 보내는 알림 (원장님 12-27): 가입 승인 메일 + 오류 해결 메일·앱 알림 =====
@@ -358,6 +360,24 @@ function stuMail_(to,subject,lines,btn){MailApp.sendEmail({to:to,subject:subject
 // 돌려주는 값: 'sent' 보냄 / 'none' 이메일 없음 / 'fail' 못 보냄 (현황판이 그대로 알려 줌)
 function mailApproved_(c,n,em){if(!em)return 'none';
   try{stuMail_(em,'[PATCH English] 훈련 앱 가입이 승인됐어요 🎉',['안녕하세요, '+n+'님! 패치 훈련 앱 가입이 승인됐어요.','반 '+c+', 이름 '+n+', 가입할 때 정한 숫자 4자리로 로그인하시면 바로 쓰실 수 있어요.'],'앱 열기');return 'sent';}catch(x){return 'fail';}}
+// ----- 카카오 알림톡(솔라피) -----
+// 스크립트 속성 SOLAPI_KEY·SOLAPI_SECRET·KK_PF(채널)·KK_T_OK(가입 승인 템플릿)·KK_T_FIX(오류 해결 템플릿)이 모두 있고 KK_ON이 'on'일 때만 켜짐. 꺼져 있으면 화면에 휴대폰 칸도 안 나오고 메일만 감
+// 휴대폰은 '학생' 탭 L열에만 있음. 저장소·현황판 응답에는 전체 번호를 넣지 않음(현황판은 가린 번호만)
+function kkOn_(){return P.getProperty('KK_ON')==='on'&&['SOLAPI_KEY','SOLAPI_SECRET','KK_PF','KK_T_OK','KK_T_FIX'].every(k=>!!P.getProperty(k));}
+function phone_(x){const d=String(x||'').replace(/[\s.\-]/g,'').replace(/^\+?82(?=1)/,'0');return /^010\d{8}$/.test(d)?d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7):'';}
+function maskPhone_(x){const s=phone_(x);return s?s.slice(0,4)+'****'+s.slice(8):'';}
+function phoneCol_(sh){mailCol_(sh);if(sh.getLastColumn()<12)sh.getRange(1,12).setValue('휴대폰');}
+function setPhone_(sh,row,ph){phoneCol_(sh);sh.getRange(row,12).setValue(ph);}
+// 솔라피가 접수하면 true. 문자 대체 발송은 끔(해외 서버인 Apps Script에서는 문자가 섞이면 요청 전체가 막힘)
+function talk_(ph,tpl,vars){const v={};Object.keys(vars).forEach(k=>{v['#{'+k+'}']=String(vars[k]);});
+  const date=new Date().toISOString(),salt=Utilities.getUuid().replace(/-/g,'');const sg=hex_(Utilities.computeHmacSha256Signature(date+salt,P.getProperty('SOLAPI_SECRET')));
+  const r=UrlFetchApp.fetch('https://api.solapi.com/messages/v4/send-many/detail',{method:'post',contentType:'application/json',muteHttpExceptions:true,
+    headers:{Authorization:'HMAC-SHA256 apiKey='+P.getProperty('SOLAPI_KEY')+', date='+date+', salt='+salt+', signature='+sg},
+    payload:JSON.stringify({messages:[{to:ph.replace(/-/g,''),kakaoOptions:{pfId:P.getProperty('KK_PF'),templateId:P.getProperty(tpl),variables:v,disableSms:true}}]})});
+  let j={};try{j=JSON.parse(r.getContentText());}catch(x){}
+  if(r.getResponseCode()===200&&!(j.failedMessageList||[]).length)return true;
+  Logger.log('알림톡 실패 '+r.getResponseCode()+' '+(j.errorCode||((j.failedMessageList||[])[0]||{}).statusCode||''));return false;}
+function talkApproved_(c,n,ph){if(!kkOn_()||!ph)return 'none';try{return talk_(ph,'KK_T_OK',{'이름':n,'반':c})?'sent':'fail';}catch(x){return 'fail';}}
 const SHOW={fr:'프렌즈',of:'오피스',mf:'모던패밀리','it':'인턴',wd:'원더',hb:'글쓰기'};
 function epLabel_(r){const m=String(r.ep).match(/^([a-z]+)-(.+)$/);if(!m||!SHOW[m[1]])return '앱 화면';
   const e=m[2].match(/^e(\d+)$/),t=m[1]==='hb'?'':' '+(e?e[1]+'회차':m[2].toUpperCase().replace('-','_'));return SHOW[m[1]]+t+(r.i?' '+r.i+'번':'');}
@@ -366,10 +386,13 @@ function notices_(u){return repRows_(repSh_()).filter(r=>solved_(r)&&!r.seen&&r.
 // '해결'인데 아직 안 알린 보고를 학생별로 묶어 메일. only = 그 id만(현황판에서 누를 때)
 function notifySolved_(only){const sh=repSh_();const L=repRows_(sh).filter(r=>solved_(r)&&!r.sent&&(!only||r.id===only));if(!L.length)return;
   const st=ss_().getSheetByName('학생');const by={};L.forEach(r=>{(by[r.c+'|'+r.n]=by[r.c+'|'+r.n]||[]).push(r);});
-  Object.keys(by).forEach(k=>{const rs=by[k],s=findStu_(st,rs[0].c,rs[0].n),em=s&&s.v[2]==='승인'?mail_(s.v[10]):'';let v='이메일 없음';
-    if(em){if(MailApp.getRemainingDailyQuota()<1)return; // 오늘 보낼 수 있는 수를 다 썼으면 비워 두고 다음에 다시
-      try{stuMail_(em,'[PATCH English] 보내 주신 오류를 처리했어요',['안녕하세요, '+rs[0].n+'님! 앱에서 보내 주신 오류 보고를 처리했어요.'].concat(rs.map(r=>'· '+Number(r.id.slice(5,7))+'/'+Number(r.id.slice(8,10))+' '+epLabel_(r)+': '+(r.msg||SOLVED_MSG)),['알려 주셔서 고마워요!']),'앱에서 확인하기');v=now_();}catch(x){v='보내기 실패';}}
-    rs.forEach(r=>sh.getRange(r.row,6).setValue(v));});}
+  Object.keys(by).forEach(k=>{const rs=by[k],s=findStu_(st,rs[0].c,rs[0].n),on=!!s&&s.v[2]==='승인',em=on?mail_(s.v[10]):'',ph=on&&kkOn_()?phone_(s.v[11]):'';
+    if(em&&!ph&&MailApp.getRemainingDailyQuota()<1)return; // 오늘 보낼 수 있는 메일 수를 다 썼으면 비워 두고 다음에 다시
+    const day=r=>Number(r.id.slice(5,7))+'/'+Number(r.id.slice(8,10));let mailed=false;
+    if(em){try{stuMail_(em,'[PATCH English] 보내 주신 오류를 처리했어요',['안녕하세요, '+rs[0].n+'님! 앱에서 보내 주신 오류 보고를 처리했어요.'].concat(rs.map(r=>'· '+day(r)+' '+epLabel_(r)+': '+(r.msg||SOLVED_MSG)),['알려 주셔서 고마워요!']),'앱에서 확인하기');mailed=true;}catch(x){}}
+    // 알림톡은 보고 1건에 1통(템플릿이 1건짜리). F열에는 '시각 카톡·메일'처럼 간 길을 같이 적음
+    rs.forEach(r=>{let talked=false;if(ph){try{talked=talk_(ph,'KK_T_FIX',{'이름':r.n,'보고일':Number(r.id.slice(5,7))+'월 '+Number(r.id.slice(8,10))+'일','위치':epLabel_(r),'처리결과':r.msg||SOLVED_MSG});}catch(x){}}
+      const how=(talked?['카톡']:[]).concat(mailed?['메일']:[]);sh.getRange(r.row,6).setValue(how.length?now_()+' '+how.join('·'):em||ph?'보내기 실패':'연락처 없음');});});}
 // 현황판을 거치지 않고 시트에 바로 '해결'을 적은 경우(웨비)도 10분 안에 알림. 처음 한 번 편집기에서 setupSolved 실행
 function sweepSolved(){const lock=LockService.getScriptLock();if(!lock.tryLock(20000))return;try{notifySolved_();}finally{lock.releaseLock();}}
 function setupSolved(){ScriptApp.getProjectTriggers().filter(t=>t.getHandlerFunction()==='sweepSolved').forEach(t=>ScriptApp.deleteTrigger(t));
