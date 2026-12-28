@@ -40,7 +40,8 @@ h1 b{background:var(--yel);color:#231815;padding:0 6px;border-radius:4px}
 .tabs small{font-family:Montserrat,sans-serif;font-weight:700;margin-left:4px}
 .dots{display:flex;gap:3px;margin-bottom:8px}
 .dots button{flex:1;height:12px;border-radius:4px;border:0;background:var(--line);padding:0}
-.dots button.ok{background:var(--ok)}
+.dots button.ok{background:var(--ok)}.dots button.sk{background:repeating-linear-gradient(45deg,var(--sub) 0 3px,var(--line) 3px 6px)}
+.skp{width:100%;min-height:52px;margin:10px 0 0;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 16px "Noto Sans KR",sans-serif;cursor:pointer}.skp:focus-visible{outline:3px solid var(--pnk);outline-offset:2px}.skp small{display:block;font-weight:400;font-size:13px;color:var(--sub)}.skp[hidden]{display:none}
 .dots button.cur{outline:2px solid var(--blu);outline-offset:1px}
 .dots button:disabled{cursor:default}
 .stage{position:relative;width:100%;aspect-ratio:360/360;overflow:hidden;border-radius:14px;background:#000}
@@ -94,7 +95,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .res{margin-top:10px;display:none}
 .res.show{display:block}
 .res .sc{display:flex;align-items:baseline;gap:10px}
-.res .num{font:800 34px/1 Montserrat,sans-serif}
+.res .num{flex:none;font:800 34px/1 Montserrat,sans-serif}
 .res.pass .num{color:var(--ok)}.res.fail .num{color:var(--bad)}
 .res .msg{font-weight:700}
 .res .words{margin:8px 0 0;font:600 16px/1.6 Montserrat,"Noto Sans KR",sans-serif}
@@ -269,6 +270,7 @@ addEventListener('pageshow',()=>{const d=document.getElementById('pbusy');if(d)d
   <div class="ladder" id="ladder" role="group" aria-label="미믹킹 단계"></div>
   <p class="path" id="path" hidden></p>
   <button class="mic" id="mic" type="button"><i class="lvl" id="lvl"></i><span class="dot"></span><span class="mt"><span id="micT">도전! (녹음)</span><span class="hk" aria-hidden="true"><b>F</b></span></span></button>
+  <button class="skp" id="skp" type="button" hidden>이 문장 넘어가기 ▶<small>더 도전해도 되고, 나중에 다시 와도 돼요</small></button>
   <div class="meter"><span>마이크</span><div class="bar"><i id="mbar"></i></div><b id="mtx">녹음하면 움직여요</b></div>
   <div class="mhelp" id="mhelp" hidden role="alert"></div>
   <p class="mtip" id="mtip">🎭 캐릭터처럼! 배우의 <b>속도·톤·느낌</b>, 말의 높낮이와 쉬는 곳까지 최대한 똑같이 따라 해요.</p>
@@ -290,7 +292,7 @@ addEventListener('pageshow',()=>{const d=document.getElementById('pbusy');if(d)d
 
 <div class="row"><div class="lab">속도 (내 레벨보다 느리게는 안 돼요)</div><div class="seg" id="spd"></div></div>
 
-<p class="note">딕테이션: 듣고 빈칸을 채워요. 모르겠으면 ‘답 보기’. 20문장을 다 채우면 미믹킹이 열려요. 미믹킹: 듣고 ‘도전’을 눌러 따라 말해요. 미믹킹은 1단계(0.5배·영어+한국어 자막) · 2단계(0.75배·영어 자막) · 3단계(1배·자막 없음)가 있고, 초급은 1단계, 초중급은 2단계(3단계 도전을 권해요), 중급은 2단계 후 3단계까지 통과하면 DDD 퀴즈가 열려요. 80% 이상이면 통과! 한 문장을 5번 도전하면 그다음부터는 60%만 넘어도 통과예요. 녹음은 크롬(안드로이드·PC)이나 사파리(아이폰)에서 해 주세요. 카카오톡 안에서 열렸다면 ‘다른 브라우저로 열기’를 눌러 주세요. DDD 퀴즈: 책 DDD 쪽의 단어 뜻과 표현을 맞혀요. 딕테이션 → 미믹킹 → DDD 퀴즈까지 다 끝내야 미션 클리어예요.</p>
+<p class="note">딕테이션: 듣고 빈칸을 채워요. 모르겠으면 ‘답 보기’. 20문장을 다 채우면 미믹킹이 열려요. 미믹킹: 듣고 ‘도전’을 눌러 따라 말해요. 미믹킹은 1단계(0.5배·영어+한국어 자막) · 2단계(0.75배·영어 자막) · 3단계(1배·자막 없음)가 있고, 초급은 1단계, 초중급은 2단계(3단계 도전을 권해요), 중급은 2단계 후 3단계까지 통과하면 DDD 퀴즈가 열려요. 80% 이상이면 통과! 한 문장을 5번 도전하면 그다음부터는 60%만 넘어도 통과예요. 그래도 어려우면 ‘이 문장 넘어가기’를 눌러 다음으로 갈 수 있어요. 녹음은 크롬(안드로이드·PC)이나 사파리(아이폰)에서 해 주세요. 카카오톡 안에서 열렸다면 ‘다른 브라우저로 열기’를 눌러 주세요. DDD 퀴즈: 책 DDD 쪽의 단어 뜻과 표현을 맞혀요. 딕테이션 → 미믹킹 → DDD 퀴즈까지 다 끝내야 미션 클리어예요.</p>
 </div>
 
 <div class="ovl" id="lvo" role="dialog" aria-modal="true" aria-labelledby="lvt">
@@ -384,7 +386,9 @@ let EVQ=[],syncT=null;
 function ev(k,v){try{const dd=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});st.days=st.days||[];if(st.days[st.days.length-1]!==dd){st.days.push(dd);if(st.days.length>400)st.days.shift();}}catch(_){}EVQ.push({time:new Date().toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,16),lv:L().n,step:st.step===0?'딕테이션':'미믹킹',i:st.i,k:k,v:v});sched();}
 function summ(){const g=null,sum=o=>Object.values(o||{}).reduce((a,b)=>a+Number(b||0),0),bs=Object.values(B(FIN()).best||{});
  const gd=B(st.lv),gm=B(FIN());
- return {lv:L().n,ms:MS()+1,n:S.length,d:gd.d.length,m:st.lv===2&&mlen(2)<S.length?Math.floor((mlen(1)+mlen(2))/2):gm.m.length,avg:bs.length?Math.round(bs.reduce((a,b)=>a+b,0)/bs.length):'',rv:sum(gd.rv),wr:sum(gd.wr),tries:sum(gm.tr)};}
+ return {lv:L().n,ms:MS()+1,n:S.length,d:gd.d.length,m:st.lv===2&&mlen(2)<S.length?Math.floor((mlen(1)+mlen(2))/2):gm.m.length,avg:bs.length?Math.round(bs.reduce((a,b)=>a+b,0)/bs.length):'',rv:sum(gd.rv),wr:sum(gd.wr),tries:skTries(sum(gm.tr))};}
+/* 넘어간 문장은 서버를 안 바꾸고 '미믹킹 시도' 칸에 붙여 보냄: '36 · 넘어감 3,8번' (dash.html이 나눠서 보여 줌) */
+function skTries(n){const s=new Set();for(let k=MYS();k<=FIN();k++)B(k).sk.forEach(i=>s.add(i+1));return s.size?n+' · 넘어감 '+[...s].sort((a,b)=>a-b).join(',')+'번':n;}
 function body(){return JSON.stringify({a:'save',c:U.c,n:U.n,t:U.t,ep:EP,sum:summ(),st:st,ev:EVQ.splice(0)});}
 function sched(){clearTimeout(syncT);syncT=setTimeout(flush,1500);}
 function flush(){clearTimeout(syncT);if(st.lv<0||MASTER)return;const b=body();fetch(API,{method:'POST',body:b}).then(r=>r.json()).then(j=>{if(!j.ok&&j.err==='login'){localStorage.removeItem('patch-user');location.replace('./');}}).catch(()=>{});}
@@ -397,7 +401,7 @@ let P=null,ready=false,curVid=null,playing=false,tick=null,rec=null,recOn=false,
 const esc=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML;};
 const L=()=>LV[Math.max(0,st.lv)];
 const MSD=['0.5배 · 영어+한국어 자막','0.75배 · 영어 자막','1배 · 자막 없음'];
-function B(l){const k=String(Math.max(0,l));if(!st.p[k])st.p[k]={d:[],dv:{},m:[],best:{},clearedAt:''};const g=st.p[k];g.d=g.d||[];g.dv=g.dv||{};g.m=g.m||[];g.best=g.best||{};g.rv=g.rv||{};g.wr=g.wr||{};g.tr=g.tr||{};g.rw=g.rw||{};g.mw=g.mw||{};return g;}
+function B(l){const k=String(Math.max(0,l));if(!st.p[k])st.p[k]={d:[],dv:{},m:[],best:{},clearedAt:''};const g=st.p[k];g.d=g.d||[];g.dv=g.dv||{};g.m=g.m||[];g.best=g.best||{};g.rv=g.rv||{};g.wr=g.wr||{};g.tr=g.tr||{};g.rw=g.rw||{};g.mw=g.mw||{};g.sk=g.sk||[];return g;}
 /* 딕테이션은 내 레벨(st.lv) 칸, 미믹킹은 단계(st.ms: 0=1단계 0.5배 영+한, 1=2단계 0.75배 영어, 2=3단계 1배 자막 없음) 칸에 기록 */
 /* 내 단계 = 내 레벨(초급 1단계, 초중급 2단계, 중급 3단계)에서 시작·그 단계 통과 = 회차 완료. 아래 단계는 연습용으로 열림, 위 단계는 보너스(앞 단계 통과 후) */
 /* 2026-12-17 원장님: 중급은 2단계(영어 자막)부터 시작해 3단계(자막 없음)까지 해야 미션 클리어. 초중급은 2단계 = 클리어, 3단계는 도전 권고 */
@@ -408,6 +412,8 @@ const MS=()=>Math.min(2,Math.max(0,st.ms==null?(st.lv===2&&mlen(2)>0&&mlen(1)<S.
 const REC3=()=>st.lv===1&&mlen(1)===S.length&&mlen(2)<S.length; /* 초중급이 2단계를 끝냄 → 3단계 권고 */
 function prog(){return B(st.step===1?MS():st.lv);}
 const done=(step,i)=>(step===0?B(st.lv).d:B(MS()).m).includes(i);
+/* 넘어가기(원장님 2026-12-28): 5번 도전해도 못 넘은 문장은 학생이 눌러서 넘어갈 수 있음. m에 넣어 다음 문장·회차 완료는 되고, sk에 따로 남겨 통과와 구분 */
+const skd=i=>st.step===1&&B(MS()).sk.includes(i);
 const cnt=step=>(step===0?B(st.lv).d:B(MS()).m).length;
 const firstOpen=step=>{for(let i=0;i<S.length;i++)if(!done(step,i))return i;return S.length-1;};
 const canGo=i=>i>=0&&i<S.length&&(MASTER||done(st.step,i)||i<=firstOpen(st.step));
@@ -444,12 +450,12 @@ function subHTML(){const s=S[st.i];let mode;
 function show(){const s=S[st.i];
  {const mk=$('mask'),b=s[6];if(b){mk.style.cssText='display:block;left:'+b[0]+'%;top:'+b[1]+'%;width:'+b[2]+'%;height:'+b[3]+'%';}else mk.style.display='none';}
  $('lvbtn').textContent=L().n+' ▾';
- $('who').textContent=s[3];$('pos').textContent=(st.i+1)+' / '+S.length+(done(st.step,st.i)?' · 완료 ✓':'');
+ $('who').textContent=s[3];$('pos').textContent=(st.i+1)+' / '+S.length+(skd(st.i)?' · 넘어감':done(st.step,st.i)?' · 완료 ✓':'');
  $('sub').innerHTML=subHTML();
  $('c0').textContent=cnt(0)+'/'+S.length;$('c1').textContent=mimOpen()?(MS()+1)+'단계 '+cnt(1)+'/'+S.length:'🔒';
  $('tab0').setAttribute('aria-selected',String(st.step===0));$('tab1').setAttribute('aria-selected',String(st.step===1));$('tab1').disabled=!mimOpen();
- document.querySelectorAll('#dots button').forEach((b,i)=>{b.classList.toggle('ok',done(st.step,i));b.classList.toggle('cur',i===st.i);b.disabled=!canGo(i);});
- $('playT').textContent=playing?'■ 멈춤':'▶ 듣기';
+ document.querySelectorAll('#dots button').forEach((b,i)=>{b.classList.toggle('ok',done(st.step,i)&&!skd(i));b.classList.toggle('sk',skd(i));b.classList.toggle('cur',i===st.i);b.disabled=!canGo(i);});
+ $('playT').textContent=playing?'■ 멈춤':'▶ 듣기';$('skp').hidden=!canSkip();
  $('prev').disabled=st.i===0;$('next').disabled=!(st.i<S.length-1&&(MASTER||done(st.step,st.i)));
  $('pd').hidden=st.step!==0;$('pm').hidden=st.step!==1;$('pq').hidden=st.step!==2;document.body.classList.toggle('qz',st.step===2);$('tab2').setAttribute('aria-selected',String(st.step===2));$('tab2').disabled=!qzOpen();$('c2').textContent=qzOpen()?(qzDone()?'✓ ':'')+QS().a.length+'/'+QI.length:'🔒';
  $('entog').setAttribute('aria-pressed',String(st.en));$('entog').hidden=LV[MS()].msub!=='none';
@@ -459,6 +465,10 @@ function show(){const s=S[st.i];
   else if(REC3()){pt.hidden=false;pt.className='path rec';pt.textContent='⭐ 미션 클리어! 의무는 아니지만 3단계(1배 · 자막 없이) 도전을 권해요.';}else pt.hidden=true;}
  $('keys').innerHTML=st.step===0?'키보드: 빈칸에서 <b>Enter</b> 확인 · <b>Shift+Enter</b> 다시 듣기 · 빈칸 밖에서 <b>A</b> 이전 · <b>S</b> 듣기 · <b>D</b> 다음':'키보드: <b>A</b> 이전 · <b>S</b> 듣기 · <b>D</b> 다음 · <b>F</b> 도전(녹음) · <b>E</b> 영어 자막 · <b>R</b> 내 목소리 비교 · <b>Space</b> 멈춤 (한글 상태에서도 돼요)';
  speedSeg();}
+const canSkip=()=>st.step===1&&!recWant&&!done(1,st.i)&&(prog().tr[st.i]||0)>=EASYN;
+function skip(){if(!canSkip())return;const pg=prog();pg.sk.push(st.i);pg.m.push(st.i);ev('넘어감',pg.best[st.i]||0);
+ if(pg.m.length===S.length){if(!pg.clearedAt)pg.clearedAt=new Date().toLocaleString('ko-KR');save();hideRes();show();openClear();return;}
+ save();if(st.i<S.length-1)go(st.i+1);else{hideRes();show();}}
 function repText(t){$('rep').textContent=t;}
 
 /* ---------- 재생 ---------- */
@@ -555,7 +565,7 @@ function score(target,said){const T=words(target),H=words(said);if(!T.length)ret
 const EASYN=5,EASY=60;
 const need=()=>((prog().tr||{})[st.i]||0)>=EASYN?EASY:PASS;
 function showRes(target,said,res,bar){bar=bar||PASS;const T=words(target);const pass=res.pct>=bar;const box=$('res');box.className='res show '+(pass?'pass':'fail');
- $('num').textContent=res.pct+'%';{const n=(prog().tr[st.i]||0)+(said?1:0);$('msg').textContent=pass?(res.pct<PASS?'끝까지 도전해서 통과! 다음 문장이 열렸어요':'통과! 다음 문장이 열렸어요'):n>=EASYN?n+'번 도전했어요! 이제 '+EASY+'%만 넘어도 통과예요. 한 번 더!':bar+'% 이상이면 통과예요. 다시 도전!';}
+ $('num').textContent=res.pct+'%';{const n=(prog().tr[st.i]||0)+(said?1:0);$('msg').textContent=pass?(res.pct<PASS?'끝까지 도전해서 통과! 다음 문장이 열렸어요':'통과! 다음 문장이 열렸어요'):n>=EASYN?n+'번 도전했어요! 이제 '+EASY+'%만 넘어도 통과예요. 한 번 더 하거나 넘어가도 돼요.':bar+'% 이상이면 통과예요. 다시 도전!';}
  $('words').innerHTML=T.map((w,i)=>'<span class="'+(res.hit[i]?'m':'x')+'">'+esc(w)+'</span>').join(' ');
  $('heard').textContent='들린 말: '+(said||'(없음)');cmpShow();}
 function hideRes(){$('res').className='res';if(typeof cmpStop==='function'){if(myAud){myAud.pause();myAud=null;}cmpOff();$('cmp').hidden=true;}}
@@ -606,14 +616,14 @@ function challenge(){
  ac();if(playing)stop();$('veil').hidden=true;
  const s=S[st.i],bar=need();let best={pct:-1,hit:[]},bestSaid='',gotAny=false,errAudio=false,fatal=false,acc=[''],sess=[''],noSpeech=false,mOn=false,started=false;
  /* 녹음 시간 = 이 문장 영상 길이(지금 속도) × 1.5, 최소 5초. 브라우저가 말이 멈췄다고 일찍 끝내도 시간이 남으면 이어서 들음 */
- recWant=true;recEnd=Date.now()+recSecs(s)*1000;hideRes();
+ recWant=true;recEnd=Date.now()+recSecs(s)*1000;$('skp').hidden=true;hideRes();
  const label=()=>{const left=Math.max(0,Math.ceil((recEnd-Date.now())/1000));micLabel('듣는 중… '+left+'초 (누르면 끝)');if(left<=0)stopRec();};
  clearInterval(recTick);recTick=setInterval(label,250);
- const finish=()=>{recWant=false;clearInterval(recTick);meterStop();$('mic').classList.remove('on');micLabel('다시 도전! (녹음)');
+ const finish=()=>{recWant=false;clearInterval(recTick);$('skp').hidden=!canSkip();meterStop();$('mic').classList.remove('on');micLabel('다시 도전! (녹음)');
   if(errAudio&&!noMeter){noMeter=true;$('mtx').textContent='이 기기에선 게이지 없이 녹음해요';repText('한 번 더 눌러 주세요');return;}
-  if(!gotAny){if(!fatal){showRes(s[4],'',{pct:0,hit:[]});$('msg').textContent='목소리가 안 들렸어요. 마이크 가까이에서 또박또박 다시 도전!';repText('목소리가 안 들렸어요. 다시 도전을 눌러 주세요');}return;}
-  showRes(s[4],bestSaid,best,bar);const pg=prog();pg.best[st.i]=Math.max(pg.best[st.i]||0,best.pct);pg.tr[st.i]=(pg.tr[st.i]||0)+1;if(best.pct<PASS){const TW=words(s[4]);pg.mw[st.i]=TW.filter((w,k)=>!best.hit[k]).slice(0,10);}ev('도전',best.pct);if(best.pct>=bar&&!done(1,st.i))ev('통과',best.pct);
-  if(best.pct>=bar){sPass();if(!done(1,st.i)){pg.m.push(st.i);repText('통과!');if(pg.m.length===S.length&&!pg.clearedAt)pg.clearedAt=new Date().toLocaleString('ko-KR');save();show();if(pg.m.length===S.length)setTimeout(openClear,700);}else{save();show();}}
+  if(!gotAny){if(!fatal){showRes(s[4],'',{pct:0,hit:[]});$('msg').textContent='목소리가 안 들렸어요. 마이크 가까이에서 또박또박 다시 도전!';repText('목소리가 안 들렸어요. 다시 도전을 눌러 주세요');const g=prog();g.tr[st.i]=(g.tr[st.i]||0)+1;save();show();}return;}/* 안 들린 도전도 횟수에 넣음: 마이크 문제로 영영 못 넘어가지 않게 */
+  showRes(s[4],bestSaid,best,bar);const pg=prog();pg.best[st.i]=Math.max(pg.best[st.i]||0,best.pct);pg.tr[st.i]=(pg.tr[st.i]||0)+1;if(best.pct<PASS){const TW=words(s[4]);pg.mw[st.i]=TW.filter((w,k)=>!best.hit[k]).slice(0,10);}ev('도전',best.pct);if(best.pct>=bar&&(!done(1,st.i)||skd(st.i)))ev('통과',best.pct);
+  if(best.pct>=bar){sPass();pg.sk=pg.sk.filter(x=>x!==st.i);if(!done(1,st.i)){pg.m.push(st.i);repText('통과!');if(pg.m.length===S.length&&!pg.clearedAt)pg.clearedAt=new Date().toLocaleString('ko-KR');save();show();if(pg.m.length===S.length)setTimeout(openClear,700);}else{save();show();}}
   else{save();show();}};
  const session=()=>{
   rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.maxAlternatives=5;rec.continuous=false;sess=acc.slice();
@@ -658,6 +668,7 @@ function openClear(){sClear();const k=MS(),fin=FIN(),g=B(k),nx=k<LV.length-1,lv=
  else if(lv===2&&k===1){$('ct').textContent='2단계 클리어! 아직 끝이 아니에요';$('cd').textContent='중급은 3단계(1배 · 자막 없이)와 DDD 퀴즈까지 끝내야 미션 클리어예요. 바로 이어서 해요!';nt='3단계 시작하기 (필수) ▶';}
  else if(k<MYS()){$('ct').textContent='연습 '+(k+1)+'단계 클리어!';$('cd').textContent='이제 내 단계로 올라가 봐요.';}
  else{$('ct').textContent=(lv===1?'⭐ 도전 ':'보너스 ')+(k+1)+'단계 클리어! 대단해요';$('cd').textContent=S.length+'문장을 '+MSD[k].replace(/ · /g,', ')+' 조건으로 모두 통과했어요.'+(nx?' 다음 보너스에도 도전해 볼까요?':'');}
+ if(g.sk.length)$('cd').textContent=$('cd').textContent.replace('모두 통과','모두 완료')+' 넘어간 문장 '+g.sk.length+'개는 줄무늬 칸을 눌러 다시 도전할 수 있어요.';
  document.querySelector('#clear .stamp').textContent=k===fin?'MISSION CLEAR':'STAGE '+(k+1)+' CLEAR';$('cnext').hidden=!nx;$('cnext').classList.toggle('glow',glow);if(nx)$('cnext').textContent=nt||((k+1<MYS()?'연습 ':k+1<=fin?'내 단계 ':'보너스 ')+(k+2)+'단계 도전하기 ▶');$('cclose').classList.toggle('main',!nx);$('clear').classList.add('show');(nx?$('cnext'):$('cclose')).focus();}
 
 /* ---------- 레벨 ---------- */
@@ -679,7 +690,8 @@ $('cclose').addEventListener('click',()=>$('clear').classList.remove('show'));
 function setStage(k){if(k<0||k>=LV.length||!stOpen(k))return;ac();st.ms=k;st.spd=0;st.en=false;st.step=1;st.i=firstOpen(1);save();hideRes();stop();show();if(ready)start();}
 $('ladder').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;setStage(Number(b.dataset.k));});
 $('cnext').addEventListener('click',()=>{if(MS()>=LV.length-1||!stClear(MS()))return;ac();st.ms=MS()+1;st.spd=0;st.en=false;st.step=1;st.i=firstOpen(1);save();$('clear').classList.remove('show');hideRes();stop();buildDict();if(ready)start();});
-$('creset').addEventListener('click',()=>{const g=B(MS());g.m=[];g.best={};g.tr={};g.mw={};g.clearedAt='';st.step=1;st.i=0;save();$('clear').classList.remove('show');hideRes();stop();buildDict();});
+$('skp').addEventListener('click',skip);
+$('creset').addEventListener('click',()=>{const g=B(MS());g.m=[];g.sk=[];g.best={};g.tr={};g.mw={};g.clearedAt='';st.step=1;st.i=0;save();$('clear').classList.remove('show');hideRes();stop();buildDict();});
 const QZ={"v": [{"w": "retired", "m": "은퇴한", "i": 1, "s": "Well, I'm retired, and my wife is dead.", "hl": "retired", "x": "re-(뒤로) + tire(물러나다) → 일에서 '뒤로 물러난' 상태입니다. 명사형은 retirement(은퇴)입니다.", "e": "My dad is retired now, so he plays golf every week.", "ek": "아빠는 이제 은퇴하셔서 매주 골프를 치세요."}, {"w": "ongoing", "m": "계속 진행 중인", "i": 5, "s": "That is an ongoing, relentless effort in creativity.", "hl": "ongoing", "x": "on(계속) + going(가고 있는) → 끝나지 않고 '계속 가고 있는' 일을 말합니다.", "e": "Learning English is an ongoing process.", "ek": "영어 공부는 계속 이어지는 과정이에요."}, {"w": "relentless", "m": "끈질긴, 멈추지 않는", "i": 5, "s": "That is an ongoing, relentless effort in creativity.", "hl": "relentless", "x": "relent(누그러지다) + -less(~ 없는) → '조금도 누그러지지 않는'이라는 뜻입니다.", "e": "The rain was relentless all weekend.", "ek": "주말 내내 비가 그칠 줄을 몰랐어요."}, {"w": "creativity", "m": "창의력, 창의성", "i": 5, "s": "That is an ongoing, relentless effort in creativity.", "hl": "creativity", "x": "create(만들어 내다) + -ivity(성질) → 새로운 것을 '만들어 내는 힘'입니다. 벤은 은퇴 생활을 '창의력을 짜내는 끝없는 노력'이라고 농담합니다.", "e": "Cooking without a recipe takes a lot of creativity.", "ek": "레시피 없이 요리하려면 창의력이 많이 필요해요."}, {"w": "admit", "m": "인정하다, 시인하다", "i": 6, "s": "At first, I admit I enjoyed the novelty of it.", "hl": "admit", "x": "ad-(~에게) + mit(보내다) → 내 마음속 사실을 상대에게 '내보내다' → '인정하다'입니다.", "e": "I admit I was wrong.", "ek": "제가 틀렸다는 걸 인정해요."}, {"w": "novelty", "m": "새로움, 신기함", "i": 6, "s": "At first, I admit I enjoyed the novelty of it.", "hl": "novelty", "x": "라틴어 novus(새로운)에서 왔습니다. novel(새로운), new와 같은 뿌리입니다.", "e": "The novelty of my new phone wore off after a week.", "ek": "새 핸드폰의 신기함은 일주일 만에 사라졌어요."}, {"w": "globe", "m": "지구, 세계", "i": 8, "s": "I used all the miles I'd saved and traveled the globe.", "hl": "globe", "x": "원래 '둥근 공'이라는 뜻입니다. 둥근 지구를 가리키게 되었고, global(세계적인)도 여기서 나왔습니다.", "e": "She traveled the globe after college.", "ek": "그녀는 대학 졸업 후 세계 일주를 했어요."}, {"w": "realize", "m": "깨닫다, 알아차리다", "i": 11, "s": "I realized the key to this whole deal was to keep moving.", "hl": "realized", "x": "real(진짜의) + -ize(~하게 하다) → 머릿속에서 '진짜로 와닿게 하다' → 깨닫다입니다.", "e": "I didn't realize it was so late.", "ek": "이렇게 늦은 줄 몰랐어요."}, {"w": "explain", "m": "설명하다", "i": 14, "s": "Can't explain it, but it makes me feel part of something.", "hl": "explain", "x": "ex-(밖으로) + plain(평평한, 분명한) → 복잡한 것을 '펼쳐서 분명하게 보여 주다'입니다. 대본의 Can't explain it은 \"설명은 못 하겠지만\"이라는 뜻입니다.", "e": "Can you explain this word to me?", "ek": "이 단어 좀 설명해 줄래요?"}, {"w": "figures", "m": "숫자, 수치", "i": null, "s": "The sales figures look great this month.", "hl": "figures", "x": "figure는 '모양, 형체'에서 '숫자'라는 뜻까지 넓어졌습니다. talk figures는 '숫자(실적·돈) 이야기를 하다'입니다.", "e": "The sales figures look great this month.", "ek": "이번 달 매출 수치가 아주 좋아요."}, {"w": "mandarin", "m": "중국어(표준 중국어)", "i": 17, "s": "Tried yoga, learned to cook, bought some plants, took classes in Mandarin.", "hl": "Mandarin", "x": "중국의 표준어를 영어로 Mandarin이라고 부릅니다. Chinese보다 더 정확한 표현입니다.", "e": "She speaks English and Mandarin.", "ek": "그녀는 영어와 중국어를 해요."}], "l": [{"t": "That's all there is.", "h": "그게 전부다.", "x": "all there is는 '존재하는 전부'라는 뜻입니다. \"더 이상 아무것도 없다, 그게 다다\"라고 딱 잘라 말할 때 씁니다.", "i": 0, "k": "사랑과 일, 일과 사랑. 그게 전부다.", "a": "That's all there is", "s": "Love and work. Work and love. ___."}, {"t": "as you can imagine", "h": "짐작하시겠지만, 상상하시다시피", "x": "상대가 굳이 설명을 듣지 않아도 알 만한 내용을 말하기 전에 붙이는 말입니다.", "i": 2, "k": "짐작하시겠지만, 그래서 시간이 좀 남아돌죠.", "a": "As you can imagine", "s": "___, that's given me some time on my hands."}, {"t": "have time on one's hands", "h": "시간이 남아돌다, 할 일 없이 한가하다", "x": "시간이 '손 위에 그대로 놓여 있다' → 쓸 데가 없어 남아돈다는 느낌입니다.", "i": 2, "k": "그래서 시간이 좀 남아돌아요."}, {"t": "in every way", "h": "모든 면에서", "x": "every way(모든 방식)에 in을 붙여 '어느 면으로 보나'라는 뜻입니다.", "i": 4, "k": "저는 모든 면에서 아내가 그리워요.", "a": "in every way", "s": "I miss her ___."}, {"t": "play hooky", "h": "(학교·일을) 땡땡이치다", "x": "hooky는 '꾀부려 빠지기'라는 구어입니다. 은퇴 후 출근을 안 하니 마치 학교를 빼먹은 것 같은 기분이었다는 말입니다.", "i": 7, "k": "꼭 땡땡이치는 기분이었죠.", "a": "playing hooky", "s": "Sort of felt like I was ___."}, {"t": "no matter where ~", "h": "어디를 ~하든 (상관없이)", "x": "no matter(상관없이) + where(어디) → \"어디를 가든 결과는 같았다\"고 말할 때 씁니다.", "i": 9, "k": "어딜 가든, 집에 돌아오기만 하면…", "a": "No matter where", "s": "___ I went, as soon as I got home, ..."}, {"t": "hit me like a ton of bricks", "h": "(감정이나 깨달음이) 엄청나게 몰려왔다, 크게 덮쳐 왔다", "x": "벽돌 1톤이 한꺼번에 떨어지듯 무겁고 강하게 와닿았다는 비유입니다.", "i": 10, "k": "갈 곳이 없다는 사실이 저를 크게 짓눌렀어요.", "a": "hit me like a ton of bricks", "s": "The nowhere-to-be thing ___."}, {"t": "the key to ~", "h": "~의 핵심, ~의 비결", "x": "key(열쇠)는 문을 여는 것처럼 문제를 푸는 '핵심'이라는 뜻으로 씁니다. to 뒤에 명사가 옵니다.", "i": 11, "k": "이 모든 일의 핵심은 계속 움직이는 거라는 걸 깨달았어요.", "a": "key to", "s": "I realized the ___ this whole deal was to keep moving."}, {"t": "come rain or shine", "h": "비가 오나 해가 뜨나, 무슨 일이 있어도", "x": "날씨와 상관없이 늘 한다는 뜻으로, 꾸준함을 강조할 때 씁니다.", "i": 13, "k": "비가 오나 해가 뜨나, 저는 7시 15분이면 스타벅스에 가요.", "a": "Come rain or shine", "s": "___, I'm at my Starbucks by 7:15."}, {"t": "Mind if we join you?", "h": "합석해도 될까요?", "x": "(Do you) mind if ~?는 '~해도 괜찮을까요?'라는 공손한 질문입니다. join은 '함께하다'입니다.", "i": null, "k": "실례해요, 여기 합석해도 될까요?", "a": "mind if we join you", "s": "Excuse me, ___ here?"}, {"t": "can't explain it, but ~", "h": "뭐라 설명할 수는 없지만 ~", "x": "이유는 정확히 말 못 해도 느낌은 확실하다고 할 때 씁니다. 주어 I가 생략된 편한 말투입니다.", "i": 14, "k": "뭐라 설명할 순 없지만, 제가 뭔가의 일부가 된 것 같아요.", "a": "Can't explain it, but", "s": "___ it makes me feel part of something."}, {"t": "feel part of something", "h": "무언가의 일부가 된 것 같다, 소속감을 느끼다", "x": "part of ~(~의 일부)에 feel을 붙여 '어딘가에 속해 있다'는 느낌을 표현합니다.", "i": 14, "k": "제가 뭔가의 일부가 된 느낌이 들어요.", "a": "feel part of", "s": "It makes me ___ something."}, {"t": "You name it.", "h": "말만 해, 뭐든지 다 (해 봤어요)", "x": "\"네가 이름을 대 봐(그럼 다 있어/다 해 봤어)\"라는 뜻으로, 종류가 아주 많다는 걸 강조합니다.", "i": 15, "k": "남은 날들을 어떻게 보내냐고요? 온갖 걸 다 하죠.", "a": "You name it", "s": "How do I spend the rest of my days? ___."}]};
 /* ---------- DDD 퀴즈 (2026-12-21 원장님: 딕테이션 → 미믹킹 다음에 책 DDD 단어·표현을 퀴즈로 맞히고 넘어가기) ---------- */
 /* QZ.v = 책 Vocabulary in Context, QZ.l = 책 Today's Lines (V4.1 DDD 쪽 그대로). 기록 st.q={a:[맞힌 문제 id],w:{id:틀린 횟수},fin:'날짜'}
