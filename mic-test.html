@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>녹음 비교 시험</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fffdf2;color:#231815;font:17px/1.6 "Noto Sans KR",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 18px 60px}h1{font-size:24px;margin:0 0 6px}p{margin:0 0 14px}
+#s{display:grid;gap:8px;margin:0 0 18px}#s button{text-align:left;font:inherit;padding:10px 14px;border:2px solid #ddd6c0;border-radius:12px;background:#fff;color:inherit;cursor:pointer}
+#s button[aria-pressed=true]{border-color:#231815;background:#ffe200;font-weight:700}
+.say{font-size:24px;font-weight:700;line-height:1.5;background:#fff;border:2px solid #231815;border-radius:14px;padding:16px;margin:0 0 16px}
+.say b{display:inline-block;font-size:15px;background:#f4afc3;border-radius:8px;padding:1px 10px;margin:0 6px;vertical-align:middle}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:560px){.g{grid-template-columns:1fr}}
+.c{background:#fff;border:2px solid #ddd6c0;border-radius:14px;padding:16px}.c h2{font-size:18px;margin:0 0 10px}
+.c button{width:100%;font:inherit;font-weight:700;padding:14px;border:0;border-radius:12px;background:#231815;color:#fff;cursor:pointer;min-height:56px}
+.c button.on{background:#c62828}.c button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:3px solid #0077b6;outline-offset:2px}
+.n{font-size:40px;font-weight:800;margin:10px 0 0;line-height:1.2}.w span{margin-right:6px}.w .x{color:#c62828;text-decoration:line-through}.h{font-size:15px;color:#5b5148;margin:6px 0 0}
+</style></head><body><main>
+<h1>녹음 비교 시험</h1>
+<p>학생 앱은 그대로예요. 여기서 한 녹음은 저장되지 않아요.</p>
+<div id="s"></div>
+<div class="say" id="say"></div>
+<div class="g">
+<section class="c"><h2>① 지금 녹음</h2><button id="b0">눌러서 말하기</button><div id="r0" aria-live="polite"></div></section>
+<section class="c"><h2>② 고친 녹음</h2><button id="b1">눌러서 말하기</button><div id="r1" aria-live="polite"></div></section>
+</div>
+</main><script>
+const EXP=[[/\bwanna\b/g,'want to'],[/\bwhatcha\b/g,'what are you'],[/\bgotcha\b/g,'got you'],[/\blemme\b/g,'let me'],[/\bgimme\b/g,'give me'],[/\bc'mon\b/g,'come on'],[/\bcmon\b/g,'come on'],[/\boutta\b/g,'out of'],[/\blotta\b/g,'lot of'],[/\bdunno\b/g,'do not know'],[/\bgonna\b/g,'going to'],[/\bgotta\b/g,'got to'],[/\bkinda\b/g,'kind of'],[/\by'?know\b/g,'you know'],[/\bya know\b/g,'you know'],[/'n'/g,' and '],[/\bn'\b/g,'and'],[/\bmr\b\.?/g,'mister'],[/\bmrs\b\.?/g,'missus'],[/\bdr\b\.?/g,'doctor'],[/\blo\b/g,'low'],[/\bok\b/g,'okay'],[/&/g,' and '],[/%/g,' percent'],
+ [/\bcan't\b/g,'can not'],[/\bwon't\b/g,'will not'],[/\bain't\b/g,'is not'],[/n't\b/g,' not'],[/\bcannot\b/g,'can not'],[/'re\b/g,' are'],[/\bi'm\b/g,'i am'],[/'ll\b/g,' will'],[/'ve\b/g,' have'],[/'d\b/g,' would'],[/(^|\s)'em\b/g,'$1them'],[/\b(it|that|what|there|here|he|she|who|where|how|let)'s\b/g,(m,a)=>a==='let'?'let us':a+' is'],[/\bcause\b/g,'because'],[/\b'cause\b/g,'because']];
+const FILL=new Set(['oh','ooh','uh','um','umm','ah','hmm','er']);
+const N1=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],N10=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function n2w(n){if(n<20)return N1[n];if(n<100)return N10[Math.floor(n/10)]+(n%10?' '+N1[n%10]:'');if(n<1000)return N1[Math.floor(n/100)]+' hundred'+(n%100?' '+n2w(n%100):'');
+ if(n<1e6)return n2w(Math.floor(n/1000))+' thousand'+(n%1000?' '+n2w(n%1000):'');return String(n).split('').map(d=>N1[+d]).join(' ');}
+const ORD={one:'first',two:'second',three:'third',five:'fifth',eight:'eighth',nine:'ninth',twelve:'twelfth'};
+function ordw(s){const p=s.split(' ');let l=p.pop();l=ORD[l]||(l.endsWith('y')?l.slice(0,-1)+'ieth':l+'th');p.push(l);return p.join(' ');}
+function nums(t){return t.replace(/\b(\d{3})(\d{3})(\d{4})\b/g,'$1-$2-$3').replace(/(\d+):(\d\d)/g,(m,h,mm)=>n2w(+h)+' '+(+mm?(+mm<10?'oh '+n2w(+mm):n2w(+mm)):'oclock')).replace(/\d[\d,]*(st|nd|rd|th)?\b/g,(m,o)=>{const n=parseInt(m.replace(/[^\d]/g,''),10);if(isNaN(n))return m;const w=n2w(n);return o?ordw(w):w;}).replace(/-/g,' ');}
+function words(t){t=nums(t.toLowerCase().replace(/[‘’`]/g,"'"));for(const [a,b] of EXP)t=t.replace(a,b);
+const all=t.replace(/\b([a-z])[a-z]*\*+[a-z]*/g,(m,a)=>'zzz'+a+' ').replace(/[^a-z0-9' ]+/g,' ').split(/\s+/).map(w=>w.replace(/'/g,'')).filter(w=>w);const r=all.filter(w=>!FILL.has(w));return r.length?r:all;/* "Uh-oh"처럼 감탄사뿐이면 그대로 */}
+/* 소리 비슷한 단어(laughed/lofted 등)는 부분 점수 */
+function pkey(w){let s=w.replace(/^kn/,'n').replace(/^wr/,'r').replace(/^ps/,'s').replace(/ph/g,'f').replace(/gh(?=t)/g,'').replace(/gh/g,'f').replace(/tch/g,'ch').replace(/dg/g,'j').replace(/ck/g,'k').replace(/c(?=[eiy])/g,'s').replace(/c/g,'k').replace(/q/g,'k').replace(/x/g,'ks').replace(/z/g,'s').replace(/v/g,'f').replace(/ed$/,'d');
+ return s[0]+s.slice(1).replace(/[aeiouyhw]/g,'').replace(/(.)\1+/g,'$1');}
+function lev(a,b){const m=b.length;let p=Array.from({length:m+1},(_,j)=>j);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=m;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}return p[m];}
+function wsim(a,b){if(a===b)return 1;if(a.length<3||b.length<3)return 0;const ka=pkey(a),kb=pkey(b);if(ka[0]!==kb[0]&&!(/^[ck]/.test(a)&&/^[ck]/.test(b)))return 0;
+ if(ka===kb)return .85;const L=lev(ka,kb);if(L<=1&&Math.min(ka.length,kb.length)>=2)return .7;const s=1-lev(a,b)/Math.max(a.length,b.length);return s>=.75?.7:0;}
+/* 받아쓰기가 같은 소리를 다른 글자로 적는 경우 (2026-12-23 학생 보고: uncool → on cool, encore)
+   1) SAME: 소리가 똑같은 단어는 같은 단어로  2) 욕설은 크롬이 b****처럼 가려서 보냄(words가 zzz+첫 글자로 바꿈)
+   3) ALT: 자주 잘못 받아 적는 말. 새 보고가 오면 여기에 추가  4) msim: 한 단어를 두세 단어로 나눠 적거나 그 반대 */
+const SAME={};['to two too','for four','no know','right write','by buy bye','hi high','one won','our hour','eight ate','so sew','see sea','here hear','there their','whole hole','new knew','way weigh','wear where','would wood','son sun','whose whos','whoa woe','jim gym','low lo','mister mr','ok okay','jeez geez','in inn','be bee'].forEach(g=>{const l=g.split(' ');l.forEach(w=>SAME[w]=l[0]);});
+const RUDE=/^(bitch|shit|fuck|ass|dick|cock|pussy|damn|crap|hell|whore|whorish|bastard|slut)/;
+const ALT={braid:['prayer','bread'],braids:['breezewood','breeze','breeds','braces'],uncool:['encore','uncle','oncall'],bbs:['bbs','bb','bibis','bees','pbs','vbs'],our:['are'],their:['theyare'],your:['youare'],its:['itis'],whatcha:['watcha'],yeah:['yea','yah','ya'],had:['would'],whose:['whois']};
+/* 받아쓰기가 아예 모르는 이름·지어낸 말 (2026-12-23 보고: Darth → there, Padawan → put on).
+   그 자리에 무슨 말이든 했으면 .8로 인정, 빼먹으면 0. 새 회차에 이런 이름이 나오면 여기에 추가 */
+const NAME=new Set('darth padawan sidious jedi boba auggie beesly dunder floopy defracticated tribbianis pheebs lamauge shiguo xin dou incentivizer beeyatches patine patines pinochle'.split(' '));
+function same(a,b){if(a===b||(SAME[a]&&SAME[a]===SAME[b]))return 1;if(/^zzz[a-z]$/.test(b))return RUDE.test(a)&&a[0]===b[3]?1:0;return (ALT[a]||[]).includes(b)?.85:0;}
+function vkey(w){return pkey(w).replace(/^[aeiou]/,'a');}
+/* 이어 붙인 말(a, b)이 같은 소리인지: 글자도 절반 넘게 같아야 인정 */
+function msim(a,b){const e=same(a,b);if(e)return e;if(Math.min(a.length,b.length)<5)return 0;const ka=vkey(a),kb=vkey(b);if(1-lev(a,b)/Math.max(a.length,b.length)<.5)return 0;
+ if(ka===kb&&ka.length>=3)return .85;return ka[0]===kb[0]&&Math.min(ka.length,kb.length)>=4&&lev(ka,kb)<=1?.7:0;}
+function lcs(a,b){const n=a.length,m=b.length;const d=Array.from({length:n+1},()=>new Array(m+1).fill(0)),mv=Array.from({length:n+1},()=>new Array(m+1).fill(null));
+ /* 단어 맞추기: 1:1, 1:2, 1:3, 2:1 */
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--){let v=d[i+1][j],k=[1,0,0];if(d[i][j+1]>v){v=d[i][j+1];k=[0,1,0];}
+  const t=(x,y,e)=>{if(e&&d[i+x][j+y]+e*x>v+1e-9){v=d[i+x][j+y]+e*x;k=[x,y,e];}};
+  t(1,1,same(a[i],b[j])||wsim(a[i],b[j])||msim(a[i],b[j]));if(j+1<m)t(1,2,msim(a[i],b[j]+b[j+1]));if(j+2<m&&a[i].length>=6)t(1,3,msim(a[i],b[j]+b[j+1]+b[j+2]));if(n>1&&NAME.has(a[i])){t(1,1,.8);if(j+1<m)t(1,2,.8);}if(i+1<n)t(2,1,msim(a[i]+a[i+1],b[j])||same(b[j],a[i]+a[i+1]));
+  d[i][j]=v;mv[i][j]=k;}
+ const hit=new Array(n).fill(0);let i=0,j=0;while(i<n&&j<m){const [x,y,e]=mv[i][j];if(e)for(let k=0;k<x;k++)hit[i+k]=e;i+=x;j+=y;}
+ return {k:d[0][0],hit};}
+function score(target,said){const T=words(target),H=words(said);if(!T.length)return {pct:0,hit:[]};
+ const r=lcs(T,H);const w=r.k/T.length;const a=T.join(''),b=H.join('');const c=b.length?1-lev(a,b)/Math.max(a.length,b.length):0;
+ const pen=H.length>T.length*1.6?0.85:1;
+ return {pct:Math.min(100,Math.round(100*Math.max(w,c*0.95)*pen)),hit:r.hit};}
+
+const PASS=80,SEC=8,$=i=>document.getElementById(i);
+const S=[["Okay, we got it."," He's a little jumpy."],["Whatcha reading there,"," a book?"],["What did I tell you would happen"," if you got him a gun?"," Deal with this!"]];
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition,UA=navigator.userAgent,noMeter=/Android/i.test(UA);
+const DESK=/Chrome\//.test(UA)&&!/Android|Mobile|iPhone|iPad/i.test(UA);
+let cur=0,busy=null;
+const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function pick(i){if(busy)return;cur=i;$('s').innerHTML=S.map((x,k)=>'<button aria-pressed="'+(k===i)+'" data-k="'+k+'">'+esc(x.join(''))+'</button>').join('');$('say').innerHTML=S[i].map(esc).join('<b>1초 쉬기</b>');$('r0').innerHTML=$('r1').innerHTML='';}
+$('s').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.k);};
+/* fix=false: 지금 학생 앱(v57)의 녹음 순서 그대로, fix=true: 고친 녹음(v58) */
+function go(fix){
+ const btn=$(fix?'b1':'b0'),out=$(fix?'r1':'r0'),oth=$(fix?'b0':'b1');
+ if(busy){if(busy.btn===btn)busy.stop();return;}
+ if(!SR){out.textContent='이 브라우저는 녹음이 안 돼요. 크롬으로 열어 주세요.';return;}
+ const target=S[cur].join(''),CONT=fix&&DESK;let want=true,end=Date.now()+SEC*1000,ready=!fix,best={pct:-1,hit:[]},said='',acc=[''],sess=[''],rec=null,mOn=false,stream=null,err='',okT=0,started=false;
+ out.innerHTML='';oth.disabled=true;
+ const label=()=>{const l=Math.max(0,Math.ceil((end-Date.now())/1000));if(started||fix)btn.textContent=ready?(fix?'지금 말하세요! ':'듣는 중… ')+l+'초':'마이크 준비 중… 잠깐만요';if(l<=0)stop();};
+ const tick=setInterval(label,250);
+ const stop=()=>{want=false;try{rec.stop();}catch(e){}};busy={btn,stop};
+ const meter=async()=>{if(noMeter||!navigator.mediaDevices)return;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});if(!busy)stream.getTracks().forEach(t=>t.stop());}catch(e){}};
+ const goNow=()=>{if(ready||!want)return;ready=true;end=Date.now()+SEC*1000;btn.classList.add('on');label();};
+ const finish=()=>{want=false;clearInterval(tick);clearTimeout(okT);busy=null;if(stream)stream.getTracks().forEach(t=>t.stop());btn.classList.remove('on');btn.textContent='다시 말하기';oth.disabled=false;
+  if(best.pct<0){out.innerHTML='<p class="h">'+(err||'목소리가 안 들렸어요. 다시 해 주세요.')+'</p>';return;}
+  out.innerHTML='<div class="n">'+best.pct+'%</div><div class="w">'+words(target).map((w,i)=>'<span class="'+(best.hit[i]?'':'x')+'">'+esc(w)+'</span>').join(' ')+'</div><p class="h">들린 말: '+esc(said)+'</p>';};
+ const top=l=>l.length<=40?l:fix?l.map(x=>[score(target,x).pct,x]).sort((a,b)=>b[0]-a[0]).slice(0,40).map(x=>x[1]):l.slice(0,40);
+ const session=()=>{rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.maxAlternatives=5;rec.continuous=CONT;sess=acc.slice();let last='';
+  rec.onstart=()=>{started=true;if(!fix)btn.classList.add('on');label();if(!mOn){mOn=true;const m=meter();if(fix){const w=ms=>new Promise(r=>setTimeout(r,ms)),au=new Promise(r=>{rec.onaudiostart=r;});Promise.all([Promise.race([au,w(600)]),Promise.race([m,w(900)])]).then(goNow);}}};
+  rec.onresult=e=>{let fin=acc.slice(),inter='';
+   for(let k=0;k<e.results.length;k++){const R=e.results[k];if(R.isFinal){const a=[];for(let j=0;j<R.length;j++)a.push(R[j].transcript);fin=top(fin.flatMap(f=>a.map(x=>(f+' '+x).trim())));}else inter+=' '+R[0].transcript;}
+   inter=inter.trim();sess=fin;last=inter;
+   for(const f of fin){const h=(f+' '+inter).trim();if(!h)continue;const r=score(target,h);if(r.pct>best.pct){best=r;said=h;}}
+   clearTimeout(okT);if(CONT&&best.pct>=PASS&&!inter)okT=setTimeout(stop,best.pct>=95?0:1200);};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){want=false;err='마이크를 허용해 주세요.';}else if(e.error==='network'||e.error==='audio-capture'){want=false;err=e.error==='network'?'인터넷 연결을 확인해 주세요.':'마이크를 못 썼어요.';}};
+  rec.onend=()=>{acc=fix&&last?sess.map(f=>(f+' '+last).trim()):sess;if(want&&best.pct<PASS&&Date.now()<end-400){try{session();return;}catch(e){}}finish();};
+  rec.start();};
+ try{session();}catch(e){err='녹음을 시작하지 못했어요.';finish();}
+}
+$('b0').onclick=()=>go(false);$('b1').onclick=()=>go(true);pick(0);
+</script></body></html>
