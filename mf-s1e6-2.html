@@ -290,7 +290,7 @@ addEventListener('pageshow',()=>{const d=document.getElementById('pbusy');if(d)d
 
 <div class="row"><div class="lab">속도 (내 레벨보다 느리게는 안 돼요)</div><div class="seg" id="spd"></div></div>
 
-<p class="note">딕테이션: 듣고 빈칸을 채워요. 모르겠으면 ‘답 보기’. 24문장을 다 채우면 미믹킹이 열려요. 미믹킹: 듣고 ‘도전’을 눌러 따라 말해요. 미믹킹은 1단계(0.5배·영어+한국어 자막) · 2단계(0.75배·영어 자막) · 3단계(1배·자막 없음)가 있고, 초급은 1단계, 초중급은 2단계(3단계 도전을 권해요), 중급은 2단계 후 3단계까지 통과하면 DDD 퀴즈가 열려요. 80% 이상이면 통과! 한 문장을 10번 도전하면 그다음부터는 60%만 넘어도 통과예요. 녹음은 크롬(안드로이드·PC)이나 사파리(아이폰)에서 해 주세요. 카카오톡 안에서 열렸다면 ‘다른 브라우저로 열기’를 눌러 주세요. DDD 퀴즈: 책 DDD 쪽의 단어 뜻과 표현을 맞혀요. 딕테이션 → 미믹킹 → DDD 퀴즈까지 다 끝내야 미션 클리어예요.</p>
+<p class="note">딕테이션: 듣고 빈칸을 채워요. 모르겠으면 ‘답 보기’. 24문장을 다 채우면 미믹킹이 열려요. 미믹킹: 듣고 ‘도전’을 눌러 따라 말해요. 미믹킹은 1단계(0.5배·영어+한국어 자막) · 2단계(0.75배·영어 자막) · 3단계(1배·자막 없음)가 있고, 초급은 1단계, 초중급은 2단계(3단계 도전을 권해요), 중급은 2단계 후 3단계까지 통과하면 DDD 퀴즈가 열려요. 80% 이상이면 통과! 한 문장을 5번 도전하면 그다음부터는 60%만 넘어도 통과예요. 녹음은 크롬(안드로이드·PC)이나 사파리(아이폰)에서 해 주세요. 카카오톡 안에서 열렸다면 ‘다른 브라우저로 열기’를 눌러 주세요. DDD 퀴즈: 책 DDD 쪽의 단어 뜻과 표현을 맞혀요. 딕테이션 → 미믹킹 → DDD 퀴즈까지 다 끝내야 미션 클리어예요.</p>
 </div>
 
 <div class="ovl" id="lvo" role="dialog" aria-modal="true" aria-labelledby="lvt">
@@ -514,14 +514,14 @@ $('dans').addEventListener('click',()=>{if(reveal){buildDict();const nx=[...docu
 
 /* ---------- 미믹킹 채점 ---------- */
 const EXP=[[/\bwanna\b/g,'want to'],[/\bwhatcha\b/g,'what are you'],[/\bgotcha\b/g,'got you'],[/\blemme\b/g,'let me'],[/\bgimme\b/g,'give me'],[/\bc'mon\b/g,'come on'],[/\bcmon\b/g,'come on'],[/\boutta\b/g,'out of'],[/\blotta\b/g,'lot of'],[/\bdunno\b/g,'do not know'],[/\bgonna\b/g,'going to'],[/\bgotta\b/g,'got to'],[/\bkinda\b/g,'kind of'],[/\by'?know\b/g,'you know'],[/\bya know\b/g,'you know'],[/'n'/g,' and '],[/\bn'\b/g,'and'],[/\bmr\b\.?/g,'mister'],[/\bmrs\b\.?/g,'missus'],[/\bdr\b\.?/g,'doctor'],[/\blo\b/g,'low'],[/\bok\b/g,'okay'],[/&/g,' and '],[/%/g,' percent'],
- [/\bcan't\b/g,'can not'],[/\bwon't\b/g,'will not'],[/\bain't\b/g,'is not'],[/n't\b/g,' not'],[/\bcannot\b/g,'can not'],[/'re\b/g,' are'],[/\bi'm\b/g,'i am'],[/'ll\b/g,' will'],[/'ve\b/g,' have'],[/\b(it|that|what|there|here|he|she|who|where|how|let)'s\b/g,(m,a)=>a==='let'?'let us':a+' is'],[/\bcause\b/g,'because'],[/\b'cause\b/g,'because']];
+ [/\bcan't\b/g,'can not'],[/\bwon't\b/g,'will not'],[/\bain't\b/g,'is not'],[/n't\b/g,' not'],[/\bcannot\b/g,'can not'],[/'re\b/g,' are'],[/\bi'm\b/g,'i am'],[/'ll\b/g,' will'],[/'ve\b/g,' have'],[/'d\b/g,' would'],[/(^|\s)'em\b/g,'$1them'],[/\b(it|that|what|there|here|he|she|who|where|how|let)'s\b/g,(m,a)=>a==='let'?'let us':a+' is'],[/\bcause\b/g,'because'],[/\b'cause\b/g,'because']];
 const FILL=new Set(['oh','ooh','uh','um','umm','ah','hmm','er']);
 const N1=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],N10=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
 function n2w(n){if(n<20)return N1[n];if(n<100)return N10[Math.floor(n/10)]+(n%10?' '+N1[n%10]:'');if(n<1000)return N1[Math.floor(n/100)]+' hundred'+(n%100?' '+n2w(n%100):'');
  if(n<1e6)return n2w(Math.floor(n/1000))+' thousand'+(n%1000?' '+n2w(n%1000):'');return String(n).split('').map(d=>N1[+d]).join(' ');}
 const ORD={one:'first',two:'second',three:'third',five:'fifth',eight:'eighth',nine:'ninth',twelve:'twelfth'};
 function ordw(s){const p=s.split(' ');let l=p.pop();l=ORD[l]||(l.endsWith('y')?l.slice(0,-1)+'ieth':l+'th');p.push(l);return p.join(' ');}
-function nums(t){return t.replace(/(\d+):(\d\d)/g,(m,h,mm)=>n2w(+h)+' '+(+mm?(+mm<10?'oh '+n2w(+mm):n2w(+mm)):'oclock')).replace(/\d[\d,]*(st|nd|rd|th)?\b/g,(m,o)=>{const n=parseInt(m.replace(/[^\d]/g,''),10);if(isNaN(n))return m;const w=n2w(n);return o?ordw(w):w;}).replace(/-/g,' ');}
+function nums(t){return t.replace(/\b(\d{3})(\d{3})(\d{4})\b/g,'$1-$2-$3').replace(/(\d+):(\d\d)/g,(m,h,mm)=>n2w(+h)+' '+(+mm?(+mm<10?'oh '+n2w(+mm):n2w(+mm)):'oclock')).replace(/\d[\d,]*(st|nd|rd|th)?\b/g,(m,o)=>{const n=parseInt(m.replace(/[^\d]/g,''),10);if(isNaN(n))return m;const w=n2w(n);return o?ordw(w):w;}).replace(/-/g,' ');}
 function words(t){t=nums(t.toLowerCase().replace(/[‘’`]/g,"'"));for(const [a,b] of EXP)t=t.replace(a,b);
 const all=t.replace(/\b([a-z])[a-z]*\*+[a-z]*/g,(m,a)=>'zzz'+a+' ').replace(/[^a-z0-9' ]+/g,' ').split(/\s+/).map(w=>w.replace(/'/g,'')).filter(w=>w);const r=all.filter(w=>!FILL.has(w));return r.length?r:all;/* "Uh-oh"처럼 감탄사뿐이면 그대로 */}
 /* 소리 비슷한 단어(laughed/lofted 등)는 부분 점수 */
@@ -535,7 +535,7 @@ function wsim(a,b){if(a===b)return 1;if(a.length<3||b.length<3)return 0;const ka
    3) ALT: 자주 잘못 받아 적는 말. 새 보고가 오면 여기에 추가  4) msim: 한 단어를 두세 단어로 나눠 적거나 그 반대 */
 const SAME={};['to two too','for four','no know','right write','by buy bye','hi high','one won','our hour','eight ate','so sew','see sea','here hear','there their','whole hole','new knew','way weigh','wear where','would wood','son sun','whose whos','whoa woe','jim gym','low lo','mister mr','ok okay','jeez geez','in inn','be bee'].forEach(g=>{const l=g.split(' ');l.forEach(w=>SAME[w]=l[0]);});
 const RUDE=/^(bitch|shit|fuck|ass|dick|cock|pussy|damn|crap|hell|whore|whorish|bastard|slut)/;
-const ALT={braid:['prayer','bread'],braids:['breezewood','breeze','breeds','braces'],uncool:['encore','uncle','oncall'],bbs:['bbs','bb','bibis','bees','pbs','vbs'],our:['are'],their:['theyare'],your:['youare'],its:['itis'],whatcha:['watcha']};
+const ALT={braid:['prayer','bread'],braids:['breezewood','breeze','breeds','braces'],uncool:['encore','uncle','oncall'],bbs:['bbs','bb','bibis','bees','pbs','vbs'],our:['are'],their:['theyare'],your:['youare'],its:['itis'],whatcha:['watcha'],yeah:['yea','yah','ya'],had:['would'],whose:['whois']};
 /* 받아쓰기가 아예 모르는 이름·지어낸 말 (2026-12-23 보고: Darth → there, Padawan → put on).
    그 자리에 무슨 말이든 했으면 .8로 인정, 빼먹으면 0. 새 회차에 이런 이름이 나오면 여기에 추가 */
 const NAME=new Set('darth padawan sidious jedi boba auggie beesly dunder floopy defracticated tribbianis pheebs lamauge shiguo xin dou incentivizer beeyatches patine patines pinochle'.split(' '));
@@ -556,8 +556,8 @@ function score(target,said){const T=words(target),H=words(said);if(!T.length)ret
  const r=lcs(T,H);const w=r.k/T.length;const a=T.join(''),b=H.join('');const c=b.length?1-lev(a,b)/Math.max(a.length,b.length):0;
  const pen=H.length>T.length*1.6?0.85:1;
  return {pct:Math.min(100,Math.round(100*Math.max(w,c*0.95)*pen)),hit:r.hit};}
-/* 한 문장을 EASYN번 도전해도 못 넘으면 그다음 도전부터 EASY%만 넘어도 통과 (2026-12-28, 한 문장에 30~90번씩 막힌 학생이 있었음) */
-const EASYN=10,EASY=60;
+/* 한 문장을 EASYN번 도전해도 못 넘으면 그다음 도전부터 EASY%만 넘어도 통과 (2026-12-28 원장님: 5번 해도 안 되면 60%. 한 문장에 30~90번씩 막힌 학생이 있었음) */
+const EASYN=5,EASY=60;
 const need=()=>((prog().tr||{})[st.i]||0)>=EASYN?EASY:PASS;
 function showRes(target,said,res,bar){bar=bar||PASS;const T=words(target);const pass=res.pct>=bar;const box=$('res');box.className='res show '+(pass?'pass':'fail');
  $('num').textContent=res.pct+'%';{const n=(prog().tr[st.i]||0)+(said?1:0);$('msg').textContent=pass?(res.pct<PASS?'끝까지 도전해서 통과! 다음 문장이 열렸어요':'통과! 다음 문장이 열렸어요'):n>=EASYN?n+'번 도전했어요! 이제 '+EASY+'%만 넘어도 통과예요. 한 번 더!':bar+'% 이상이면 통과예요. 다시 도전!';}
