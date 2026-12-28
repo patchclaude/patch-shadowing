@@ -443,7 +443,7 @@ $('mnMim').onclick=openMim;$('toMenu').onclick=showMenu;
 function goHashEp(){const m=location.hash.match(/ep=([\w-]+)/);if(!m)return false;const ep=m[1];try{history.replaceState(null,'',location.pathname+location.search);}catch(_){}
  for(const d of DRAMAS){const e=d.items.find(x=>x.ep===ep);if(!e)continue;if((e.soon&&!(U&&U.m))||partLock(e)){try{sessionStorage.setItem('patch-dr',d.id);}catch(_){}return false;}(window.patchLoading&&patchLoading()),location.href=e.href;return true;}return false;}
 function unlockByDate(){const now=Date.now();for(const d of DRAMAS)for(const e of d.items)if(e.soon&&e.at&&now>=Date.parse(e.at))delete e.soon;}
-function showMain(){unlockByDate();grantParts();if(goHashEp())return;gymBtn();wrBtn();{let nx=null;try{nx=sessionStorage.getItem('patch-next');sessionStorage.removeItem('patch-next');}catch(_){}if(nx==='hb-t01.html'){location.href=nx;return;}}document.body.classList.add('in');$('mtStudy').onclick=()=>setView('study');$('mtRec').onclick=()=>setView('rec');$('auth').hidden=true;$('who').hidden=false;
+function showMain(){unlockByDate();grantParts();if(goHashEp())return;gymBtn();wrBtn();{let nx=null;try{nx=sessionStorage.getItem('patch-next');sessionStorage.removeItem('patch-next');}catch(_){}if(/^hb-t01\.html(\?t=\d\d)?$/.test(nx||'')){location.href=nx;return;}}document.body.classList.add('in');$('mtStudy').onclick=()=>setView('study');$('mtRec').onclick=()=>setView('rec');$('auth').hidden=true;$('who').hidden=false;
  $('who').innerHTML=(U.m?'수업용 · <b>master</b><br><small>기록 안 남음</small><br>':esc(U.c)+' · <b>'+esc(U.n)+'</b><br><button type="button" id="meOpen">내 정보</button> ')+'<button type="button" id="out">로그아웃</button>';$('out').onclick=logout;if(!U.m)$('meOpen').onclick=openMe;
  $('dramas').innerHTML=DRAMAS.map(d=>'<button class="dr" type="button" data-c="'+(d.c||'p')+'" data-id="'+d.id+'">'+(d.img?'<img class="th" src="'+d.img+'" alt="" loading="lazy">':'')+'<span class="tx"><b>'+esc(d.show)+' <small>'+esc(d.en)+'</small></b><span class="d">'+esc(d.d)+' · '+d.items.length+'개 회차</span></span></button>').join('');
  document.querySelectorAll('button.dr').forEach(b=>b.onclick=()=>pickDr(b.dataset.id));
@@ -465,7 +465,7 @@ $('meE').addEventListener('submit',async e=>{e.preventDefault();if($('meEGo').di
  try{const j=await post(Object.assign({a:'setmail',c:U.c,n:U.n,t:U.t,em},KK?{ph}:{}));if(j.ok){MAIL=em;if(KK)PHONE=j.ph||'';emAsk();meESay(ph?'저장했어요! 카톡으로 알려 드릴게요':em?'저장했어요! '+em+' 메일로 알려 드릴게요':KK?'지웠어요. 이제 앱에서만 알려 드려요':'이메일을 지웠어요','ok');}
   else if(j.err==='login'){closeMe();logout();}else meESay(j.f?j.err:'저장하지 못했어요. 잠시 뒤 다시 해 주세요','bad');}
  catch(_){meESay('인터넷 연결을 확인하고 다시 해 주세요','bad');}$('meEGo').disabled=false;});
-function epT(ep){for(const d of DRAMAS)for(const x of d.items)if(x.ep===ep)return d.show+' '+x.t;return ep==='hb-t01'?'글쓰기':'앱 화면';}
+function epT(ep){for(const d of DRAMAS)for(const x of d.items)if(x.ep===ep)return d.show+' '+x.t;return /^hb-t/.test(ep)?'글쓰기':'앱 화면';}
 function showNt(l){NT=l;if(!l.length)return;$('ntL').innerHTML=l.map(x=>'<li><small>'+Number(x.d.slice(5,7))+'/'+Number(x.d.slice(8,10))+'에 보낸 보고 · '+esc(epT(x.ep))+(x.i&&x.ep!=='_app'?' '+esc(x.i)+'번':'')+'</small>'+esc(x.msg)+'</li>').join('');$('nt').classList.add('show');$('ntOk').focus();}
 $('ntOk').onclick=()=>{$('nt').classList.remove('show');if(U&&NT.length)post({a:'noticeseen',c:U.c,n:U.n,t:U.t,ids:NT.map(x=>x.id)}).catch(()=>{});NT=[];};
 /* ---------- 내 정보: 학생이 직접 비밀번호 바꾸기(12-24 원장님) ---------- */
