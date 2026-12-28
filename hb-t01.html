@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>글쓰기 미션 · HOBBIT TOPIC 01</title>
+<title>글쓰기 미션 · HOBBIT</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
 <style>
 :root{color-scheme:light;--bg:#fff;--ink:#231815;--sub:#6b625c;--line:#e6e1dc;--yel:#FFE200;--blu:#00A1E9;--pnk:#F4AFC3;--ok:#0b8a4a;--bad:#c4314b;--soft:#f6f4f1}
@@ -85,23 +85,51 @@ pre{white-space:pre-wrap;font:13px/1.6 "Noto Sans KR",sans-serif;margin:8px 0 0;
 .fr{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
 .fr span{background:var(--soft);border-radius:10px;padding:4px 10px;font-size:13.5px}
 [hidden]{display:none!important}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 10px}
+.tabs button{min-height:48px;border-radius:12px;border:2px solid var(--line);background:#fff;font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.hide{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px}
+.hide button{min-height:44px;border-radius:12px;border:2px solid var(--line);background:#fff;font:700 14px "Noto Sans KR",sans-serif;cursor:pointer}
+.hide button[aria-pressed=true]{background:var(--yel);border-color:var(--yel)}
+.mm{border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 10px;align-items:center}
+.mm.on{border-color:var(--ok);background:#f0faf4}
+.mm .w{font-size:14px}.mm .w b{font-size:15.5px}
+.mm .st{font-size:16px;font-weight:700;line-height:1.45}.mm .tr{font-size:14px;color:var(--sub)}
+.mm .ck{grid-column:1/-1;min-height:44px;border-radius:12px;border:2px solid var(--line);background:#fff;font:700 14px "Noto Sans KR",sans-serif;cursor:pointer;margin-top:4px}
+.mm.on .ck{background:var(--ok);border-color:var(--ok);color:#fff}
+#mmlist.hen .en:not(.show),#mmlist.hko .kr:not(.show){background:#e6e1dc;color:transparent;border-radius:6px;cursor:pointer;user-select:none}
+#mmlist.hen .en:not(.show) *{color:transparent}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><a href="./" aria-label="처음 화면으로" style="display:grid;place-items:center;width:40px;height:40px;border:2px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;font-size:18px">‹</a><b>PAT<i>C</i>H ENGLISH</b><span id="who"></span></header>
+<header><a id="back" href="./" aria-label="처음 화면으로" style="display:grid;place-items:center;width:40px;height:40px;border:2px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;font-size:18px">‹</a><b>PAT<i>C</i>H ENGLISH</b><span id="who"></span></header>
 
-<section id="home">
- <div class="hero"><div class="k">TOPIC 01 · THIS WEEK</div><h1>Introduction</h1><small>나를 소개하기 · 질문 3개</small><div class="bar"><i id="hbar"></i></div><small id="hp"></small></div>
- <button class="item" id="toQuiz"><span class="tag y">훈련</span><span><span class="tx">주제 핵심 단어·표현 훈련</span><span class="s">나를 소개할 때 쓰는 문장 20개 · 듣고 받아쓰기</span><span class="s" id="qzs"></span></span><span class="go">시작 ›</span></button>
+<section id="topics" hidden>
+ <div class="hero"><div class="k">HOBBIT WRITING</div><h1>TOPICS</h1><small>글쓰기 주제를 골라 주세요</small></div>
+ <div id="tlist"></div>
+</section>
+
+<section id="home" hidden>
+ <div class="hero"><div class="k" id="hk"></div><h1 id="hh"></h1><small id="hs"></small><div class="bar"><i id="hbar"></i></div><small id="hp"></small></div>
+ <button class="item" id="toQuiz"><span class="tag y">훈련</span><span><span class="tx">주제 핵심 단어·표현 훈련</span><span class="s" id="quse"></span><span class="s" id="qzs"></span></span><span class="go">시작 ›</span></button>
  <div id="qlist"></div>
  
 </section>
 
 <section id="quiz" hidden>
- <h2>주제 핵심 단어·표현 훈련</h2><p class="hint" style="margin:0 0 4px"><b>TOPIC 01 나를 소개하기</b>에서 쓰는 단어·표현 20개를 문장으로 익혀요.</p>
+ <h2>주제 핵심 단어·표현 훈련</h2><p class="hint" style="margin:0 0 4px"><b id="qtp"></b>에서 쓰는 단어·표현 20개를 문장으로 익혀요.</p>
+ <div class="tabs"><button id="tabM">1. 먼저 외우기</button><button id="tabD">2. 듣고 받아쓰기</button></div>
+ <div id="memo">
+ <p class="hint">▶로 듣고 따라 말하며 문장째 외워요. '영어 가리기'로 해석만 보고 말해 보고, 가린 곳은 누르면 보여요. 외운 문장은 <b>외웠어요</b>에 체크!</p>
+ <div class="hide"><button data-h="">다 보기</button><button data-h="hen">영어 가리기</button><button data-h="hko">해석 가리기</button></div>
+ <div id="mmlist"></div>
+ <button class="btn yel" id="toDict">이제 듣고 받아쓰기 ▶</button>
+ </div>
+ <div id="dict">
  <p class="hint">▶를 눌러 문장을 듣고, 들리는 대로 써 보세요. '정답 체크'로 정답과 해석을 확인한 뒤, <b>들은 그대로 소리 내어 말하기</b>까지 해야 한 문장이 끝나요. 단어가 아니라 문장을 통째로 외워요.<br><small>(말하면 음성 인식이 들은 말을 확인해요. 80% 넘게 맞으면 통과!)</small></p>
  <div id="qzlist"></div>
+ </div>
  <button class="btn line" id="qzBack">질문 목록으로</button>
 </section>
 
@@ -112,14 +140,14 @@ pre{white-space:pre-wrap;font:13px/1.6 "Noto Sans KR",sans-serif;margin:8px 0 0;
  <div data-s="1">
   <h2>① 한국어로 쓰기</h2>
   <p class="hint">친구랑 대화하듯이 편하게 쭉 적어요. 영어로 바꿀 걸 생각하지 말고, <b>내 말투 그대로</b> 쓰는 게 핵심이에요.</p>
-  <textarea id="t1" class="long" placeholder="예) 음… 나를 한마디로 하면 '호기심 많은 사람'인 것 같아. 왜냐하면…"></textarea>
+  <textarea id="t1" class="long"></textarea>
   <div class="cnt" id="c1"></div>
   
  </div>
 
  <div data-s="2" hidden>
   <h2>② 영어로 쓰기</h2>
-  <p class="hint">시간을 충분히 갖고, 내 실력으로 ①을 영어로 옮겨요. 단어가 안 떠오르면 <b>비슷한 뜻의 쉬운 말</b>로 바꿔 보고, 그래도 모르겠으면 그 부분만 한국어로 써도 괜찮아요.</p>
+  <p class="hint">①에 적은 한국말을 보고 한 문장씩 영어로 바꿔 적어요. <b>아직 AI·번역기는 쓰지 말고, 내 힘으로 먼저!</b> 단어가 안 떠오르면 <b>비슷한 뜻의 쉬운 말</b>로 바꿔 보고, 그래도 모르겠으면 그 부분만 한국어로 써도 괜찮아요.</p>
   <details><summary>내가 쓴 한국어 보기</summary><pre id="ko2"></pre></details>
   <textarea id="t2" class="long" placeholder="여기에 내가 직접 영어로 써요."></textarea>
   <div class="cnt" id="c2"></div>
@@ -140,8 +168,8 @@ pre{white-space:pre-wrap;font:13px/1.6 "Noto Sans KR",sans-serif;margin:8px 0 0;
  </div>
 
  <div data-s="4" hidden>
-  <h2>④ 다시 쓰기 + 소리 내기</h2>
-  <p class="hint">고친 글을 보지 말고 <b>영어로 바로 다시</b> 써 봐요. 막히면 위 글을 잠깐 보고, 다시 써요. 몇 번이든 반복해도 좋아요. 다 되면 입 밖으로 소리 내어 말해 보며 수업 준비!</p>
+  <h2>④ 영어로 다시 쓰기 + 소리 내기</h2>
+  <p class="hint">고친 글을 보지 말고 <b>영어로 바로 다시</b> 써 봐요. 막히면 위 글을 잠깐 보고, 다시 써요. 아직 어색하면 ③ AI 교정과 ④ 다시 쓰기를 한 번 더 해도 좋아요. 다 되면 입 밖으로 소리 내어 말해 보며 수업 준비!</p>
   <details><summary>③에서 고친 글 보기</summary><pre id="fix4"></pre></details>
   <div class="ver" id="ver"></div>
   <textarea id="t4" class="long"></textarea>
@@ -167,25 +195,22 @@ pre{white-space:pre-wrap;font:13px/1.6 "Noto Sans KR",sans-serif;margin:8px 0 0;
 </section>
 </div>
 
+<script src="hb-data.js"></script>
 <script>
 {
-const T={topic:'TOPIC 01 · Introduction',
- ex:[['friendly','친근한','She is friendly and kind.'],['calm','차분한','He is calm and quiet.'],['creative','창의적인','She is creative and smart.'],['outgoing','외향적인','He is outgoing and fun.'],['honest','정직한','He is honest and fair.'],['responsible','책임감 있는','She is responsible and careful.'],['patient','인내심 있는','She is patient and calm.'],['passionate','열정적인','He is passionate and active.'],['an extrovert','외향적인 사람','I am an extrovert.'],['an introvert','내향적인 사람','He is an introvert.'],
-  ['enjoy + -ing','~하는 것을 즐기다','I enjoy reading books.'],['work as','~로 일하다','I work as a teacher.'],['spend time + -ing','~하며 시간을 보내다','She spends time drawing.'],['be interested in','~에 관심이 있다','He is interested in science.'],['grow up in','~에서 자라다','I grew up in a small town.'],['get along with','~와 잘 지내다','I get along with my classmates.'],['be good at + -ing','~을 잘하다','She is good at solving problems.'],['have trouble + -ing','~하는 데 어려움이 있다','I have trouble waking up early.'],['tend to','~하는 경향이 있다','She tends to overthink.'],['be known as','~로 알려져 있다','She is known as a kind person.']],
- qs:[{ko:'간단하게 자기소개를 해 주세요.',en:'Can you introduce yourself simply?',sub:[['나를 잘 설명하는 단어 3개는?','What are three words that describe you best?'],['왜 그 단어들을 골랐나요?','Why did you choose those words?']],tail:['Which word describes you the best?','Do your friends agree with you?']},
-  {ko:'당신의 강점과 약점은 무엇인가요?',en:'What are your strengths and weaknesses?',sub:[['강점은 무엇이고, 어떻게 알게 되었나요?','What is your strength? How did you find out about it?'],['약점은 무엇이고, 어떻게 알게 되었나요?','What is your weakness? How did you realize it?']],tail:['Are you trying to fix your weakness?','When was your strength helpful?']},
-  {ko:'당신의 MBTI는 무엇인가요?',en:"What's your MBTI type?",sub:[['그 결과에 동의하나요? 내 삶의 예시로 설명해 주세요.','Do you agree with it? Give some examples from your life.'],['바꾸고 싶은 부분이 있나요? 왜요?',"Is there any part you'd like to change? Why?"]],tail:['What MBTI type do you get along with?','Do you think MBTI is true?']}],
- fr:["I'd describe myself as ~","That's because ~","For example, ~","So, ~"]};
-const TR=["그녀는 친근하고 친절해요.", "그는 차분하고 조용해요.", "그녀는 창의적이고 똑똑해요.", "그는 외향적이고 재밌어요.", "그는 정직하고 공정해요.", "그녀는 책임감 있고 신중해요.", "그녀는 인내심 있고 차분해요.", "그는 열정적이고 활동적이에요.", "나는 외향적인 사람이에요.", "그는 내향적인 사람이에요.", "나는 책 읽는 것을 즐겨요.", "나는 선생님으로 일해요.", "그녀는 그림을 그리며 시간을 보내요.", "그는 과학에 관심이 있어요.", "나는 작은 마을에서 자랐어요.", "나는 반 친구들과 잘 지내요.", "그녀는 문제를 잘 해결해요.", "나는 일찍 일어나는 게 힘들어요.", "그녀는 생각을 너무 많이 하는 편이에요.", "그녀는 친절한 사람으로 알려져 있어요."];
+/* 주소 뒤 ?t=02 처럼 토픽을 고름(없으면 01). 학생에게 여는 토픽은 OPEN에만 적는다: 01은 책 QR로 이미 쓰는 중, 나머지는 원장님(master)만 (12-28) */
+const OPEN=['01'];
+const TP=new URLSearchParams(location.search).get('t'),TN=HB[TP]?TP:'01',T=HB[TN],TR=T.ex.map(e=>e[3]);
 const API='https://script.google.com/macros/s/AKfycbw6TwetDmQaXA-znQ2kQ5L51T61LYM0ix2CAWOfN_XrVPBtu8HwMXkIUW_bBYbrfzhk/exec';
-const EP='hb-t01';let U=null;try{U=JSON.parse(localStorage.getItem('patch-user')||'null')}catch(e){}
-if(!U){try{sessionStorage.setItem('patch-next','hb-t01.html')}catch(e){}location.replace('./');throw new Error('login');}
+const EP='hb-t'+TN,PG=n=>'hb-t01.html'+(n==='01'?'':'?t='+n);let U=null;try{U=JSON.parse(localStorage.getItem('patch-user')||'null')}catch(e){}
+if(!U){try{sessionStorage.setItem('patch-next',PG(TN))}catch(e){}location.replace('./');throw new Error('login');}
 const MASTER=!!U.m;
+if(!MASTER&&!OPEN.includes(TN)){location.replace('./');throw new Error('locked');}
 const K='patch-write-'+EP+':'+U.c+'|'+U.n;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let st={};if(!MASTER)try{st=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
-st.q=st.q||{};st.z=st.z||{};
+st.q=st.q||{};st.z=st.z||{};st.mm=st.mm||{};
 let syncT=null,EVQ=[];
 const ev=(k,v,i)=>{if(!MASTER)EVQ.push({time:new Date().toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}),lv:'글쓰기',step:'',i:i,k:k,v:v});};
 function summ(){const qs=T.qs.map((_,i)=>Q(i));return {lv:'글쓰기',n:qs.length,d:qs.filter(q=>words(q.t2)>=15).length,m:qs.filter(q=>q.sent).length,avg:'',rv:0,wr:0,tries:Object.values(st.z).filter(z=>z.ok&&z.said).length};}
@@ -218,26 +243,40 @@ function prompt(q,i){const d=T.qs[i];return [
 '[질문] '+d.ko+' / '+d.en+' ('+d.sub.map(x=>x[1]).join(' ')+')',
 '','[한국어 글]',q.t1.trim(),'','[내 영어 글]',q.t2.trim(),'','그럼 첫 번째 문장부터 시작해 줘.'].join('\n');}
 
-function show(id){['home','quiz','work'].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0);}
+function show(id){['topics','home','quiz','work'].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0);}
 function home(){
  let tot=0;T.qs.forEach((_,i)=>tot+=nDone(Q(i)));
  $('hbar').style.width=(tot/(T.qs.length*NS)*100)+'%';$('hp').textContent=tot+' / '+(T.qs.length*NS)+' 단계 완료';
- const ok=Object.values(st.z).filter(z=>z.ok).length,sd=Object.values(st.z).filter(z=>z.said).length;$('qzs').textContent='받아쓰기 '+ok+' / 20 · 말하기 '+sd+' / 20';
+ const ok=Object.values(st.z).filter(z=>z.ok).length,sd=Object.values(st.z).filter(z=>z.said).length;$('qzs').textContent='외우기 '+nMemo()+' / 20 · 받아쓰기 '+ok+' / 20 · 말하기 '+sd+' / 20';
  $('qlist').innerHTML=T.qs.map((d,i)=>{const q=Q(i),n=nDone(q);
   return '<button class="item" data-i="'+i+'"><span class="tag">Q'+(i+1)+'</span><span><span class="tx">'+esc(d.ko)+'</span><span class="dots">'+[1,2,3,4,5].map(s=>'<span class="'+(done(q,s)?'c'+s:'')+'">'+(done(q,s)?'✓':s)+'</span>').join('')+'</span></span><span class="go">'+(q.sent?'완료':n?'이어서 ›':'시작 ›')+'</span></button>';}).join('');
  document.querySelectorAll('#qlist .item').forEach(b=>b.onclick=()=>open(+b.dataset.i));show('home');}
 
+// ---- 먼저 외우기 (12-28 원장님): 체크는 st.mm, 받아쓰기는 잠그지 않음
+function nMemo(){return Object.values(st.mm).filter(Boolean).length;}
+function tab(m){$('memo').hidden=!m;$('dict').hidden=m;$('tabM').setAttribute('aria-pressed',m);$('tabD').setAttribute('aria-pressed',!m);window.scrollTo(0,0);}
+function hideMode(h){$('mmlist').className=h;document.querySelectorAll('.hide button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.h===h));document.querySelectorAll('#mmlist .show').forEach(x=>x.classList.remove('show'));}
+function memo(){
+ $('mmlist').innerHTML=T.ex.map((e,i)=>'<div class="mm" id="m'+i+'"><button class="play" data-m="'+i+'" aria-label="'+(i+1)+'번 듣기">▶</button><div><div class="w"><b class="en">'+esc(e[0])+'</b> <span class="kr">'+esc(e[1])+'</span></div><div class="st"><span class="en">'+esc(e[2])+'</span></div><div class="tr"><span class="kr">'+esc(e[3])+'</span></div></div><button class="ck" data-k="'+i+'"></button></div>').join('');
+ const paint=i=>{const on=!!st.mm[i];$('m'+i).classList.toggle('on',on);const b=$('m'+i).querySelector('.ck');b.textContent=on?'외웠어요 ✓':'외웠어요';b.setAttribute('aria-pressed',on);$('tabM').textContent='1. 먼저 외우기 '+nMemo()+'/20';};
+ T.ex.forEach((_,i)=>paint(i));
+ $('mmlist').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>speak(+b.dataset.m));
+ $('mmlist').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const i=+b.dataset.k;st.mm[i]=st.mm[i]?0:1;save();paint(i);});
+ $('mmlist').querySelectorAll('.en,.kr').forEach(x=>x.onclick=()=>x.classList.toggle('show'));
+ hideMode('');}
+document.querySelectorAll('.hide button').forEach(b=>b.onclick=()=>hideMode(b.dataset.h));
+$('tabM').onclick=()=>tab(true);$('tabD').onclick=$('toDict').onclick=()=>tab(false);
 // ---- 듣기 퀴즈
 const norm=s=>s.toLowerCase().replace(/’/g,"'").replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ').trim();
 let au=null;
-function speak(i){try{if(au)au.pause();au=new Audio('aud/hb-t01/'+String(i).padStart(2,'0')+'.mp3');au.play().catch(()=>{});}catch(e){}}
+function speak(i){try{if(au)au.pause();au=new Audio('aud/'+EP+'/'+String(i).padStart(2,'0')+'.mp3');au.play().catch(()=>{});}catch(e){}}
 function quiz(){
  $('qzlist').innerHTML=T.ex.map((e,i)=>{const z=st.z[i]||{};return '<div class="qz'+(z.ok?' good':'')+'" id="z'+i+'"><div class="top"><span class="no">'+String(i+1).padStart(2,'0')+'</span><button class="play" data-p="'+i+'" aria-label="듣기">▶</button><span class="ko">'+esc(e[1])+' <span style="font-weight:400;color:var(--sub)">· '+esc(e[0])+'</span></span></div><div class="in"><input type="text" id="zi'+i+'" autocomplete="off" placeholder="들리는 대로 써 보세요" value="'+esc(z.a||'')+'"><button data-c="'+i+'">정답 체크</button></div><div class="ans" id="za'+i+'"></div><button class="say" id="zs'+i+'" data-s="'+i+'" hidden></button></div>';}).join('');
  T.ex.forEach((e,i)=>{if(st.z[i]&&st.z[i].chk)mark(i);});
  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>speak(+b.dataset.p));
  document.querySelectorAll('.say').forEach(b=>b.onclick=()=>listen(+b.dataset.s));
  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const i=+b.dataset.c,a=$('zi'+i).value,old=st.z[i]||{};st.z[i]={a,chk:1,ok:norm(a)===norm(T.ex[i][2]),said:old.said};if(st.z[i].ok&&!old.ok)ev('완료','받아쓰기',i);else if(!st.z[i].ok)ev('틀림',a,i);save();mark(i);});
- show('quiz');}
+ memo();show('quiz');tab(nMemo()<20&&!Object.values(st.z).some(z=>z.chk));}
 function listen(i){const sb=$('zs'+i),SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  const fail=m=>{sb.innerHTML='🎤 다시 말해 보기 <small>(필수)</small>';$('za'+i).insertAdjacentHTML('beforeend','<div class="hear">'+m+'</div>');};
  [...$('z'+i).querySelectorAll('.hear')].forEach(x=>x.remove());
@@ -296,10 +335,16 @@ $('rec').onclick=async()=>{if(mr&&mr.state==='recording'){mr.stop();return;}
 $('submit').onclick=()=>{const q=Q(cur);if(!done(q,1)||!done(q,2)||words(q.t4)<15||!q.r.every(Boolean)){$('subMsg').className='msg';$('subMsg').textContent='①, ② 글과 ④ 다시 쓴 글을 채우고, 소리 내어 3번 읽기까지 해 주세요.';return;}
  ev('질문완료','Q'+(cur+1),cur);const d=new Date();q.sent=(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');save();render();$('subMsg').className='msg ok';$('subMsg').textContent='완료! 원장님 현황판에 표시돼요. 이제 ⑤ 수업 때 원장님과 즐겁게 얘기해요.';};
 $('who').textContent=MASTER?'수업용 master':U.c+' · '+U.n;
-home();
+document.title='글쓰기 미션 · HOBBIT TOPIC '+TN;$('hk').textContent='TOPIC '+TN;$('hh').textContent=T.en;$('hs').textContent=T.ko+' · 질문 '+T.qs.length+'개';
+$('quse').textContent=T.use+' 쓰는 문장 20개 · 먼저 외우고, 듣고 받아쓰기';$('qtp').textContent='TOPIC '+TN+' '+T.ko;$('t1').placeholder=T.ph;
+// 토픽 목록: 고를 토픽이 둘 이상일 때만 (지금은 master만)
+const CAN=Object.keys(HB).sort().filter(n=>MASTER||OPEN.includes(n));
+$('tlist').innerHTML=CAN.map(n=>'<a class="item" style="text-decoration:none" href="'+PG(n)+(n==='01'?'?t=01':'')+'"><span class="tag">'+n+'</span><span><span class="tx">'+esc(HB[n].en)+'</span><span class="s">'+esc(HB[n].ko)+' · 질문 '+HB[n].qs.length+'개'+(OPEN.includes(n)?' · 책 QR로만 열림':' · 🔒 학생에게는 잠김')+'</span></span><span class="go">열기 ›</span></a>').join('');
+if(CAN.length>1&&TP){$('back').href='hb-t01.html';$('back').setAttribute('aria-label','토픽 목록으로');}
+home();if(CAN.length>1&&!TP)show('topics');
 if(!MASTER)fetch(API,{method:'POST',body:JSON.stringify({a:'load',c:U.c,n:U.n,t:U.t,ep:EP})}).then(r=>r.json()).then(j=>{
  if(!j.ok){if(j.err==='login'){localStorage.removeItem('patch-user');location.replace('./');}return;}
- const r=j.states&&j.states[EP];if(r&&(r.u||0)>(st.u||0)){st=r;st.q=st.q||{};st.z=st.z||{};try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}if(!$('home').hidden)home();}}).catch(()=>{});
+ const r=j.states&&j.states[EP];if(r&&(r.u||0)>(st.u||0)){st=r;st.q=st.q||{};st.z=st.z||{};st.mm=st.mm||{};try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}if(!$('home').hidden)home();}}).catch(()=>{});
 }
 </script>
 </body>
