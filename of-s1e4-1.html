@@ -491,7 +491,7 @@ function setStep(n){if(n===1&&!mimOpen())return;if(n===2&&!qzOpen())return;st.st
 /* ---------- 딕테이션 ---------- */
 function toks(t){return t.split(/\s+/).filter(Boolean).map(w=>{const m=w.match(/^([^A-Za-z0-9']*)(.*?)([^A-Za-z0-9']*)$/);return {pre:m[1],core:m[2],suf:m[3]};});}
 const nz=w=>w.toLowerCase().replace(/[‘’`]/g,"'").replace(/[^a-z0-9]/g,'');
-function hidden(i){const T=toks(S[i][4]);const idx=T.map((t,k)=>k).filter(k=>nz(T[k].core));const nh=Math.max(1,Math.ceil(idx.length*(1-L().show)));
+function hidden(i){const T=toks(S[i][4]);const idx=T.map((t,k)=>k).filter(k=>nz(T[k].core)&&!(S[i][7]||[]).includes(k));/* S 행 8번째 값 = 영상에서 앞이 잘려 잘 안 들리는 단어 번호: 빈칸으로 안 냄 */const nh=Math.max(1,Math.ceil(idx.length*(1-L().show)));
  let seed=(i+1)*9301+(st.lv+1)*49297;const r=()=>(seed=(seed*233280+49297)%2147483647)/2147483647;
  const order=idx.map(k=>[r()+nz(T[k].core).length*.08,k]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);return new Set(order.slice(0,nh));}
 function buildDict(){if(st.step===2){qBuild();return;}if(st.step!==0)return;const T=toks(S[st.i][4]),H=hidden(st.i),dv=prog().dv[st.i]||{},isDone=done(0,st.i);
@@ -525,7 +525,7 @@ $('dans').addEventListener('click',()=>{if(reveal){buildDict();const nx=[...docu
 /* ---------- 미믹킹 채점 ---------- */
 const EXP=[[/\bwanna\b/g,'want to'],[/\bwhatcha\b/g,'what are you'],[/\bgotcha\b/g,'got you'],[/\blemme\b/g,'let me'],[/\bgimme\b/g,'give me'],[/\bc'mon\b/g,'come on'],[/\bcmon\b/g,'come on'],[/\boutta\b/g,'out of'],[/\blotta\b/g,'lot of'],[/\bdunno\b/g,'do not know'],[/\bgonna\b/g,'going to'],[/\bgotta\b/g,'got to'],[/\bkinda\b/g,'kind of'],[/\by'?know\b/g,'you know'],[/\bya know\b/g,'you know'],[/'n'/g,' and '],[/\bn'\b/g,'and'],[/\bmr\b\.?/g,'mister'],[/\bmrs\b\.?/g,'missus'],[/\bdr\b\.?/g,'doctor'],[/\blo\b/g,'low'],[/\bok\b/g,'okay'],[/&/g,' and '],[/%/g,' percent'],
  [/\bcan't\b/g,'can not'],[/\bwon't\b/g,'will not'],[/\bain't\b/g,'is not'],[/n't\b/g,' not'],[/\bcannot\b/g,'can not'],[/'re\b/g,' are'],[/\bi'm\b/g,'i am'],[/'ll\b/g,' will'],[/'ve\b/g,' have'],[/'d\b/g,' would'],[/(^|\s)'em\b/g,'$1them'],[/\b(it|that|what|there|here|he|she|who|where|how|let)'s\b/g,(m,a)=>a==='let'?'let us':a+' is'],[/\bcause\b/g,'because'],[/\b'cause\b/g,'because']];
-const FILL=new Set(['oh','ooh','uh','um','umm','ah','hmm','er']);
+const FILL=new Set(['huh','oh','ooh','uh','um','umm','ah','hmm','er']);
 const N1=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],N10=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
 function n2w(n){if(n<20)return N1[n];if(n<100)return N10[Math.floor(n/10)]+(n%10?' '+N1[n%10]:'');if(n<1000)return N1[Math.floor(n/100)]+' hundred'+(n%100?' '+n2w(n%100):'');
  if(n<1e6)return n2w(Math.floor(n/1000))+' thousand'+(n%1000?' '+n2w(n%1000):'');return String(n).split('').map(d=>N1[+d]).join(' ');}
