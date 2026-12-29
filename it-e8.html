@@ -105,6 +105,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cmp .cl{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
 .cmp .cb{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:6px}
 .cmp button{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 14px "Noto Sans KR",sans-serif}
+.cmp .cb[hidden]{display:none}.cmp .why{margin:0 0 8px;font-size:14px;line-height:1.5}.cmp .crec{width:100%;min-height:48px}.cmp .cb:not([hidden])~.crec{margin-top:6px}.cmp .crec.on{border-color:#c62828!important;background:#c62828!important}
 .cmp button.on{border-color:var(--blue);background:var(--blue);color:#fff}
 .cmp small{display:block;margin-top:6px;color:var(--sub);font-size:12px}
 .keys{font-size:13px;color:var(--sub);margin-top:8px;text-align:center}.keys b{display:inline-block;min-width:22px;padding:0 5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;color:var(--ink);font-family:Montserrat,sans-serif}
@@ -279,7 +280,7 @@ addEventListener('pageshow',()=>{const d=document.getElementById('pbusy');if(d)d
     <div class="sc"><span class="num" id="num"></span><span class="msg" id="msg"></span></div>
     <p class="words" id="words"></p>
     <p class="heard" id="heard"></p>
-    <div class="cmp" id="cmp" hidden><span class="cl">내 목소리 비교</span><div class="cb"><button type="button" id="cOrig">▶ 원본</button><button type="button" id="cMine">▶ 내 목소리</button><button type="button" id="cBoth">⇄ 번갈아 듣기</button></div><small>녹음은 이 화면에서만 잠깐 들을 수 있고 저장되지 않아요 · 키보드 <b>R</b></small></div>
+    <div class="cmp" id="cmp" hidden><span class="cl">내 목소리 비교</span><div class="cb"><button type="button" id="cOrig">▶ 원본</button><button type="button" id="cMine">▶ 내 목소리</button><button type="button" id="cBoth">⇄ 번갈아 듣기</button></div><p class="why" id="cWhy" hidden>이 기기는 채점과 녹음을 동시에 할 수 없어요. 비교해 들으려면 <b>한 번 더</b> 말해 주세요. (점수는 그대로예요)</p><button type="button" class="crec" id="cRec" hidden>🎤 내 목소리 녹음하기</button><small>녹음은 이 화면에서만 잠깐 들을 수 있고 저장되지 않아요 · 키보드 <b>R</b></small></div>
   </div>
 </div>
 <div class="panel" id="pq" hidden>
@@ -405,7 +406,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 if(!MASTER)fetch(API,{method:'POST',body:JSON.stringify({a:'load',c:U.c,n:U.n,t:U.t,ep:EP})}).then(r=>r.json()).then(j=>{
  if(!j.ok){if(j.err==='login'){localStorage.removeItem('patch-user');location.replace('./');}return;}
  const s=j.states&&j.states[EP];if(s&&(s.u||0)>(st.u||0)&&!sessionStorage.getItem('pulled-'+EP)){sessionStorage.setItem('pulled-'+EP,'1');localStorage.setItem(K,JSON.stringify(s));location.reload();}}).catch(()=>{});
-let P=null,ready=false,curVid=null,playing=false,tick=null,rec=null,recOn=false,AC=null,meter=null,noMeter=/Android/i.test(navigator.userAgent); /* 안드로이드 크롬은 게이지(getUserMedia)가 마이크를 잡으면 음성 인식이 첫 단어 뒤로 아무것도 못 들음(12-21 Lila 보고) → 게이지·내 목소리 비교 끔 */
+let P=null,ready=false,curVid=null,playing=false,tick=null,rec=null,recOn=false,AC=null,meter=null,noMeter=/Android/i.test(navigator.userAgent); /* 안드로이드 크롬은 게이지(getUserMedia)가 마이크를 잡으면 음성 인식이 첫 단어 뒤로 아무것도 못 들음(12-21 Lila 보고) → 게이지 끔, 내 목소리 비교는 채점 뒤 따로 녹음(vRec) */
 const esc=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML;};
 const L=()=>LV[Math.max(0,st.lv)];
 const MSD=['0.5배 · 영어+한국어 자막','0.75배 · 영어 자막','1배 · 자막 없음'];
@@ -576,7 +577,7 @@ function showRes(target,said,res,bar){bar=bar||PASS;const T=words(target);const 
  $('num').textContent=res.pct+'%';{const n=(prog().tr[st.i]||0)+(said?1:0);$('msg').textContent=pass?(res.pct<PASS?'끝까지 도전해서 통과! 다음 문장이 열렸어요':'통과! 다음 문장이 열렸어요'):n>=EASYN?n+'번 도전했어요! 이제 '+EASY+'%만 넘어도 통과예요. 한 번 더 하거나 넘어가도 돼요.':bar+'% 이상이면 통과예요. 다시 도전!';}
  $('words').innerHTML=T.map((w,i)=>'<span class="'+(res.hit[i]?'m':'x')+'">'+esc(w)+'</span>').join(' ');
  $('heard').textContent='들린 말: '+(said||'(없음)');cmpShow();}
-function hideRes(){$('res').className='res';if(typeof cmpStop==='function'){if(myAud){myAud.pause();myAud=null;}cmpOff();$('cmp').hidden=true;}}
+function hideRes(){vCancel();$('res').className='res';if(typeof cmpStop==='function'){if(myAud){myAud.pause();myAud=null;}cmpOff();$('cmp').hidden=true;}}
 
 /* ---------- 마이크 게이지 ---------- */
 async function meterStart(){if(noMeter||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return;
@@ -594,7 +595,25 @@ function recStartMine(stream){try{if(!window.MediaRecorder)return;const ch=[];mr
  mr.onstop=()=>{if(!ch.length)return;const b=new Blob(ch,{type:ch[0].type||mr.mimeType||'audio/mp4'});if(MYV[mrI])URL.revokeObjectURL(MYV[mrI]);MYV[mrI]=URL.createObjectURL(b);if(mrI===st.i)cmpShow();};
  mr.start();}catch(e){mr=null;}}
 function recStopMine(){try{if(mr&&mr.state!=='inactive')mr.stop();}catch(e){}}
-function cmpShow(){$('cmp').hidden=!(st.step===1&&MYV[st.i]);}
+/* 안드로이드(noMeter): 음성 인식과 녹음이 마이크를 같이 못 쓰므로, 채점이 끝난 뒤 비교용 녹음을 따로 한다 (2026-12-29). 채점 순서는 건드리지 않음 */
+let vr=null;const canV=()=>noMeter&&!!window.MediaRecorder&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+function cmpShow(){const has=!!MYV[st.i],v=canV();$('cmp').hidden=!(st.step===1&&(has||v));document.querySelector('#cmp .cb').hidden=!has||!!vr;$('cWhy').hidden=has||!!vr;
+ const b=$('cRec');b.hidden=!v;b.classList.toggle('on',!!vr);b.textContent=vr?'마이크 켜는 중…':has?'🎤 다시 녹음하기':'🎤 내 목소리 녹음하기';$('mic').disabled=!!vr;}
+function vFree(o){clearInterval(o.t);if(o.s)o.s.getTracks().forEach(t=>t.stop());if(o.src)try{o.src.disconnect();}catch(e){}if(vr===o)vr=null;}
+function vCancel(){const o=vr;if(!o)return;o.dead=true;if(o.m&&o.m.state!=='inactive')try{o.m.stop();}catch(e){}vFree(o);cmpShow();}
+async function vRec(){if(vr){if(vr.m&&vr.m.state==='recording')vr.m.stop();return;}
+ if(!canV()||recOn||recWant||st.step!==1)return;cmpStop();const o={i:st.i,pk:0},ch=[];vr=o;cmpShow();
+ try{const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});o.s=s;if(o.dead){vFree(o);return;}
+  let an=null;const a=ac();if(a){o.src=a.createMediaStreamSource(s);an=a.createAnalyser();an.fftSize=8192;o.src.connect(an);}const buf=new Float32Array(8192);
+  o.m=new MediaRecorder(s);o.m.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data);};
+  o.m.onstop=()=>{if(o.dead)return;vFree(o);const mute=a&&a.state==='running'&&o.n>5&&o.pk<.002;
+   if(ch.length&&!mute){if(MYV[o.i])URL.revokeObjectURL(MYV[o.i]);MYV[o.i]=URL.createObjectURL(new Blob(ch,{type:ch[0].type||o.m.mimeType||'audio/webm'}));repText('녹음 완료!');}
+   else repText('소리가 안 들어왔어요. 다시 녹음해 주세요');cmpShow();};
+  o.m.start();o.n=0;const end=Date.now()+recSecs(S[o.i])*1000;
+  const tk=()=>{if(an){an.getFloatTimeDomainData(buf);for(const v of buf)o.pk=Math.max(o.pk,Math.abs(v));o.n++;}const l=Math.max(0,Math.ceil((end-Date.now())/1000));$('cRec').textContent='● 지금 말하세요! '+l+'초 (누르면 끝)';if(l<=0&&o.m.state==='recording')o.m.stop();};tk();o.t=setInterval(tk,100);
+ }catch(e){if(o.dead){vFree(o);return;}vFree(o);cmpShow();repText('녹음을 못 했어요');if(e&&e.name==='NotAllowedError')micHelp('not-allowed');}}
+$('cRec').onclick=vRec;
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')vCancel();});
 function cmpOff(){document.querySelectorAll('#cmp button').forEach(b=>b.classList.remove('on'));}
 function cmpStop(){if(myAud){myAud.pause();myAud=null;}if(playing)stop();cmpOff();}
 function playMine(next){const u=MYV[st.i];if(!u)return;if(myAud)myAud.pause();myAud=new Audio(u);$('cMine').classList.add('on');
@@ -602,14 +621,14 @@ function playMine(next){const u=MYV[st.i];if(!u)return;if(myAud)myAud.pause();my
 function playOrig(next){if(!ready)return;ac();$('cOrig').classList.add('on');playing=true;show();onSegEnd=()=>{$('cOrig').classList.remove('on');if(next)next();};playOnce();}
 $('cOrig').onclick=()=>{cmpStop();playOrig();};
 $('cMine').onclick=()=>{cmpStop();playMine();};
-function cmpBoth(){if(!MYV[st.i])return;cmpStop();$('cBoth').classList.add('on');playOrig(()=>setTimeout(()=>playMine(()=>$('cBoth').classList.remove('on')),300));}
+function cmpBoth(){if(!MYV[st.i]||vr)return;cmpStop();$('cBoth').classList.add('on');playOrig(()=>setTimeout(()=>playMine(()=>$('cBoth').classList.remove('on')),300));}
 $('cBoth').onclick=cmpBoth;
 
 /* ---------- 미믹킹 녹음 ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function micLabel(t){$('micT').textContent=t;}
 let recWant=false,recEnd=0,recTick=null;
-function stopRec(){recWant=false;clearInterval(recTick);if(rec){try{rec.stop();}catch(e){}}}
+function stopRec(){vCancel();recWant=false;clearInterval(recTick);if(rec){try{rec.stop();}catch(e){}}}
 const recSecs=s=>Math.max(5,Math.ceil((s[2]-s[1])/spd()*1.5));
 function micHelp(code){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const h=$('mhelp');h.hidden=false;
@@ -618,7 +637,7 @@ function micHelp(code){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(
  :ios?'<b>아이폰에서 이렇게 해 주세요</b><ol><li>설정 → 일반 → 키보드 → <b style="display:inline">받아쓰기 활성화</b> 켜기</li><li>사파리 주소창 왼쪽 <b style="display:inline">가가</b>(또는 aA) → 웹 사이트 설정 → 마이크 <b style="display:inline">허용</b></li><li>설정 → 앱 → Safari → 마이크 → <b style="display:inline">확인</b> 또는 허용</li><li>이 페이지를 새로고침하고 다시 ‘도전’ → 뜨는 창 두 개(마이크, 음성 인식) 모두 <b style="display:inline">허용</b></li></ol><small>오류: '+code+'</small>'
  :'<b>마이크를 허용해 주세요</b><ol><li>주소창 왼쪽 자물쇠(또는 설정) 아이콘 → 권한 → 마이크 <b style="display:inline">허용</b></li><li>휴대폰 설정 → 앱 → Chrome → 권한 → 마이크 허용</li><li>새로고침 후 다시 ‘도전’</li></ol><small>오류: '+code+'</small>';}
 function challenge(){
- if(st.step!==1)return;
+ if(st.step!==1||vr)return;
  if(recOn||recWant){stopRec();return;}
  if(!SR){micLabel('이 브라우저는 녹음이 안 돼요');repText('크롬이나 사파리로 열어 주세요');return;}
  ac();if(playing)stop();$('veil').hidden=true;
