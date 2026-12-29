@@ -352,7 +352,7 @@ const S=[
  ["AF08NaRqkns", 36.4, 42.0, "Desiree", "I was hoping you could help me. There's a window open, but I can't reach it. Would you mind?", "좀 도와주실 수 있을까 해서요. 창문이 열려 있는데 손이 안 닿아요. 괜찮으세요?"],
  ["AF08NaRqkns", 71.4, 77.6, "Phil", "Sure. Of course. You know what they say. Every time God closes a door, he opens a window.", "그럼요. 물론이죠. 그런 말 있잖아요. 신은 문을 닫을 때마다 창문을 열어 주신다고."],
  ["E1b388KQWLA", 2.0, 4.67, "Phil", "Or I guess in this case, every time he locks you out.", "이번 경우엔, 문을 잠가 버리실 때마다겠네요."],
- ["E1b388KQWLA", 18.57, 20.57, "Phil", "Look at what we got here. I mean...", "어디 볼까요. 그러니까..."],
+ ["E1b388KQWLA", 18.57, 20.57, "Phil", "Okay, what do we got here? I mean...", "자, 뭐가 있나 볼까요? 그러니까..."],
  ["E1b388KQWLA", 31.07, 35.13, "Phil", "Am I attracted to her? Yes. Would I ever act on it? No. No way.", "제가 그녀에게 끌리냐고요? 네. 행동으로 옮기겠냐고요? 아뇨. 절대 아니죠."],
  ["E1b388KQWLA", 56.4, 58.9, "Phil", "Not while my wife is still alive.", "제 아내가 살아 있는 동안은요."],
  ["E1b388KQWLA", 72.0, 73.97, "Desiree", "Are you sure I can't get you something to drink?", "정말 마실 것 안 드려도 돼요?"],
@@ -484,7 +484,7 @@ function setStep(n){if(n===1&&!mimOpen())return;if(n===2&&!qzOpen())return;st.st
 /* ---------- 딕테이션 ---------- */
 function toks(t){return t.split(/\s+/).filter(Boolean).map(w=>{const m=w.match(/^([^A-Za-z0-9']*)(.*?)([^A-Za-z0-9']*)$/);return {pre:m[1],core:m[2],suf:m[3]};});}
 const nz=w=>w.toLowerCase().replace(/[‘’`]/g,"'").replace(/[^a-z0-9]/g,'');
-function hidden(i){const T=toks(S[i][4]);const idx=T.map((t,k)=>k).filter(k=>nz(T[k].core));const nh=Math.max(1,Math.ceil(idx.length*(1-L().show)));
+function hidden(i){const T=toks(S[i][4]);const idx=T.map((t,k)=>k).filter(k=>nz(T[k].core)&&!(S[i][7]||[]).includes(k));/* S 행 8번째 값 = 영상에서 앞이 잘려 잘 안 들리는 단어 번호: 빈칸으로 안 냄 */const nh=Math.max(1,Math.ceil(idx.length*(1-L().show)));
  let seed=(i+1)*9301+(st.lv+1)*49297;const r=()=>(seed=(seed*233280+49297)%2147483647)/2147483647;
  const order=idx.map(k=>[r()+nz(T[k].core).length*.08,k]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);return new Set(order.slice(0,nh));}
 function buildDict(){if(st.step===2){qBuild();return;}if(st.step!==0)return;const T=toks(S[st.i][4]),H=hidden(st.i),dv=prog().dv[st.i]||{},isDone=done(0,st.i);
@@ -518,7 +518,7 @@ $('dans').addEventListener('click',()=>{if(reveal){buildDict();const nx=[...docu
 /* ---------- 미믹킹 채점 ---------- */
 const EXP=[[/\bwanna\b/g,'want to'],[/\bwhatcha\b/g,'what are you'],[/\bgotcha\b/g,'got you'],[/\blemme\b/g,'let me'],[/\bgimme\b/g,'give me'],[/\bc'mon\b/g,'come on'],[/\bcmon\b/g,'come on'],[/\boutta\b/g,'out of'],[/\blotta\b/g,'lot of'],[/\bdunno\b/g,'do not know'],[/\bgonna\b/g,'going to'],[/\bgotta\b/g,'got to'],[/\bkinda\b/g,'kind of'],[/\by'?know\b/g,'you know'],[/\bya know\b/g,'you know'],[/'n'/g,' and '],[/\bn'\b/g,'and'],[/\bmr\b\.?/g,'mister'],[/\bmrs\b\.?/g,'missus'],[/\bdr\b\.?/g,'doctor'],[/\blo\b/g,'low'],[/\bok\b/g,'okay'],[/&/g,' and '],[/%/g,' percent'],
  [/\bcan't\b/g,'can not'],[/\bwon't\b/g,'will not'],[/\bain't\b/g,'is not'],[/n't\b/g,' not'],[/\bcannot\b/g,'can not'],[/'re\b/g,' are'],[/\bi'm\b/g,'i am'],[/'ll\b/g,' will'],[/'ve\b/g,' have'],[/'d\b/g,' would'],[/(^|\s)'em\b/g,'$1them'],[/\b(it|that|what|there|here|he|she|who|where|how|let)'s\b/g,(m,a)=>a==='let'?'let us':a+' is'],[/\bcause\b/g,'because'],[/\b'cause\b/g,'because']];
-const FILL=new Set(['oh','ooh','uh','um','umm','ah','hmm','er']);
+const FILL=new Set(['huh','oh','ooh','uh','um','umm','ah','hmm','er']);
 const N1=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],N10=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
 function n2w(n){if(n<20)return N1[n];if(n<100)return N10[Math.floor(n/10)]+(n%10?' '+N1[n%10]:'');if(n<1000)return N1[Math.floor(n/100)]+' hundred'+(n%100?' '+n2w(n%100):'');
  if(n<1e6)return n2w(Math.floor(n/1000))+' thousand'+(n%1000?' '+n2w(n%1000):'');return String(n).split('').map(d=>N1[+d]).join(' ');}
