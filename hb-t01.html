@@ -100,6 +100,12 @@ pre{white-space:pre-wrap;font:13px/1.6 "Noto Sans KR",sans-serif;margin:8px 0 0;
 #mmlist.hen .en:not(.show),#mmlist.hko .kr:not(.show){background:#e6e1dc;color:transparent;border-radius:6px;cursor:pointer;user-select:none}
 #mmlist.hen .en:not(.show) *{color:transparent}
 .ex2{list-style:none;margin:8px 0 0;padding:0}.ex2 li{padding:4px 0;border-top:1px solid var(--line)}.ex2 span{color:var(--sub);font-size:13px}
+.kinds{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
+.kd{--a:#FFE200;display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;text-decoration:none;color:inherit;padding:8px 2px;border-radius:18px;transition:transform .15s}
+.kd.k2{--a:#F4AFC3}
+.kd .ic{width:min(112px,30vw);aspect-ratio:1;border-radius:24%;display:grid;place-items:center;font-size:min(52px,14vw);line-height:1;background:var(--a);box-shadow:0 4px 0 rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.12)}
+.kd b{font:800 16px/1.3 "Noto Sans KR",sans-serif;word-break:keep-all}.kd small{font-size:13px;color:var(--sub)}
+.kd:hover,.kd:focus-visible{transform:translateY(-4px);outline:none}.kd:focus-visible .ic,.kd:hover .ic{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--a),0 10px 18px rgba(0,0,0,.2)}
 .dg{padding:4px 12px}.dg summary{padding:10px 0;font-size:16px}.dg summary small{font-weight:400;color:var(--sub)}.dg .tag{min-width:58px;text-align:center}
 .sec{font:800 13px Montserrat,"Noto Sans KR",sans-serif;margin:16px 2px 8px}
 </style>
@@ -109,7 +115,8 @@ pre{white-space:pre-wrap;font:13px/1.6 "Noto Sans KR",sans-serif;margin:8px 0 0;
 <header><a id="back" href="./" aria-label="처음 화면으로" style="display:grid;place-items:center;width:40px;height:40px;border:2px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;font-size:18px">‹</a><b>PAT<i>C</i>H ENGLISH</b><span id="who"></span></header>
 
 <section id="topics" hidden>
- <div class="hero"><div class="k">PATCH WRITING</div><h1>TOPICS</h1><small>글쓰기 주제를 골라 주세요</small></div>
+ <div class="hero"><div class="k">PATCH WRITING</div><h1 id="tph"></h1><small id="tps"></small></div>
+ <div class="kinds" id="kinds" hidden></div>
  <div id="tlist"></div>
 </section>
 
@@ -354,8 +361,14 @@ else $('quse').textContent=T.use+' 쓰는 문장 20개 · 먼저 외우고, 듣�
 const seen=n=>MASTER||OPEN.includes(n),DCAN=Object.keys(DW).filter(seen),HCAN=Object.keys(HB).sort().filter(seen),CAN=DCAN.concat(HCAN);
 let last=DR?T.show:'';try{last=last||sessionStorage.getItem('patch-dw')||'';if(DR)sessionStorage.setItem('patch-dw',T.show);}catch(e){}  // 마지막에 본 작품은 펼쳐 둠
 const LOCK=n=>OPEN.includes(n)?' · 책 QR로만 열림':' · 🔒 학생에게는 잠김';
-$('tlist').innerHTML=(DCAN.length?'<div class="sec">드라마 글쓰기</div>'+[...new Set(DCAN.map(n=>DW[n].show))].map(w=>{const L=DCAN.filter(n=>DW[n].show===w);return '<details class="dg"'+(w===last?' open':'')+' data-w="'+esc(w)+'"><summary>'+esc(w)+' <small>'+esc(DW[L[0]].en)+' · '+L.length+'개 회차</small></summary>'+L.map(n=>'<a class="item" style="text-decoration:none" href="'+PG(n)+'"><span class="tag y">'+esc(DW[n].t)+'</span><span><span class="tx">'+esc(DW[n].ko)+'</span><span class="s">'+'질문 3개'+LOCK(n)+'</span></span><span class="go">열기 ›</span></a>').join('')+'</details>';}).join('')+'<div class="sec">HOBBIT 글쓰기</div>':'')+HCAN.map(n=>'<a class="item" style="text-decoration:none" href="'+PG(n)+(n==='01'?'?t=01':'')+'"><span class="tag">'+n+'</span><span><span class="tx">'+esc(HB[n].en)+'</span><span class="s">'+esc(HB[n].ko)+' · 질문 '+HB[n].qs.length+'개'+LOCK(n)+'</span></span><span class="go">열기 ›</span></a>').join('');
-if(CAN.length>1&&TP){$('back').href='hb-t01.html';$('back').setAttribute('aria-label','토픽 목록으로');}
+/* 글쓰기 첫 화면(12-29 원장님): 종류를 가로로 먼저 고르고(?k=b 기초 주제 / ?k=d 드라마·영화) 그다음 목록. 한 종류만 열린 학생은 바로 목록 */
+const BOTH=DCAN.length>0&&HCAN.length>0,KP=new URLSearchParams(location.search).get('k'),KD=BOTH?(KP==='b'||KP==='d'?KP:''):DCAN.length?'d':'b';
+if(KD==='d')$('tlist').innerHTML=[...new Set(DCAN.map(n=>DW[n].show))].map(w=>{const L=DCAN.filter(n=>DW[n].show===w);return '<details class="dg"'+(w===last?' open':'')+' data-w="'+esc(w)+'"><summary>'+esc(w)+' <small>'+esc(DW[L[0]].en)+' · '+L.length+'개 회차</small></summary>'+L.map(n=>'<a class="item" style="text-decoration:none" href="'+PG(n)+'"><span class="tag y">'+esc(DW[n].t)+'</span><span><span class="tx">'+esc(DW[n].ko)+'</span><span class="s">'+'질문 3개'+LOCK(n)+'</span></span><span class="go">열기 ›</span></a>').join('')+'</details>';}).join('');
+if(KD==='b')$('tlist').innerHTML=HCAN.map(n=>'<a class="item" style="text-decoration:none" href="'+PG(n)+(n==='01'?'?t=01':'')+'"><span class="tag">'+n+'</span><span><span class="tx">'+esc(HB[n].en)+'</span><span class="s">'+esc(HB[n].ko)+' · 질문 '+HB[n].qs.length+'개'+LOCK(n)+'</span></span><span class="go">열기 ›</span></a>').join('');
+$('tph').textContent=KD==='d'?'DRAMA':KD==='b'?'BASIC':'WRITING';$('tps').textContent=KD==='d'?'드라마·영화 글쓰기 · 작품을 골라 주세요':KD==='b'?'기초 주제 글쓰기 · 주제를 골라 주세요':'어떤 글쓰기를 할까요?';
+if(!KD){$('kinds').hidden=false;$('kinds').innerHTML='<a class="kd" href="hb-t01.html?k=b"><span class="ic" aria-hidden="true">🌱</span><b>기초 주제 글쓰기</b><small>초급 · 주제 '+HCAN.length+'개</small></a><a class="kd k2" href="hb-t01.html?k=d"><span class="ic" aria-hidden="true">🎬</span><b>드라마·영화 글쓰기</b><small>'+new Set(DCAN.map(n=>DW[n].show)).size+'개 작품 · '+DCAN.length+'회차</small></a>';}
+if(CAN.length>1&&TP){$('back').href='hb-t01.html'+(BOTH?'?k='+(DR?'d':'b'):'');$('back').setAttribute('aria-label','목록으로');}
+else if(BOTH&&KD){$('back').href='hb-t01.html';$('back').setAttribute('aria-label','글쓰기 종류 고르기로');}
 home();if(CAN.length>1&&!TP)show('topics');
 if(!MASTER)fetch(API,{method:'POST',body:JSON.stringify({a:'load',c:U.c,n:U.n,t:U.t,ep:EP})}).then(r=>r.json()).then(j=>{
  if(!j.ok){if(j.err==='login'){localStorage.removeItem('patch-user');location.replace('./');}return;}
