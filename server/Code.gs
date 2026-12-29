@@ -377,6 +377,10 @@ function talk_(ph,tpl,vars){const v={};Object.keys(vars).forEach(k=>{v['#{'+k+'}
   let j={};try{j=JSON.parse(r.getContentText());}catch(x){}
   if(r.getResponseCode()===200&&!(j.failedMessageList||[]).length)return true;
   Logger.log('알림톡 실패 '+r.getResponseCode()+' '+(j.errorCode||((j.failedMessageList||[])[0]||{}).statusCode||''));return false;}
+// 편집기에서 직접 실행하는 시험 발송: 스크립트 속성 KK_TEST에 적은 번호로만 두 문구를 한 통씩 보냄(KK_ON과 상관없음, 학생에게는 안 감)
+function testTalk(){const ph=phone_(P.getProperty('KK_TEST'));if(!ph){Logger.log('KK_TEST에 받을 휴대폰 번호가 없음');return;}
+  Logger.log('가입 승인: '+talk_(ph,'KK_T_OK',{'이름':'테스트','반':'기타'}));
+  Logger.log('오류 처리: '+talk_(ph,'KK_T_FIX',{'이름':'테스트','보고일':'12월 29일','위치':'앱 화면','처리결과':'시험 발송이에요. 확인하고 처리했어요.'}));}
 function talkApproved_(c,n,ph){if(!kkOn_()||!ph)return 'none';try{return talk_(ph,'KK_T_OK',{'이름':n,'반':c})?'sent':'fail';}catch(x){return 'fail';}}
 const SHOW={fr:'프렌즈',of:'오피스',mf:'모던패밀리','it':'인턴',wd:'원더',hb:'글쓰기'};
 function epLabel_(r){const m=String(r.ep).match(/^([a-z]+)-(.+)$/);if(!m||!SHOW[m[1]])return '앱 화면';
