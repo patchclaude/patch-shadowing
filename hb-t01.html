@@ -100,6 +100,7 @@ pre{white-space:pre-wrap;font:13px/1.6 "Noto Sans KR",sans-serif;margin:8px 0 0;
 #mmlist.hen .en:not(.show),#mmlist.hko .kr:not(.show){background:#e6e1dc;color:transparent;border-radius:6px;cursor:pointer;user-select:none}
 #mmlist.hen .en:not(.show) *{color:transparent}
 .ex2{list-style:none;margin:8px 0 0;padding:0}.ex2 li{padding:4px 0;border-top:1px solid var(--line)}.ex2 span{color:var(--sub);font-size:13px}
+.dg{padding:4px 12px}.dg summary{padding:10px 0;font-size:16px}.dg summary small{font-weight:400;color:var(--sub)}.dg .tag{min-width:58px;text-align:center}
 .sec{font:800 13px Montserrat,"Noto Sans KR",sans-serif;margin:16px 2px 8px}
 </style>
 </head>
@@ -256,7 +257,7 @@ function home(){
  let tot=0;T.qs.forEach((_,i)=>tot+=nDone(Q(i)));
  $('hbar').style.width=(tot/(T.qs.length*NS)*100)+'%';$('hp').textContent=tot+' / '+(T.qs.length*NS)+' 단계 완료';
  const ok=Object.values(st.z).filter(z=>z.ok).length,sd=Object.values(st.z).filter(z=>z.said).length;$('qzs').textContent='외우기 '+nMemo()+' / 20 · 받아쓰기 '+ok+' / 20 · 말하기 '+sd+' / 20';
- if(DR){$('dhome').innerHTML='<details><summary>이번 회차 표현 '+T.lines.length+'개 보기</summary>'+exList()+'</details><a class="btn line" href="'+TN+'.html">🎬 이 회차 미믹킹 하러 가기</a>';}
+ if(DR){$('dhome').innerHTML='<details><summary>이번 회차 표현 '+T.lines.length+'개 보기</summary>'+exList()+'</details>'+(T.nm?'':'<a class="btn line" href="'+TN+'.html">🎬 이 회차 미믹킹 하러 가기</a>');}
  $('qlist').innerHTML=T.qs.map((d,i)=>{const q=Q(i),n=nDone(q);
   return '<button class="item" data-i="'+i+'"><span class="tag">Q'+(i+1)+'</span><span><span class="tx">'+esc(d.ko)+'</span>'+(DR?'<span class="s">'+esc(d.en)+'</span>':'')+'<span class="dots">'+[1,2,3,4,5].map(s=>'<span class="'+(done(q,s)?'c'+s:'')+'">'+(done(q,s)?'✓':s)+'</span>').join('')+'</span></span><span class="go">'+(q.sent?'완료':n?'이어서 ›':'시작 ›')+'</span></button>';}).join('');
  document.querySelectorAll('#qlist .item').forEach(b=>b.onclick=()=>open(+b.dataset.i));show('home');}
@@ -351,8 +352,9 @@ if(DR){$('toQuiz').hidden=true;$('dhome').hidden=false;}
 else $('quse').textContent=T.use+' 쓰는 문장 20개 · 먼저 외우고, 듣고 받아쓰기';if(!DR){$('qtp').textContent='TOPIC '+TN+' '+T.ko;$('t1').placeholder=T.ph;}
 // 토픽 목록: 고를 토픽이 둘 이상일 때만 (지금은 master만)
 const seen=n=>MASTER||OPEN.includes(n),DCAN=Object.keys(DW).filter(seen),HCAN=Object.keys(HB).sort().filter(seen),CAN=DCAN.concat(HCAN);
+let last=DR?T.show:'';try{last=last||sessionStorage.getItem('patch-dw')||'';if(DR)sessionStorage.setItem('patch-dw',T.show);}catch(e){}  // 마지막에 본 작품은 펼쳐 둠
 const LOCK=n=>OPEN.includes(n)?' · 책 QR로만 열림':' · 🔒 학생에게는 잠김';
-$('tlist').innerHTML=(DCAN.length?'<div class="sec">드라마 글쓰기</div>'+DCAN.map(n=>'<a class="item" style="text-decoration:none" href="'+PG(n)+'"><span class="tag y">'+esc(DW[n].t)+'</span><span><span class="tx">'+esc(DW[n].show+' '+DW[n].en)+'</span><span class="s">'+esc(DW[n].ko)+' · 질문 3개'+LOCK(n)+'</span></span><span class="go">열기 ›</span></a>').join('')+'<div class="sec">HOBBIT 글쓰기</div>':'')+HCAN.map(n=>'<a class="item" style="text-decoration:none" href="'+PG(n)+(n==='01'?'?t=01':'')+'"><span class="tag">'+n+'</span><span><span class="tx">'+esc(HB[n].en)+'</span><span class="s">'+esc(HB[n].ko)+' · 질문 '+HB[n].qs.length+'개'+LOCK(n)+'</span></span><span class="go">열기 ›</span></a>').join('');
+$('tlist').innerHTML=(DCAN.length?'<div class="sec">드라마 글쓰기</div>'+[...new Set(DCAN.map(n=>DW[n].show))].map(w=>{const L=DCAN.filter(n=>DW[n].show===w);return '<details class="dg"'+(w===last?' open':'')+' data-w="'+esc(w)+'"><summary>'+esc(w)+' <small>'+esc(DW[L[0]].en)+' · '+L.length+'개 회차</small></summary>'+L.map(n=>'<a class="item" style="text-decoration:none" href="'+PG(n)+'"><span class="tag y">'+esc(DW[n].t)+'</span><span><span class="tx">'+esc(DW[n].ko)+'</span><span class="s">'+'질문 3개'+LOCK(n)+'</span></span><span class="go">열기 ›</span></a>').join('')+'</details>';}).join('')+'<div class="sec">HOBBIT 글쓰기</div>':'')+HCAN.map(n=>'<a class="item" style="text-decoration:none" href="'+PG(n)+(n==='01'?'?t=01':'')+'"><span class="tag">'+n+'</span><span><span class="tx">'+esc(HB[n].en)+'</span><span class="s">'+esc(HB[n].ko)+' · 질문 '+HB[n].qs.length+'개'+LOCK(n)+'</span></span><span class="go">열기 ›</span></a>').join('');
 if(CAN.length>1&&TP){$('back').href='hb-t01.html';$('back').setAttribute('aria-label','토픽 목록으로');}
 home();if(CAN.length>1&&!TP)show('topics');
 if(!MASTER)fetch(API,{method:'POST',body:JSON.stringify({a:'load',c:U.c,n:U.n,t:U.t,ep:EP})}).then(r=>r.json()).then(j=>{
