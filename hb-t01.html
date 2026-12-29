@@ -99,6 +99,12 @@ pre{white-space:pre-wrap;font:13px/1.6 "Noto Sans KR",sans-serif;margin:8px 0 0;
 .mm.on .ck{background:var(--ok);border-color:var(--ok);color:#fff}
 #mmlist.hen .en:not(.show),#mmlist.hko .kr:not(.show){background:#e6e1dc;color:transparent;border-radius:6px;cursor:pointer;user-select:none}
 #mmlist.hen .en:not(.show) *{color:transparent}
+.pk{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:2px solid #efe6b0;background:#fff;border-radius:12px;padding:10px;margin-top:8px;font:14.5px/1.55 "Noto Sans KR",sans-serif;color:var(--ink)}
+button.pk{cursor:pointer}
+button.pk[aria-pressed=true]{border-color:var(--ink);background:var(--yel)}
+.pk .tag{margin-top:1px}.pk .en{display:block;font-size:13px;color:var(--sub);margin-top:3px}button.pk[aria-pressed=true] .en{color:var(--ink)}
+.ex2{list-style:none;margin:8px 0 0;padding:0}.ex2 li{padding:4px 0;border-top:1px solid var(--line)}.ex2 span{color:var(--sub);font-size:13px}
+.sec{font:800 13px Montserrat,"Noto Sans KR",sans-serif;margin:16px 2px 8px}
 </style>
 </head>
 <body>
@@ -106,7 +112,7 @@ pre{white-space:pre-wrap;font:13px/1.6 "Noto Sans KR",sans-serif;margin:8px 0 0;
 <header><a id="back" href="./" aria-label="처음 화면으로" style="display:grid;place-items:center;width:40px;height:40px;border:2px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;font-size:18px">‹</a><b>PAT<i>C</i>H ENGLISH</b><span id="who"></span></header>
 
 <section id="topics" hidden>
- <div class="hero"><div class="k">HOBBIT WRITING</div><h1>TOPICS</h1><small>글쓰기 주제를 골라 주세요</small></div>
+ <div class="hero"><div class="k">PATCH WRITING</div><h1>TOPICS</h1><small>글쓰기 주제를 골라 주세요</small></div>
  <div id="tlist"></div>
 </section>
 
@@ -114,7 +120,7 @@ pre{white-space:pre-wrap;font:13px/1.6 "Noto Sans KR",sans-serif;margin:8px 0 0;
  <div class="hero"><div class="k" id="hk"></div><h1 id="hh"></h1><small id="hs"></small><div class="bar"><i id="hbar"></i></div><small id="hp"></small></div>
  <button class="item" id="toQuiz"><span class="tag y">훈련</span><span><span class="tx">주제 핵심 단어·표현 훈련</span><span class="s" id="quse"></span><span class="s" id="qzs"></span></span><span class="go">시작 ›</span></button>
  <div id="qlist"></div>
- 
+ <div id="dhome" hidden></div>
 </section>
 
 <section id="quiz" hidden>
@@ -189,6 +195,7 @@ pre{white-space:pre-wrap;font:13px/1.6 "Noto Sans KR",sans-serif;margin:8px 0 0;
   <h2>⑤ 말하기 (TALK PT)</h2>
   <p class="hint">수업에서 원장님과 얘기해요. 정답 맞히기가 아니라 <b>소통에 집중하며 즐겁게!</b></p>
   <div class="tail"><b>원장님이 이어서 물어볼 수도 있어요</b><ul id="tails"></ul></div>
+  <div id="picks" hidden><h2>MY PICKS</h2><p class="hint"><b>이것만큼은 기억하고 가자!</b> 글쓰기·대화에서 마음에 들었던 단어나 표현을 적어요.</p><textarea id="mp"></textarea></div>
  </div>
 
  <div class="nav"><button class="btn line" id="prev">◀ 이전</button><button class="btn" id="next">다음 ▶</button></div>
@@ -197,13 +204,16 @@ pre{white-space:pre-wrap;font:13px/1.6 "Noto Sans KR",sans-serif;margin:8px 0 0;
 </div>
 
 <script src="hb-data.js"></script>
+<script src="dw-data.js"></script>
 <script>
 {
 /* 주소 뒤 ?t=02 처럼 토픽을 고름(없으면 01). 학생에게 여는 토픽은 OPEN에만 적는다: 01은 책 QR로 이미 쓰는 중, 나머지는 원장님(master)만 (12-28) */
-const OPEN=['01'];
-const TP=new URLSearchParams(location.search).get('t'),TN=HB[TP]?TP:'01',T=HB[TN],TR=T.ex.map(e=>e[3]);
+const OPEN=['01'];  // 드라마 회차도 여기에 'it-e9'처럼 적으면 학생에게 열림
+const TP=new URLSearchParams(location.search).get('t'),own=(o,k)=>k!=null&&Object.prototype.hasOwnProperty.call(o,k),TN=own(HB,TP)||own(DW,TP)?TP:'01',DR=own(DW,TN),T=DR?DW[TN]:HB[TN];
+if(DR){T.ex=[];T.fr=[];T.qs=[{ko:T.q3.map(x=>x.ko).join(' '),en:'',sub:[],tail:[]}];}  // 드라마 = 질문 3개, 글은 하나
+const TR=T.ex.map(e=>e[3]);
 const API='https://script.google.com/macros/s/AKfycbw6TwetDmQaXA-znQ2kQ5L51T61LYM0ix2CAWOfN_XrVPBtu8HwMXkIUW_bBYbrfzhk/exec';
-const EP='hb-t'+TN,PG=n=>'hb-t01.html'+(n==='01'?'':'?t='+n);let U=null;try{U=JSON.parse(localStorage.getItem('patch-user')||'null')}catch(e){}
+const EP=(DR?'hb-':'hb-t')+TN,PG=n=>'hb-t01.html'+(n==='01'?'':'?t='+n);let U=null;try{U=JSON.parse(localStorage.getItem('patch-user')||'null')}catch(e){}
 if(!U){try{sessionStorage.setItem('patch-next',PG(TN))}catch(e){}location.replace('./');throw new Error('login');}
 const MASTER=!!U.m;
 if(!MASTER&&!OPEN.includes(TN)){location.replace('./');throw new Error('locked');}
@@ -225,9 +235,18 @@ const sents=s=>(s.replace(/\s+/g,' ').trim().match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[
 function done(q,s){return s===1?q.t1.trim().length>=20:s===2?words(q.t2)>=15:s===3?!!q.copied&&q.t3.trim()!==q.t2.trim():s===4?!!q.sent:!!q.sent;}
 const nDone=q=>[1,2,3,4,5].filter(s=>done(q,s)).length;
 let cur=0,step=1;
+// ---- 드라마 글쓰기: 질문 3개 중 고른 것(q.pick)으로 글 하나. 안 고르면 3개 모두로 봄
+const pickOf=q=>q.pick&&q.pick.length?q.pick:[0,1,2];
+const exList=()=>'<ul class="ex2">'+T.lines.map(l=>'<li><b style="font-size:inherit">'+esc(l[0])+'</b> <span>'+esc(l[1])+'</span></li>').join('')+'</ul>';
+function drawQ(q){const all=step===1,ks=all?[0,1,2]:pickOf(q);
+ $('qbox').innerHTML='<b>'+(all?'마음에 드는 질문을 골라 주세요':'내가 고른 질문')+'</b>'+(all?'<div class="en">하나만 골라도 좋고, 2~3개를 이어서 써도 좋아요. <b style="font-size:inherit">글은 하나만</b> 써요.</div>':'')+
+  ks.map(k=>{const x=T.q3[k],on=!!(q.pick&&q.pick.includes(k)),t=all?'button':'div';return '<'+t+' class="pk"'+(all?' type="button" data-pk="'+k+'" aria-pressed="'+on+'"':'')+'><span class="tag">'+(all&&on?'✓':'Q'+(k+1))+'</span><span>'+esc(x.ko)+'<span class="en">'+esc(x.en)+'</span></span></'+t+'>';}).join('')+
+  '<details style="background:#fff"><summary>이번 회차 표현 써 보기 (선택)</summary>'+exList()+'</details>';
+ $('qbox').querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{const k=+b.dataset.pk,p=new Set(q.pick||[]);p.has(k)?p.delete(k):p.add(k);q.pick=[...p].sort();save();render();const n=$('qbox').querySelector('[data-pk="'+k+'"]');if(n)n.focus({preventScroll:true});});}
+let qKey='';
 
 function prompt(q,i){const d=T.qs[i];return [
-'너는 다정한 영어 과외 선생님이야. 나는 영어 초급 학습자야.',
+DR?'너는 다정한 영어 과외 선생님이야. 나는 드라마로 영어를 배우는 한국인 학습자야.':'너는 다정한 영어 과외 선생님이야. 나는 영어 초급 학습자야.',
 '아래에 [질문], 내가 원래 하고 싶었던 말 [한국어 글], 그 한국어를 내 실력으로 옮긴 [내 영어 글]이 있어. 영어 글 속 한국어는 영어를 몰라서 그대로 둔 부분이야.',
 '',
 '이렇게 같이 고쳐 줘:',
@@ -241,7 +260,7 @@ function prompt(q,i){const d=T.qs[i];return [
 '5. 내가 지쳐 보이면 "오늘은 여기까지 해도 충분해요"라고 말해 줘. 할 수 있는 데까지만 천천히 해도 돼.',
 '6. 마지막 문장까지 끝나면, 오늘 새로 배운 표현 3개만 정리해 줘.',
 '',
-'[질문] '+d.ko+' / '+d.en+' ('+d.sub.map(x=>x[1]).join(' ')+')',
+DR?'[질문]\n'+pickOf(q).map(k=>'- '+T.q3[k].en+' ('+T.q3[k].ko+')').join('\n'):'[질문] '+d.ko+' / '+d.en+' ('+d.sub.map(x=>x[1]).join(' ')+')',
 '','[한국어 글]',q.t1.trim(),'','[내 영어 글]',q.t2.trim(),'','그럼 첫 번째 문장부터 시작해 줘.'].join('\n');}
 
 function show(id){['topics','home','quiz','work'].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0);}
@@ -249,8 +268,9 @@ function home(){
  let tot=0;T.qs.forEach((_,i)=>tot+=nDone(Q(i)));
  $('hbar').style.width=(tot/(T.qs.length*NS)*100)+'%';$('hp').textContent=tot+' / '+(T.qs.length*NS)+' 단계 완료';
  const ok=Object.values(st.z).filter(z=>z.ok).length,sd=Object.values(st.z).filter(z=>z.said).length;$('qzs').textContent='외우기 '+nMemo()+' / 20 · 받아쓰기 '+ok+' / 20 · 말하기 '+sd+' / 20';
+ if(DR){$('dhome').innerHTML='<h2 style="margin-top:14px">이번 회차 질문</h2><p class="hint">셋 중에 마음에 드는 질문을 골라 글 하나로 써요.</p>'+T.q3.map((x,k)=>'<div class="pk" style="border-color:var(--line)"><span class="tag">Q'+(k+1)+'</span><span>'+esc(x.ko)+'<span class="en">'+esc(x.en)+'</span></span></div>').join('')+'<details><summary>이번 회차 표현 '+T.lines.length+'개 보기</summary>'+exList()+'</details><a class="btn line" href="'+TN+'.html">🎬 이 회차 미믹킹 하러 가기</a>';}
  $('qlist').innerHTML=T.qs.map((d,i)=>{const q=Q(i),n=nDone(q);
-  return '<button class="item" data-i="'+i+'"><span class="tag">Q'+(i+1)+'</span><span><span class="tx">'+esc(d.ko)+'</span><span class="dots">'+[1,2,3,4,5].map(s=>'<span class="'+(done(q,s)?'c'+s:'')+'">'+(done(q,s)?'✓':s)+'</span>').join('')+'</span></span><span class="go">'+(q.sent?'완료':n?'이어서 ›':'시작 ›')+'</span></button>';}).join('');
+  return '<button class="item" data-i="'+i+'"><span class="tag'+(DR?' y':'')+'">'+(DR?'글쓰기':'Q'+(i+1))+'</span><span><span class="tx">'+(DR?'내 생각을 글 하나로 써 보기':esc(d.ko))+'</span><span class="dots">'+[1,2,3,4,5].map(s=>'<span class="'+(done(q,s)?'c'+s:'')+'">'+(done(q,s)?'✓':s)+'</span>').join('')+'</span></span><span class="go">'+(q.sent?'완료':n?'이어서 ›':'시작 ›')+'</span></button>';}).join('');
  document.querySelectorAll('#qlist .item').forEach(b=>b.onclick=()=>open(+b.dataset.i));show('home');}
 
 // ---- 먼저 외우기 (12-28 원장님): 체크는 st.mm, 받아쓰기는 잠그지 않음
@@ -300,11 +320,13 @@ function mark(i){const z=st.z[i],ans=T.ex[i][2];$('z'+i).classList.toggle('good'
 
 // ---- 질문 작업
 function open(i){cur=i;const q=Q(i),d=T.qs[i];step=1;for(let s=1;s<=NS;s++)if(!done(q,s)){step=s;break;}
- $('qbox').innerHTML='<b>Q'+(i+1)+'. '+esc(d.ko)+'</b><div class="en">'+esc(d.en)+'</div><ol>'+d.sub.map(x=>'<li>'+esc(x[0])+' <span class="en">'+esc(x[1])+'</span></li>').join('')+'</ol>'+
+ if(DR){qKey='';$('mp').value=q.mp||'';}else $('qbox').innerHTML='<b>Q'+(i+1)+'. '+esc(d.ko)+'</b><div class="en">'+esc(d.en)+'</div><ol>'+d.sub.map(x=>'<li>'+esc(x[0])+' <span class="en">'+esc(x[1])+'</span></li>').join('')+'</ol>'+
   '<div class="en" style="margin-top:6px">이렇게 말해도 좋아요 (선택)</div><div class="fr">'+T.fr.map(f=>'<span>'+esc(f)+'</span>').join('')+'</div>';
  ['t1','t2','t3','t4'].forEach(k=>$(k).value=q[k]);['cpMsg','subMsg','recMsg'].forEach(k=>$(k).textContent='');
  $('tails').innerHTML=d.tail.map(t=>'<li>'+esc(t)+'</li>').join('');show('work');render();}
 function render(){const q=Q(cur);
+ if(DR){const k=step+'|'+(q.pick||[]);if(k!==qKey){qKey=k;drawQ(q);}  // 글을 칠 때마다 다시 그리지 않게
+  const rest=[0,1,2].filter(x=>!pickOf(q).includes(x));$('tails').innerHTML=(rest.length?rest:[0,1,2]).map(x=>'<li>'+esc(T.q3[x].en)+'</li>').join('');}
  document.querySelectorAll('#work [data-s]').forEach(d=>d.hidden=+d.dataset.s!==step);
  $('steps').innerHTML=[1,2,3,4,5].map(s=>'<button class="'+(done(q,s)?'c'+s:'')+'" data-s="'+s+'" '+(s===step?'aria-current="true"':'')+'>'+(done(q,s)&&s!==step?'✓':s)+'<small>'+LAB[s-1]+'</small></button>').join('');
  $('steps').querySelectorAll('button').forEach(b=>b.onclick=()=>go(+b.dataset.s));
@@ -313,12 +335,13 @@ function render(){const q=Q(cur);
  if(step===4){$('fix4').textContent=q.t3||'(③에서 고친 글이 여기 보여요)';$('ver').textContent=(q.v.length+2)+'차 글'+(q.v.length?' · 지난 글 '+q.v.length+'개 저장됨':'');
   $('reads').innerHTML=q.r.map((r,k)=>'<button class="'+(r?'on':'')+'" data-r="'+k+'">'+(r?'읽기 '+(k+1)+' ✓':'소리 내어 '+(k+1))+'</button>').join('');
   $('reads').querySelectorAll('button').forEach(b=>b.onclick=()=>{q.r[+b.dataset.r]^=1;save();render();});}
- if(step===4)$('submit').textContent=q.sent?'완료함 ✓ ('+q.sent+')':'이 질문 완료 ✓';
- $('prev').disabled=step===1;$('next').textContent=step===NS?'질문 목록 ▶':'다음 ▶';
+ if(step===4)$('submit').textContent=q.sent?'완료함 ✓ ('+q.sent+')':DR?'이 글 완료 ✓':'이 질문 완료 ✓';
+ $('prev').disabled=step===1;$('next').textContent=step===NS?(DR?'처음으로 ▶':'질문 목록 ▶'):'다음 ▶';
  $('c1').textContent=q.t1.trim().length+'자';
  [2,3,4].forEach(n=>{const t=q['t'+n];$('c'+n).textContent=words(t)+' words · '+sents(t)+'문장';});}
 function go(s){step=s;render();window.scrollTo(0,0);}
 ['t1','t2','t3','t4'].forEach(k=>$(k).addEventListener('input',()=>{Q(cur)[k]=$(k).value;save();render();}));
+$('mp').addEventListener('input',()=>{Q(cur).mp=$('mp').value;save();});
 $('prev').onclick=()=>step>1&&go(step-1);
 $('next').onclick=()=>step<NS?go(step+1):home();
 $('toHome').onclick=home;$('toQuiz').onclick=quiz;$('qzBack').onclick=home;
@@ -336,11 +359,13 @@ $('rec').onclick=async()=>{if(mr&&mr.state==='recording'){mr.stop();return;}
 $('submit').onclick=()=>{const q=Q(cur);if(!done(q,1)||!done(q,2)||words(q.t4)<15||!q.r.every(Boolean)){$('subMsg').className='msg';$('subMsg').textContent='①, ② 글과 ④ 다시 쓴 글을 채우고, 소리 내어 3번 읽기까지 해 주세요.';return;}
  ev('질문완료','Q'+(cur+1),cur);const d=new Date();q.sent=(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');save();render();$('subMsg').className='msg ok';$('subMsg').textContent='완료! 원장님 현황판에 표시돼요. 이제 ⑤ 수업 때 원장님과 즐겁게 얘기해요.';};
 $('who').textContent=MASTER?'수업용 master':U.c+' · '+U.n;
-document.title='글쓰기 미션 · HOBBIT TOPIC '+TN;$('hk').textContent='TOPIC '+TN;$('hh').textContent=T.en;$('hs').textContent=T.ko+' · 질문 '+T.qs.length+'개';
-$('quse').textContent=T.use+' 쓰는 문장 20개 · 먼저 외우고, 듣고 받아쓰기';$('qtp').textContent='TOPIC '+TN+' '+T.ko;$('t1').placeholder=T.ph;
+document.title='글쓰기 미션 · '+(DR?T.show+' '+T.t:'HOBBIT TOPIC '+TN);$('hk').textContent=DR?'DRAMA WRITING · '+T.t:'TOPIC '+TN;$('hh').textContent=T.en;$('hs').textContent=DR?T.ko+' · 질문 3개, 글은 하나':T.ko+' · 질문 '+T.qs.length+'개';
+if(DR){$('toQuiz').hidden=true;$('dhome').hidden=false;$('picks').hidden=false;$('toHome').textContent='이 회차 처음으로';$('t1').placeholder=T.ph;}
+else $('quse').textContent=T.use+' 쓰는 문장 20개 · 먼저 외우고, 듣고 받아쓰기';if(!DR){$('qtp').textContent='TOPIC '+TN+' '+T.ko;$('t1').placeholder=T.ph;}
 // 토픽 목록: 고를 토픽이 둘 이상일 때만 (지금은 master만)
-const CAN=Object.keys(HB).sort().filter(n=>MASTER||OPEN.includes(n));
-$('tlist').innerHTML=CAN.map(n=>'<a class="item" style="text-decoration:none" href="'+PG(n)+(n==='01'?'?t=01':'')+'"><span class="tag">'+n+'</span><span><span class="tx">'+esc(HB[n].en)+'</span><span class="s">'+esc(HB[n].ko)+' · 질문 '+HB[n].qs.length+'개'+(OPEN.includes(n)?' · 책 QR로만 열림':' · 🔒 학생에게는 잠김')+'</span></span><span class="go">열기 ›</span></a>').join('');
+const seen=n=>MASTER||OPEN.includes(n),DCAN=Object.keys(DW).filter(seen),HCAN=Object.keys(HB).sort().filter(seen),CAN=DCAN.concat(HCAN);
+const LOCK=n=>OPEN.includes(n)?' · 책 QR로만 열림':' · 🔒 학생에게는 잠김';
+$('tlist').innerHTML=(DCAN.length?'<div class="sec">드라마 글쓰기</div>'+DCAN.map(n=>'<a class="item" style="text-decoration:none" href="'+PG(n)+'"><span class="tag y">'+esc(DW[n].t)+'</span><span><span class="tx">'+esc(DW[n].show+' '+DW[n].en)+'</span><span class="s">'+esc(DW[n].ko)+' · 질문 3개, 글 하나'+LOCK(n)+'</span></span><span class="go">열기 ›</span></a>').join('')+'<div class="sec">HOBBIT 글쓰기</div>':'')+HCAN.map(n=>'<a class="item" style="text-decoration:none" href="'+PG(n)+(n==='01'?'?t=01':'')+'"><span class="tag">'+n+'</span><span><span class="tx">'+esc(HB[n].en)+'</span><span class="s">'+esc(HB[n].ko)+' · 질문 '+HB[n].qs.length+'개'+LOCK(n)+'</span></span><span class="go">열기 ›</span></a>').join('');
 if(CAN.length>1&&TP){$('back').href='hb-t01.html';$('back').setAttribute('aria-label','토픽 목록으로');}
 home();if(CAN.length>1&&!TP)show('topics');
 if(!MASTER)fetch(API,{method:'POST',body:JSON.stringify({a:'load',c:U.c,n:U.n,t:U.t,ep:EP})}).then(r=>r.json()).then(j=>{

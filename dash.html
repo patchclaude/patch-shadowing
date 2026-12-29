@@ -163,6 +163,7 @@ async function wkImage(c){const {days,rows}=wkRows(c);const W=1080,top=300,rh=78
 let KEY=localStorage.getItem('patch-teacher')||'';let CLS=[];
 function mvBox(s){if(!CLS.length)return '';const o=CLS.indexOf(s.c)<0?[s.c].concat(CLS):CLS;return '<select class="mv" aria-label="'+esc(s.n)+' 반">'+o.map(c=>'<option'+(c===s.c?' selected':'')+'>'+esc(c)+'</option>').join('')+'</select> <button data-mv="1" data-c="'+esc(s.c)+'" data-n="'+esc(s.n)+'">반 바꾸기</button>';}
 for(let i=1;i<=10;i++){const n=String(i).padStart(2,'0');LINES['hb-t'+n]={t:'글쓰기 · HOBBIT TOPIC '+n+' (영어로 쓴 질문 / 완료 질문)',l:[]};}
+Object.keys(LINES).filter(k=>!/^hb-/.test(k)).forEach(k=>{LINES['hb-'+k]={t:'글쓰기 · '+LINES[k].t+' (영어로 씀 / 완료)',l:[]};});  // 드라마 글쓰기 기록 이름
 const epName=ep=>(LINES[ep]&&LINES[ep].t)||ep;
 function frac(s){const m=String(s||'').match(/(\d+)\/(\d+)/);return m?[+m[1],+m[2]]:[0,0];}
 /* 5번 도전 뒤 '넘어가기'를 누른 문장. 회차 화면이 '미믹킹 시도' 칸에 '36 · 넘어감 3,8번'으로 붙여 보냄 */
