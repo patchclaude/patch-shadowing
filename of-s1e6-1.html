@@ -558,11 +558,13 @@ function wsim(a,b){if(a===b)return 1;if(a.length<3||b.length<3)return 0;const ka
    3) ALT: 자주 잘못 받아 적는 말. 새 보고가 오면 여기에 추가  4) msim: 한 단어를 두세 단어로 나눠 적거나 그 반대 */
 const SAME={};['to two too','for four','no know','right write','by buy bye','hi high','one won','our hour','eight ate','so sew','see sea','here hear','there their','whole hole','new knew','way weigh','wear where','would wood','son sun','whose whos','whoa woe','jim gym','low lo','mister mr','ok okay','jeez geez','in inn','be bee'].forEach(g=>{const l=g.split(' ');l.forEach(w=>SAME[w]=l[0]);});
 const RUDE=/^(bitch|shit|fuck|ass|dick|cock|pussy|damn|crap|hell|whore|whorish|bastard|slut)/;
-const ALT={braid:['prayer','bread'],braids:['breezewood','breeze','breeds','braces'],uncool:['encore','uncle','oncall'],bbs:['bbs','bb','bibis','bees','pbs','vbs'],our:['are'],their:['theyare'],your:['youare'],its:['itis'],whatcha:['watcha'],yeah:['yea','yah','ya'],had:['would'],whose:['whois']};
+const ALT={braid:['prayer','bread'],braids:['breezewood','breeze','breeds','braces'],uncool:['encore','uncle','oncall'],bbs:['bbs','bb','bibis','bees','pbs','vbs'],our:['are'],their:['theyare'],your:['youare'],its:['itis'],whatcha:['watcha'],yeah:['yea','yah','ya'],had:['would'],whose:['whois'],goodgirl:['google']};
 /* 받아쓰기가 아예 모르는 이름·지어낸 말 (2026-12-23 보고: Darth → there, Padawan → put on).
    그 자리에 무슨 말이든 했으면 .8로 인정, 빼먹으면 0. 새 회차에 이런 이름이 나오면 여기에 추가 */
 const NAME=new Set('darth padawan sidious jedi boba auggie beesly dunder floopy defracticated tribbianis pheebs lamauge shiguo xin dou incentivizer beeyatches patine patines pinochle'.split(' '));
 function same(a,b){if(a===b||(SAME[a]&&SAME[a]===SAME[b]))return 1;if(/^zzz[a-z]$/.test(b))return RUDE.test(a)&&a[0]===b[3]?1:0;return (ALT[a]||[]).includes(b)?.85:0;}
+/* 화면의 '들린 말': 소리가 같은 단어(right/write 등)는 대사에 있는 글자로 보여 줌. 잘못 들은 것으로 오해하지 않게 (2026-12-30 보고) */
+function hearT(target,said){const T=words(target);return said.replace(/[a-z]+/gi,w=>{const l=w.toLowerCase();if(!SAME[l]||T.includes(l))return w;return T.find(x=>SAME[x]===SAME[l])||w;});}
 function vkey(w){return pkey(w).replace(/^[aeiou]/,'a');}
 /* 이어 붙인 말(a, b)이 같은 소리인지: 글자도 절반 넘게 같아야 인정 */
 function msim(a,b){const e=same(a,b);if(e)return e;if(Math.min(a.length,b.length)<5)return 0;const ka=vkey(a),kb=vkey(b);if(1-lev(a,b)/Math.max(a.length,b.length)<.5)return 0;
@@ -585,7 +587,7 @@ const need=()=>((prog().tr||{})[st.i]||0)>=EASYN?EASY:PASS;
 function showRes(target,said,res,bar){bar=bar||PASS;const T=words(target);const pass=res.pct>=bar;const box=$('res');box.className='res show '+(pass?'pass':'fail');
  $('num').textContent=res.pct+'%';{const n=(prog().tr[st.i]||0)+(said?1:0);$('msg').textContent=pass?(res.pct<PASS?'끝까지 도전해서 통과! 다음 문장이 열렸어요':'통과! 다음 문장이 열렸어요'):n>=EASYN?n+'번 도전했어요! 이제 '+EASY+'%만 넘어도 통과예요. 한 번 더 하거나 넘어가도 돼요.':bar+'% 이상이면 통과예요. 다시 도전!';}
  $('words').innerHTML=T.map((w,i)=>'<span class="'+(res.hit[i]?'m':'x')+'">'+esc(w)+'</span>').join(' ');
- $('heard').textContent='들린 말: '+(said||'(없음)');cmpShow();}
+ $('heard').textContent='들린 말: '+(hearT(target,said)||'(없음)');cmpShow();}
 function hideRes(){vCancel();$('res').className='res';if(typeof cmpStop==='function'){if(myAud){myAud.pause();myAud=null;}cmpOff();$('cmp').hidden=true;}}
 
 /* ---------- 마이크 게이지 ---------- */
@@ -670,7 +672,7 @@ function challenge(){
     else inter+=R[0].transcript;}
    sess=fin;
    for(const f of fin){const said=(f+' '+inter).trim();if(!said)continue;gotAny=true;const r=score(s[4],said);if(r.pct>best.pct){best=r;bestSaid=said;}}
-   $('heard').textContent='들린 말: '+bestSaid;};
+   $('heard').textContent='들린 말: '+hearT(s[4],bestSaid);};
   rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){fatal=true;repText('마이크·음성 인식 허용이 필요해요');micHelp(e.error);}else if(e.error==='no-speech')noSpeech=true;else if(e.error==='aborted'){}else if(e.error==='audio-capture'){fatal=true;errAudio=true;repText('마이크를 못 썼어요');}else if(e.error==='network'){fatal=true;repText('인터넷 연결을 확인해 주세요');}else{fatal=true;repText('녹음 오류: '+e.error);}};
   rec.onend=()=>{recOn=false;acc=sess;
    if(recWant&&!fatal&&best.pct<PASS&&Date.now()<recEnd-400){try{session();return;}catch(e){}}
