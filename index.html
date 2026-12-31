@@ -227,7 +227,7 @@ addEventListener('pageshow',()=>{const d=document.getElementById('pbusy');if(d)d
  <div class="menu">
   <button type="button" class="mc m1" id="mnMim"><span class="ic" aria-hidden="true">🎬</span><b>미믹킹 훈련</b></button>
   <a class="mc m2" id="mnGym" href="gym.html"><span class="ic" aria-hidden="true">💬<span class="lk">🔒</span></span><b>패치톡 신청</b><span class="tag" id="mnGymTag"></span></a>
-  <a class="mc m3" id="mnWr" href="hb-t01.html"><span class="ic" aria-hidden="true">✍️<span class="lk">🔒</span></span><b>글쓰기 훈련</b><span class="tag" id="mnWrTag"></span></a>
+  <a class="mc m3" id="mnWr" href="hb-t01.html"><span class="ic" aria-hidden="true">✍️</span><b>글쓰기 훈련</b><span class="tag hot">새로 열림</span></a>
  </div>
  <div class="gnote" id="mnGymS" hidden><b>💬 패치톡</b> <span id="mnGymD"></span><ul class="gsch"><li>12/29 화 18:30·20:00</li><li class="off">1/1 쉼</li><li>1/5 화 18:30·20:00</li><li>1/8 금 10:00·11:30</li></ul></div>
 </section>
@@ -433,9 +433,7 @@ function gymBtn(){const a=$('mnGym');if(!a)return;const open=GYM_LIVE||(U&&U.m),
  if(open){a.href='gym.html';a.classList.remove('lock');a.removeAttribute('aria-disabled');$('mnGymTag').textContent=GYM_LIVE?'신청 중':'master 점검';$('mnGymTag').className='tag'+(GYM_LIVE?' hot':'');
   $('mnGymD').textContent=U&&U.m&&!GYM_LIVE?'· 🔧 학생에게는 12/25(금) 저녁 6시 오픈':'· 이렇게 열려요';}
  else{a.removeAttribute('href');a.classList.add('lock');a.setAttribute('aria-disabled','true');$('mnGymTag').textContent='12/25 오픈';$('mnGymTag').className='tag hot';$('mnGymD').textContent='· 12/25(금) 저녁 6시 신청 오픈';}}
-/* 글쓰기 훈련: 아직 만드는 중이라 master만 들어감 (원장님 12-22) */
-function wrBtn(){const a=$('mnWr');if(U&&U.m){a.href='hb-t01.html';a.classList.remove('lock');a.removeAttribute('aria-disabled');$('mnWrTag').textContent='master 점검';$('mnWrTag').className='tag';}
- else{a.removeAttribute('href');a.classList.add('lock');a.setAttribute('aria-disabled','true');$('mnWrTag').textContent='준비 중';$('mnWrTag').className='tag';}}
+/* 글쓰기 훈련: 학생에게 엶 (원장님 12-31). 어떤 토픽·회차를 잠글지는 hb-t01.html의 SHUT */
 function showMenu(){try{sessionStorage.removeItem('patch-home');}catch(_){}$('main').hidden=true;$('menu').hidden=false;window.scrollTo(0,0);}
 function openMim(){try{sessionStorage.setItem('patch-home','mim');}catch(_){}$('menu').hidden=true;$('main').hidden=false;window.scrollTo(0,0);}
 $('mnMim').onclick=openMim;$('toMenu').onclick=showMenu;
@@ -443,7 +441,7 @@ $('mnMim').onclick=openMim;$('toMenu').onclick=showMenu;
 function goHashEp(){const m=location.hash.match(/ep=([\w-]+)/);if(!m)return false;const ep=m[1];try{history.replaceState(null,'',location.pathname+location.search);}catch(_){}
  for(const d of DRAMAS){const e=d.items.find(x=>x.ep===ep);if(!e)continue;if((e.soon&&!(U&&U.m))||partLock(e)){try{sessionStorage.setItem('patch-dr',d.id);}catch(_){}return false;}(window.patchLoading&&patchLoading()),location.href=e.href;return true;}return false;}
 function unlockByDate(){const now=Date.now();for(const d of DRAMAS)for(const e of d.items)if(e.soon&&e.at&&now>=Date.parse(e.at))delete e.soon;}
-function showMain(){unlockByDate();grantParts();if(goHashEp())return;gymBtn();wrBtn();{let nx=null;try{nx=sessionStorage.getItem('patch-next');sessionStorage.removeItem('patch-next');}catch(_){}if(/^hb-t01\.html(\?t=[\w-]+)?$/.test(nx||'')){location.href=nx;return;}}document.body.classList.add('in');$('mtStudy').onclick=()=>setView('study');$('mtRec').onclick=()=>setView('rec');$('auth').hidden=true;$('who').hidden=false;
+function showMain(){unlockByDate();grantParts();if(goHashEp())return;gymBtn();{let nx=null;try{nx=sessionStorage.getItem('patch-next');sessionStorage.removeItem('patch-next');}catch(_){}if(/^hb-t01\.html(\?t=[\w-]+)?$/.test(nx||'')){location.href=nx;return;}}document.body.classList.add('in');$('mtStudy').onclick=()=>setView('study');$('mtRec').onclick=()=>setView('rec');$('auth').hidden=true;$('who').hidden=false;
  $('who').innerHTML=(U.m?'수업용 · <b>master</b><br><small>기록 안 남음</small><br>':esc(U.c)+' · <b>'+esc(U.n)+'</b><br><button type="button" id="meOpen">내 정보</button> ')+'<button type="button" id="out">로그아웃</button>';$('out').onclick=logout;if(!U.m)$('meOpen').onclick=openMe;
  $('dramas').innerHTML=DRAMAS.map(d=>'<button class="dr" type="button" data-c="'+(d.c||'p')+'" data-id="'+d.id+'">'+(d.img?'<img class="th" src="'+d.img+'" alt="" loading="lazy">':'')+'<span class="tx"><b>'+esc(d.show)+' <small>'+esc(d.en)+'</small></b><span class="d">'+esc(d.d)+' · '+d.items.length+'개 회차</span></span></button>').join('');
  document.querySelectorAll('button.dr').forEach(b=>b.onclick=()=>pickDr(b.dataset.id));
