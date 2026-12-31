@@ -164,6 +164,7 @@ let KEY=localStorage.getItem('patch-teacher')||'';let CLS=[];
 function mvBox(s){if(!CLS.length)return '';const o=CLS.indexOf(s.c)<0?[s.c].concat(CLS):CLS;return '<select class="mv" aria-label="'+esc(s.n)+' 반">'+o.map(c=>'<option'+(c===s.c?' selected':'')+'>'+esc(c)+'</option>').join('')+'</select> <button data-mv="1" data-c="'+esc(s.c)+'" data-n="'+esc(s.n)+'">반 바꾸기</button>';}
 for(let i=1;i<=10;i++){const n=String(i).padStart(2,'0');LINES['hb-t'+n]={t:'글쓰기 · HOBBIT TOPIC '+n+' (영어로 쓴 질문 / 완료 질문)',l:[]};}
 Object.keys(LINES).filter(k=>!/^hb-/.test(k)).forEach(k=>{LINES['hb-'+k]={t:'글쓰기 · '+LINES[k].t+' (영어로 씀 / 완료)',l:[]};});  // 드라마 글쓰기 기록 이름
+['7','8'].forEach(n=>{LINES['hb-wd-e'+n]=LINES['hb-wd-e'+n]||{t:'글쓰기 · 원더 '+n+'회차 (영어로 씀 / 완료)',l:[]};});  // 앱에 미믹킹이 없는 회차
 const epName=ep=>(LINES[ep]&&LINES[ep].t)||ep;
 function frac(s){const m=String(s||'').match(/(\d+)\/(\d+)/);return m?[+m[1],+m[2]]:[0,0];}
 /* 5번 도전 뒤 '넘어가기'를 누른 문장. 회차 화면이 '미믹킹 시도' 칸에 '36 · 넘어감 3,8번'으로 붙여 보냄 */
@@ -278,7 +279,7 @@ function renderReps(){const el=$('reps');if(!REP){el.innerHTML='<p class="none">
  if(!REP.length){el.innerHTML='<p class="none">아직 없어요.</p>';return;}
  const L=REP.slice().sort((a,b)=>(a.st==='해결')-(b.st==='해결')||String(b.time).localeCompare(String(a.time)));
  el.innerHTML='<table><tr><th>시각</th><th>반 · 이름</th><th>회차 · 문장</th><th>내용</th><th>처리</th></tr>'+L.map(r=>{const k=REP.indexOf(r);
-  return '<tr class="'+(r.st==='해결'?'solved':'')+'"><td class="num">'+esc(r.time)+'</td><td>'+esc(r.c)+' · '+esc(r.n)+'</td><td>'+(String(r.ep).startsWith('_')?'앱 전체':esc(epName(r.ep))+' '+esc(r.i)+'번')+'<br><span class="sub">'+esc((LINES[r.ep]&&LINES[r.ep].l[r.i-1])||'')+'</span></td><td>'+esc(String(r.v).split(' | ').slice(0,2).join(' · '))+'</td>'
+  return '<tr class="'+(r.st==='해결'?'solved':'')+'"><td class="num">'+esc(r.time)+'</td><td>'+esc(r.c)+' · '+esc(r.n)+'</td><td>'+(String(r.ep).startsWith('_')?'앱 전체':esc(epName(r.ep))+(r.i?' '+esc(r.i)+'번':''))+'<br><span class="sub">'+esc((LINES[r.ep]&&LINES[r.ep].l[r.i-1])||'')+'</span></td><td>'+esc(String(r.v).split(' | ').slice(0,2).join(' · '))+'</td>'
   +'<td><div class="rq" data-k="'+k+'">'+RST.map((t,q)=>'<button type="button" class="s'+q+'" aria-pressed="'+(r.st===t)+'" data-st="'+t+'">'+t+'</button>').join('')+'</div><textarea class="rnote" data-k="'+k+'" placeholder="어떻게 처리했는지 (예: 안드로이드 녹음 고침, 12/21 배포)">'+esc(r.note||'')+'</textarea>'+(r.n==='master'?'':'<textarea class="rnote rmsg" data-k="'+k+'" maxlength="500" aria-label="학생에게 보낼 말" placeholder="학생에게 보낼 말. 비우면 ‘확인하고 처리했어요’로 가요">'+esc(r.msg||'')+'</textarea>')+'<button type="button" class="rsave" data-k="'+k+'">저장</button>'+(r.at?' <span class="sub">'+esc(r.at)+'</span>':'')+repTold(r)+'</td></tr>';}).join('')+'</table>';}
 function repTold(r){if(r.n==='master'||r.st!=='해결'||(!r.sent&&!r.seen))return '';return '<br><span class="sub">학생 알림: '+(/^\d/.test(r.sent)?(/카톡|메일/.test(r.sent)?'':'메일 ')+'보냄 '+esc(r.sent):esc(r.sent||'메일 전'))+(r.seen?' · 앱에서 봄 '+esc(r.seen):'')+'</span>';}
 async function saveRep(k,st,b){const r=REP[k];const note=document.querySelector('.rnote[data-k="'+k+'"]').value;const mb=document.querySelector('.rmsg[data-k="'+k+'"]'),msg=mb?mb.value.trim():'';const ns=st||r.st;
