@@ -214,6 +214,28 @@ body.qz .dots,body.qz .ctl,body.qz .row,body.qz .note,body.qz #keys,body.qz .sta
 .qz-hk{display:block;font-size:12px;color:var(--sub);margin-top:8px;text-align:center}
 @media (hover:none){.qz-hk{display:none}}
 .qz-m{grid-template-columns:1fr 1fr 1.2fr}
+/* 데스크탑 좌우 화면: 왼쪽 영상+듣기 버튼, 오른쪽 답 칸 (휴대폰·태블릿은 그대로) */
+@media (min-width:900px) and (hover:hover) and (pointer:fine){
+.wrap{max-width:1160px;display:grid;grid-template-columns:max-content minmax(0,1fr);grid-template-rows:repeat(7,auto) 1fr;column-gap:20px;padding-bottom:12px}
+.wrap>header{grid-area:1/1/2/2;width:0;min-width:100%;padding:0 0 8px}.wrap>header h1{font-size:17px;white-space:nowrap}
+.wrap>.tabs{grid-area:1/2/2/3}
+.wrap>.dots{grid-area:3/1/4/3}
+.wrap>.stage,body.qz .wrap>.stage{grid-area:4/1/5/2;--r:360/366;width:clamp(330px,min((100dvh - 306px)*var(--r),46vw),600px);margin:0;container-type:inline-size}
+.wrap>.prog{grid-area:5/1/6/2}
+.wrap>.stat{grid-area:6/1/7/2}
+.wrap>.ctl{grid-area:7/1/8/2;align-self:start}
+.wrap>.row{grid-area:8/1/9/2;align-self:start;margin-top:10px;display:flex;align-items:center;gap:10px}
+.wrap>.row .lab{flex:none;width:7.5em;margin:0;line-height:1.35;word-break:keep-all}.wrap>.row .seg{flex:1;flex-wrap:nowrap}
+.wrap>.prog,.wrap>.stat,.wrap>.ctl,.wrap>.row{width:0;min-width:100%}
+.wrap>.panel{grid-area:4/2/9/3;margin:0;padding:18px 20px;max-height:max(420px,100dvh - 134px);overflow-y:auto}
+.wrap>.keys{grid-area:9/1/10/3;text-align:left;margin-right:130px;align-self:center}
+.wrap>.rptf{grid-area:9/1/10/3;position:static;justify-self:end;align-self:start;margin-top:8px;min-height:38px;padding:4px 14px}.wrap>.note{grid-area:10/1/11/3;margin-top:8px}
+.sub{font-size:clamp(12px,3.7cqw/max(1,var(--r)*.87),21px);line-height:1.25}
+.dict{font-size:24px}.dict input{font-size:23px}
+.qz-ch{grid-template-columns:1fr 1fr}.qz-msg{min-height:0}
+#pm:not([hidden]){display:flex;flex-direction:column;align-items:stretch}#pm>*{flex:none}
+#pm>.mtip,#pm>.tog{order:1}
+}
 </style>
 <style id="tapcss">
 /* 누를 수 있는 것 표시(12-15 원장님): 손가락 커서, 마우스 올리면 테두리, 누르면 눌림, 페이지 이동 때 '불러오는 중…' */
