@@ -397,6 +397,18 @@ const DW={
    ko:"제이슨은 문자를 '수도 없이' 보내고 긴 이메일도 썼지만, 벤은 그냥 직접 얘기해야 한다고 생각해요. 사과하거나 중요한 말을 해야 할 때, 문자가 편한가요, 얼굴 보고 말하는 게 편한가요? 왜 그런가요? 내 경험을 들어 답해 주세요.",
    en:"Jason texted her \"a billion times\" and wrote a long e-mail, but Ben thinks he should just talk to her. When you have to apologize or say something important, do you prefer texting or talking face to face? Why? Please answer with an experience of your own."}],
  lines:[["how about ~?", "~하는 건 어때요?"], ["instead of ~", "~ 대신에"], ["spot a problem", "문제를 찾아내다"], ["be mad at ~", "~에게 화가 나 있다"], ["it depends on ~", "~에 따라 달라요"], ["on purpose", "일부러, 고의로"], ["go out (with ~)", "(~와) 사귀다, 데이트하다"], ["sort of", "약간, 뭐랄까, 어쩌다 보니"], ["have been through a lot", "많은 일을 겪었다"], ["there's no coming back from ~", "~은 되돌릴 수 없다"], ["mean (a lot) to ~", "~에게 (큰) 의미가 있다, 소중하다"], ["a ton of ~", "엄청나게 많은 ~"], ["it wouldn't hurt (to ~)", "(~해서) 나쁠 건 없다"]]},
+"it-e10":{d:1,show:"인턴",en:"The Intern",t:"10회차",ko:"줄스를 대신할 CEO를 찾는다고?",
+ q3:[
+  {ph:"예) 작년에 친한 동료가 갑자기 회사를 그만둔다고 했어. 나는 정말…",
+   ko:"캐머런이 투자자들은 줄스가 CEO 후보들을 만나 보길 원한다고 하자, 줄스는 \"그건 전혀 예상 못 했어요.\"라고 해요. 전혀 예상하지 못한 소식을 들은 적이 있나요? 무슨 일이 있었고, 기분이 어땠나요?",
+   en:"Cameron says the investors want Jules to meet some potential CEOs, and Jules says, \"I did not see that coming.\" Have you ever heard news that you did not expect at all? What happened, and how did you feel?"},
+  {ph:"예) 나는 내 방식대로 하는 게 편한 사람이야. 예전에 팀 과제를 할 때…",
+   ko:"줄스는 \"다른 사람에게 보고해야 한다면 어떻게 제 일을 제대로 하겠어요?\"라고 걱정해요. 여러분은 내 방식대로 하는 게 좋은가요, 아니면 다른 사람이 이끌고 결정해 주는 게 좋은가요? 왜 그런가요? 내 경험을 들어 답해 주세요.",
+   en:"Jules worries, \"How can I do what I do if I have to report to someone else?\" Do you like to do things your own way, or do you prefer someone else to lead and make the decisions? Why? Please answer with an experience of your own."},
+  {ph:"예) 나한테는 매일 쓰는 일기가 그래. 누가 대신 써 줄 수 없는…",
+   ko:"줄스는 직접 키운 회사를 이제 다른 사람에게 맡겨야 할지도 몰라요. 그래서 \"다른 사람한테 보고해야 하면 내가 지금처럼 일할 수 있겠어요?\"라고 물어요. 여러분의 삶에서 다른 사람에게 절대 넘겨주고 싶지 않은 것은 무엇인가요? 그것이 왜 그렇게 소중한가요?",
+   en:"Jules built her company herself, and now she may have to let someone else lead it. She asks, \"How can I do what I do if I have to report to someone else?\" What is something in your life that you would never want to hand over to someone else? Why does it mean so much to you?"}],
+ lines:[["lots of ~", "많은 ~"], ["would like + 사람 + to ~", "(사람)이 ~해 주기를 바라다"], ["i didn't see that coming.", "그건 전혀 예상 못 했어요."], ["by the book", "원칙대로, 교과서대로"], ["keep up with ~", "~을 따라가다, 뒤처지지 않다"], ["i get it.", "이해해요. / 알겠어요."], ["there's only so many ~", "~은 한정되어 있다"], ["play catch-up", "뒤처진 것을 따라잡으려 애쓰다"], ["run out of ~", "~이 다 떨어지다"], ["the 비교급 ~, the 비교급 ...", "~할수록 더 ...하다"], ["get away from ~", "~의 손을 벗어나다, 감당 못 하게 되다"], ["take ~ off your plate", "당신의 일을 덜어 주다"], ["come up with ~", "(생각, 아이디어)를 떠올리다, 내놓다"]]},
 "mf-s1e1-1":{d:1,show:"모던패밀리",en:"Modern Family",t:"S1E1_1",ko:"루크 쏘기 대작전, 달력에 적힌 벌",
  q3:[
   {ph:"예) 엄마랑 같이 병원에 가기로 했는데 깜빡한 적이 있어. 그날…",
