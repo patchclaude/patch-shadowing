@@ -409,6 +409,18 @@ const DW={
    ko:"줄스는 직접 키운 회사를 이제 다른 사람에게 맡겨야 할지도 몰라요. 그래서 \"다른 사람한테 보고해야 하면 내가 지금처럼 일할 수 있겠어요?\"라고 물어요. 여러분의 삶에서 다른 사람에게 절대 넘겨주고 싶지 않은 것은 무엇인가요? 그것이 왜 그렇게 소중한가요?",
    en:"Jules built her company herself, and now she may have to let someone else lead it. She asks, \"How can I do what I do if I have to report to someone else?\" What is something in your life that you would never want to hand over to someone else? Why does it mean so much to you?"}],
  lines:[["lots of ~", "많은 ~"], ["would like + 사람 + to ~", "(사람)이 ~해 주기를 바라다"], ["i didn't see that coming.", "그건 전혀 예상 못 했어요."], ["by the book", "원칙대로, 교과서대로"], ["keep up with ~", "~을 따라가다, 뒤처지지 않다"], ["i get it.", "이해해요. / 알겠어요."], ["there's only so many ~", "~은 한정되어 있다"], ["play catch-up", "뒤처진 것을 따라잡으려 애쓰다"], ["run out of ~", "~이 다 떨어지다"], ["the 비교급 ~, the 비교급 ...", "~할수록 더 ...하다"], ["get away from ~", "~의 손을 벗어나다, 감당 못 하게 되다"], ["take ~ off your plate", "당신의 일을 덜어 주다"], ["come up with ~", "(생각, 아이디어)를 떠올리다, 내놓다"]]},
+"it-e11":{d:1,show:"인턴",en:"The Intern",t:"11회차",ko:"운전기사 마이크의 종이봉투, 벤이 대신 운전하다",
+ q3:[
+  {ph:"예) 나는 몸이 안 좋으면 일단 따뜻한 물을 마시고 일찍 자. 지난달에는…",
+   ko:"마이크는 \"사실 몸이 별로 안 좋아요\"라고 하고, 줄스는 \"오늘은 쉬고 몸조리하세요\"라고 해요. 여러분은 몸이 안 좋을 때 보통 어떻게 하나요? 하루 쉬었던 날, 또는 쉬고 싶었지만 쉴 수 없었던 날을 이야기해 주세요.",
+   en:"Mike says, \"I'm actually not feeling so hot,\" and Jules tells him, \"You should take the day off and feel better.\" What do you usually do when you are not feeling so hot? Tell us about a day when you took the day off, or a day when you wanted to but could not."},
+  {ph:"예) 동료가 갑자기 아파서 내가 대신 발표를 한 적이 있어. 그때…",
+   ko:"마이크가 운전을 못 하게 되자, 벤은 \"제가 기꺼이 마이크 대신 할게요\"라고 해요. 누군가의 일을 대신 해 준 적이 있나요, 아니면 누가 내 일을 대신 해 준 적이 있나요? 무슨 일이 있었고, 그때 기분이 어땠나요?",
+   en:"When Mike cannot drive, Ben says, \"I'm happy to cover for Mike.\" Have you ever covered for someone, or has someone ever covered for you? What happened, and how did you feel about it?"},
+  {ph:"예) 나는 보통 가만히 있는 편이야. 그런데 한번은 친구가…",
+   ko:"벤은 마이크가 술을 마시는 것을 보고 \"오늘은 운전 못 하겠다고 직접 말하는 게 어때요? 아니면 제가 말할 수밖에 없어요\"라고 해요. 여러분은 누군가 잘못된 행동을 하는 것을 보면 말하는 편인가요, 가만히 있는 편인가요? 왜 그런가요? 결정을 내려야 했던 때를 이야기해 주세요.",
+   en:"Ben sees Mike drinking and tells him, \"Why don't you tell her you can't drive her today, or I'm gonna have to.\" When you see someone doing something wrong, do you speak up or stay quiet? Why? Tell us about a time when you had to decide."}],
+ lines:[["how's it going?", "어떻게 지내요? / 잘돼 가요?"], ["in a minute", "곧, 금방"], ["make + 사람 + feel ~", "(사람)을 ~한 기분이 들게 하다"], ["happen to ~", "우연히 ~하다, 마침 ~하다"], ["i don't know what you're talking about.", "무슨 말인지 모르겠는데요."], ["why don't you ~?", "~하는 게 어때요?"], ["i'm sorry to do this, but ~", "이렇게 돼서 죄송한데요, ~"], ["not feeling so hot", "몸이 별로 안 좋다"], ["take the day off", "하루 쉬다"], ["be happy to ~", "기꺼이 ~하다"], ["cover for ~", "~의 일을 대신 해 주다"], ["i hope you don't mind if ~", "~해도 괜찮으시면 좋겠어요"], ["i'm not trying to be ~", "~하게 굴려는 건 아니에요"]]},
 "mf-s1e1-1":{d:1,show:"모던패밀리",en:"Modern Family",t:"S1E1_1",ko:"루크 쏘기 대작전, 달력에 적힌 벌",
  q3:[
   {ph:"예) 엄마랑 같이 병원에 가기로 했는데 깜빡한 적이 있어. 그날…",
